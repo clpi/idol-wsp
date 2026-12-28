@@ -38,1806 +38,3305 @@
 # version, and its citations in order — so a citation names
 # one derivation, never every derivation that shares an
 # output statement.
-
-own = {}
-
-bld = { bytes = {} }
-
-srole = {}
-
-sdig = {}
-
-swd = {}
-
-slrn = {}
-
-sflen = {}
-
-soff = {}
-
-slen = {}
-
-sdim = {}
-
-sgen = {}
-
-doff = {}
-
-sval = {}
-
-pdig = {}
-
-pkind = {}
-
-pwd = {}
-
-pgen = {}
-
-poff = {}
-
-rkind = {}
-
-rstep = {}
-
-rch = {}
-
-rscore = {}
-
-rrstart = {}
-
-rrlen = {}
-
-rrbytes = {}
-
-rout = {}
-
-ridbytes = {}
-
-rgen = {}
-
-roff = {}
-
-ooff = {}
-
-sealed = {}
-
-vmark = {}
-
-vpath = {}
-
-vedge = {}
-
-vacc = {}
-
-vverd = {}
-
-coff = {}
-
-cnum = {}
-
-cbytes = {}
-
-ckind = {}
-
-crow = {}
-
-resstart = {}
-
-reslen = {}
-
-resbytes = {}
-
-cnstart = {}
-
-cnlen = {}
-
-cnbytes = {}
-
-ctstart = {}
-
-ctlen = {}
-
-ctbytes = {}
-
-clstart = {}
-
-cllen = {}
-
-clbytes = {}
-
-crstart = {}
-
-crlen = {}
-
-crbytes = {}
-
-cgen = {}
-
-actt = {}
-
-curt = {}
-
-f0 = {}
-
-f1 = {}
-
-f2 = {}
-
-f3 = {}
-
-pln = {}
-
+own = items nil
+bld = entries ("bytes",items nil)
+srole = items nil
+sdig = items nil
+swd = items nil
+slrn = items nil
+sflen = items nil
+soff = items nil
+slen = items nil
+sdim = items nil
+sgen = items nil
+doff = items nil
+sval = items nil
+pdig = items nil
+pkind = items nil
+pwd = items nil
+pgen = items nil
+poff = items nil
+rkind = items nil
+rstep = items nil
+rch = items nil
+rscore = items nil
+rrstart = items nil
+rrlen = items nil
+rrbytes = items nil
+rout = items nil
+ridbytes = items nil
+rgen = items nil
+roff = items nil
+ooff = items nil
+sealed = items nil
+vmark = items nil
+vpath = items nil
+vedge = items nil
+vacc = items nil
+vverd = items nil
+coff = items nil
+cnum = items nil
+cbytes = items nil
+ckind = items nil
+crow = items nil
+resstart = items nil
+reslen = items nil
+resbytes = items nil
+cnstart = items nil
+cnlen = items nil
+cnbytes = items nil
+ctstart = items nil
+ctlen = items nil
+ctbytes = items nil
+clstart = items nil
+cllen = items nil
+clbytes = items nil
+crstart = items nil
+crlen = items nil
+crbytes = items nil
+cgen = items nil
+actt = items nil
+curt = items nil
+f0 = items nil
+f1 = items nil
+f2 = items nil
+f3 = items nil
+pln = items nil
 # ---- byte book helpers (the tree's idiom: one growing byte
 # table per book, integer offset tables beside it; the book
 # selector keeps one pair of faces for all ten books)
+putb (book.i64,b.i64) : i64 =
+    conta u.unit =
+        contb u.unit =
+            contc u.unit =
+                contd u.unit =
+                    conte u.unit =
+                        contf u.unit =
+                            contg u.unit =
+                                conth u.unit =
+                                    conti u.unit =
+                                        contj u.unit =
+                                            pdig (+ pdig.len 1) = b
+                                            pdig.len
+                                        yesk u.unit =
+                                            ridbytes (+ ridbytes.len 1) = b
+                                            ridbytes.len
+                                        nol u.unit =
+                                            contj nil
+                                        (bool/elim (nol,yesk,same (book,10))) nil
+                                    yesm u.unit =
+                                        crbytes (+ crbytes.len 1) = b
+                                        crbytes.len
+                                    non u.unit =
+                                        conti nil
+                                    (bool/elim (non,yesm,same (book,9))) nil
+                                yeso u.unit =
+                                    clbytes (+ clbytes.len 1) = b
+                                    clbytes.len
+                                nop u.unit =
+                                    conth nil
+                                (bool/elim (nop,yeso,same (book,8))) nil
+                            yesq u.unit =
+                                ctbytes (+ ctbytes.len 1) = b
+                                ctbytes.len
+                            nor u.unit =
+                                contg nil
+                            (bool/elim (nor,yesq,same (book,7))) nil
+                        yess u.unit =
+                            cnbytes (+ cnbytes.len 1) = b
+                            cnbytes.len
+                        not u.unit =
+                            contf nil
+                        (bool/elim (not,yess,same (book,6))) nil
+                    yesu u.unit =
+                        resbytes (+ resbytes.len 1) = b
+                        resbytes.len
+                    nov u.unit =
+                        conte nil
+                    (bool/elim (nov,yesu,same (book,5))) nil
+                yesw u.unit =
+                    rout (+ rout.len 1) = b
+                    rout.len
+                nox u.unit =
+                    contd nil
+                (bool/elim (nox,yesw,same (book,4))) nil
+            yesy u.unit =
+                cbytes (+ cbytes.len 1) = b
+                cbytes.len
+            noz u.unit =
+                contc nil
+            (bool/elim (noz,yesy,same (book,3))) nil
+        yesaa u.unit =
+            rrbytes (+ rrbytes.len 1) = b
+            rrbytes.len
+        noab u.unit =
+            contb nil
+        (bool/elim (noab,yesaa,same (book,2))) nil
+    yesac u.unit =
+        sdig (+ sdig.len 1) = b
+        sdig.len
+    noad u.unit =
+        conta nil
+    (bool/elim (noad,yesac,same (book,1))) nil
 
-putb: i64 = (book: i64, b: i64)
-    if book == 1
-        sdig[sdig:len() + 1] = b
-        return sdig:len()
-    if book == 2
-        rrbytes[rrbytes:len() + 1] = b
-        return rrbytes:len()
-    if book == 3
-        cbytes[cbytes:len() + 1] = b
-        return cbytes:len()
-    if book == 4
-        rout[rout:len() + 1] = b
-        return rout:len()
-    if book == 5
-        resbytes[resbytes:len() + 1] = b
-        return resbytes:len()
-    if book == 6
-        cnbytes[cnbytes:len() + 1] = b
-        return cnbytes:len()
-    if book == 7
-        ctbytes[ctbytes:len() + 1] = b
-        return ctbytes:len()
-    if book == 8
-        clbytes[clbytes:len() + 1] = b
-        return clbytes:len()
-    if book == 9
-        crbytes[crbytes:len() + 1] = b
-        return crbytes:len()
-    if book == 10
-        ridbytes[ridbytes:len() + 1] = b
-        return ridbytes:len()
-    pdig[pdig:len() + 1] = b
-    pdig:len()
+getb (book.i64,at.i64) : i64 =
+    contae u.unit =
+        contaf u.unit =
+            contag u.unit =
+                contah u.unit =
+                    contai u.unit =
+                        contaj u.unit =
+                            contak u.unit =
+                                contal u.unit =
+                                    contam u.unit =
+                                        contan u.unit =
+                                            pdig at
+                                        yesao u.unit =
+                                            ridbytes at
+                                        noap u.unit =
+                                            contan nil
+                                        (bool/elim (noap,yesao,same (book,10))) nil
+                                    yesaq u.unit =
+                                        crbytes at
+                                    noar u.unit =
+                                        contam nil
+                                    (bool/elim (noar,yesaq,same (book,9))) nil
+                                yesas u.unit =
+                                    clbytes at
+                                noat u.unit =
+                                    contal nil
+                                (bool/elim (noat,yesas,same (book,8))) nil
+                            yesau u.unit =
+                                ctbytes at
+                            noav u.unit =
+                                contak nil
+                            (bool/elim (noav,yesau,same (book,7))) nil
+                        yesaw u.unit =
+                            cnbytes at
+                        noax u.unit =
+                            contaj nil
+                        (bool/elim (noax,yesaw,same (book,6))) nil
+                    yesay u.unit =
+                        resbytes at
+                    noaz u.unit =
+                        contai nil
+                    (bool/elim (noaz,yesay,same (book,5))) nil
+                yesba u.unit =
+                    rout at
+                nobb u.unit =
+                    contah nil
+                (bool/elim (nobb,yesba,same (book,4))) nil
+            yesbc u.unit =
+                cbytes at
+            nobd u.unit =
+                contag nil
+            (bool/elim (nobd,yesbc,same (book,3))) nil
+        yesbe u.unit =
+            rrbytes at
+        nobf u.unit =
+            contaf nil
+        (bool/elim (nobf,yesbe,same (book,2))) nil
+    yesbg u.unit =
+        sdig at
+    nobh u.unit =
+        contae nil
+    (bool/elim (nobh,yesbg,same (book,1))) nil
 
-getb: i64 = (book: i64, at: i64)
-    if book == 1
-        return sdig[at]
-    if book == 2
-        return rrbytes[at]
-    if book == 3
-        return cbytes[at]
-    if book == 4
-        return rout[at]
-    if book == 5
-        return resbytes[at]
-    if book == 6
-        return cnbytes[at]
-    if book == 7
-        return ctbytes[at]
-    if book == 8
-        return clbytes[at]
-    if book == 9
-        return crbytes[at]
-    if book == 10
-        return ridbytes[at]
-    pdig[at]
-
-wtext: i64 = (book: i64, s: str)
+wtext (book.i64,s.str) : i64 =
     j = 1
-    while j <= s:len()
-        putb(book, s:byte(j))
-        j = j + 1
-    s:len()
+    iterbi j =
+        stepbj u.unit =
+            putb (book,s.byte j)
+            j = + j 1
+            iterbi j
+        donebk u.unit =
+            j
+        (bool/elim (donebk,stepbj,le j s.len)) nil
+    j = iterbi j
+    s.len
 
-piece: str = (book: i64, off: i64, len: i64)
+piece (book.i64,off.i64,len.i64) : str =
     out = ""
     j = 0
-    while j < len
-        b = getb(book, off + j + 1)
-        out = out .. b:char()
-        j = j + 1
+    iterbl (b,out,j) =
+        stepbm u.unit =
+            b = getb (book,+ (+ off j) 1)
+            out = concat (out,b.char)
+            j = + j 1
+            iterbl (b,out,j)
+        donebn u.unit =
+            (b,out,j)
+        (bool/elim (donebn,stepbm,lt j len)) nil
+    b,out,j = iterbl (b,out,j)
     out
 
-digits: str = (v: i64)
-    if v == 0
-        return "0"
-    out = ""
-    n: i64 = v
-    while n > 0
-        out = "0123456789":sub(n % 10 + 1, n % 10 + 1) .. out
-        n = n // 10
-    out
+digits v.i64 : str =
+    contbo u.unit =
+        out = ""
+        n.i64 = v
+        iterbp (out,n) =
+            stepbq u.unit =
+                out = concat ("0123456789".sub (+ (rem n 10) 1,+ (rem n 10) 1),out)
+                n = quot n 10
+                iterbp (out,n)
+            donebr u.unit =
+                (out,n)
+            (bool/elim (donebr,stepbq,gt n 0)) nil
+        out,n = iterbp (out,n)
+        out
+        # ---- the seating builder: one tensor per file, through the
+        # substrate admission route (the fixture contract's shape)
+    yesbs u.unit =
+        "0"
+    nobt u.unit =
+        contbo nil
+    (bool/elim (nobt,yesbs,same (v,0))) nil
 
-# ---- the seating builder: one tensor per file, through the
-# substrate admission route (the fixture contract's shape)
+bput b.i64 : i64 =
+    bld/bytes (+ bld/bytes.len 1) = b
+    bld/bytes.len
 
-bput: i64 = (b: i64)
-    bld.bytes[bld.bytes:len() + 1] = b
-    bld.bytes:len()
-
-bw16: i64 = (n: i64)
-    bput(n & 255)
-    bput(n >> 8 & 255)
+bw16 n.i64 : i64 =
+    bput (band n 255)
+    bput (band (shr n 8) 255)
     0
 
-bw32: i64 = (n: i64)
+bw32 n.i64 : i64 =
     v = n
     i = 1
-    while i <= 4
-        bput(v & 255)
-        v = v >> 8
-        i = i + 1
+    iterbu (v,i) =
+        stepbv u.unit =
+            bput (band v 255)
+            v = shr v 8
+            i = + i 1
+            iterbu (v,i)
+        donebw u.unit =
+            (v,i)
+        (bool/elim (donebw,stepbv,le i 4)) nil
+    v,i = iterbu (v,i)
     0
 
-bw64: i64 = (n: i64)
+bw64 n.i64 : i64 =
     v = n
     i = 1
-    while i <= 8
-        bput(v & 255)
-        v = v >> 8
-        i = i + 1
+    iterbx (v,i) =
+        stepby u.unit =
+            bput (band v 255)
+            v = shr v 8
+            i = + i 1
+            iterbx (v,i)
+        donebz u.unit =
+            (v,i)
+        (bool/elim (donebz,stepby,le i 8)) nil
+    v,i = iterbx (v,i)
     0
 
-bwtext: i64 = (s: str)
-    bw64(s:len())
+bwtext s.str : i64 =
+    bw64 s.len
     i = 1
-    while i <= s:len()
-        bput(s:byte(i))
-        i = i + 1
+    iterca i =
+        stepcb u.unit =
+            bput (s.byte i)
+            i = + i 1
+            iterca i
+        donecc u.unit =
+            i
+        (bool/elim (donecc,stepcb,le i s.len)) nil
+    i = iterca i
     0
 
-bpack: str = ()
-    chars = {}
-    for b in bld.bytes
-        chars[chars:len() + 1] = b:char()
-    chars:concat()
+bpack.str =
+    chars = items nil
+    seqcg = bld/bytes
+    itercd idxch =
+        stepce u.unit =
+            b = seqcg idxch
+            chars (+ chars.len 1) = b.char
+            idxch = + idxch 1
+            itercd idxch
+        donecf u.unit =
+            nil
+        (bool/elim (donecf,stepce,lt idxch seqcg.len)) nil
+    itercd 0
+    chars.concat
 
-bpad: i64 = ()
-    while bld.bytes:len() % 32 != 0
-        bput(0)
+bpad.i64 =
+    iterci u.unit =
+        stepcj u.unit =
+            bput 0
+            iterci nil
+        doneck u.unit =
+            nil
+        (bool/elim (doneck,stepcj,differ (rem bld/bytes.len 32,0))) nil
+    iterci nil
     0
 
-bmeta: i64 = ()
-    bwtext("general.architecture")
-    bw32(4)
-    bw32(7)
-    bwtext("tokenizer.ggml.tokens")
-    bw32(9)
-    bw32(8)
-    bw64(3)
-    bwtext("a")
-    bwtext("b")
-    bwtext("c")
+bmeta.i64 =
+    bwtext "general.architecture"
+    bw32 4
+    bw32 7
+    bwtext "tokenizer.ggml.tokens"
+    bw32 9
+    bw32 8
+    bw64 3
+    bwtext "a"
+    bwtext "b"
+    bwtext "c"
     0
 
-f64of: f64 = (v: i64)
-    r: f64 = 0.0
+f64of v.i64 : f64 =
+    r.f64 = 0.0
     i = 0
-    if v >= 0
-        while i < v
-            r = r + 1.0
-            i = i + 1
-    else
-        while i > v
-            r = r - 1.0
-            i = i - 1
+    branchcu u.unit =
+        yescm u.unit =
+            iterco (r,i) =
+                stepcp u.unit =
+                    r = + r 1.0
+                    i = + i 1
+                    iterco (r,i)
+                donecq u.unit =
+                    (r,i)
+                (bool/elim (donecq,stepcp,lt i v)) nil
+            r,i = iterco (r,i)
+            (r,i)
+        nocn u.unit =
+            itercr (r,i) =
+                stepcs u.unit =
+                    r = sub r 1.0
+                    i = sub i 1
+                    itercr (r,i)
+                donect u.unit =
+                    (r,i)
+                (bool/elim (donect,stepcs,gt i v)) nil
+            r,i = itercr (r,i)
+            (r,i)
+        (bool/elim (nocn,yescm,ge v 0)) nil
+    r,i = branchcu nil
     r
 
-word: i64 = (v: i64)
-    fv: f64 = f64of(v)
-    if fv == 0.0
-        return 0
-    sign = 0
-    m: f64 = fv
-    if m < 0.0
-        sign = 1
-        m = 0.0 - m
-    e = 0
-    while m >= 2.0
-        m = m / 2.0
-        e = e + 1
-    while m < 1.0
-        m = m * 2.0
-        e = e - 1
-    frac: f64 = (m - 1.0) * 8388608.0
-    fi = 0
-    bit: f64 = 4194304.0
-    rem: f64 = frac
-    while bit >= 1.0
-        fi = fi * 2
-        if rem >= bit
-            rem = rem - bit
-            fi = fi + 1
-        bit = bit / 2.0
-    sign * 2147483648 + (e + 127) * 8388608 + fi
+word v.i64 : i64 =
+    fv.f64 = f64of v
+    contcv u.unit =
+        sign = 0
+        m.f64 = fv
+        branchcz u.unit =
+            yescx u.unit =
+                sign = 1
+                m = sub 0.0 m
+                (sign,m)
+            nocy u.unit =
+                (sign,m)
+            (bool/elim (nocy,yescx,lt m 0.0)) nil
+        sign,m = branchcz nil
+        e = 0
+        iterda (m,e) =
+            stepdb u.unit =
+                m = div m 2.0
+                e = + e 1
+                iterda (m,e)
+            donedc u.unit =
+                (m,e)
+            (bool/elim (donedc,stepdb,ge m 2.0)) nil
+        m,e = iterda (m,e)
+        iterdd (m,e) =
+            stepde u.unit =
+                m = * m 2.0
+                e = sub e 1
+                iterdd (m,e)
+            donedf u.unit =
+                (m,e)
+            (bool/elim (donedf,stepde,lt m 1.0)) nil
+        m,e = iterdd (m,e)
+        frac.f64 = * (sub m 1.0) 8388608.0
+        fi = 0
+        bit.f64 = 4194304.0
+        rem.f64 = frac
+        iterdg (fi,rem,bit) =
+            stepdh u.unit =
+                fi = * fi 2
+                branchdm u.unit =
+                    yesdk u.unit =
+                        rem = sub rem bit
+                        fi = + fi 1
+                        (rem,fi)
+                    nodl u.unit =
+                        (rem,fi)
+                    (bool/elim (nodl,yesdk,ge rem bit)) nil
+                rem,fi = branchdm nil
+                bit = div bit 2.0
+                iterdg (fi,rem,bit)
+            donedi u.unit =
+                (fi,rem,bit)
+            (bool/elim (donedi,stepdh,ge bit 1.0)) nil
+        fi,rem,bit = iterdg (fi,rem,bit)
+        + (+ (* sign 2147483648) (* (+ e 127) 8388608)) fi
+    yesdn u.unit =
+        0
+    nodo u.unit =
+        contcv nil
+    (bool/elim (nodo,yesdn,same (fv,0.0))) nil
 
-file: str = (a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, n: i64, d1: i64, d2: i64, name: str)
-    vals = {}
-    vals[1] = a
-    vals[2] = b
-    vals[3] = c
-    vals[4] = d
-    vals[5] = e
-    vals[6] = f
-    bld.bytes = {}
-    bw32(1179993927)
-    bw32(3)
-    bw64(1)
-    bw64(2)
-    bmeta()
-    bwtext(name)
-    if d2 == 0
-        bw32(1)
-        bw64(d1)
-    else
-        bw32(2)
-        bw64(d1)
-        bw64(d2)
-    bw32(0)
-    bw64(0)
-    bpad()
+file (a.i64,b.i64,c.i64,d.i64,e.i64,f.i64,n.i64,d1.i64,d2.i64,name.str) : str =
+    vals = items nil
+    vals 1 = a
+    vals 2 = b
+    vals 3 = c
+    vals 4 = d
+    vals 5 = e
+    vals 6 = f
+    bld/bytes = items nil
+    bw32 1179993927
+    bw32 3
+    bw64 1
+    bw64 2
+    bmeta nil
+    bwtext name
+    yesdp u.unit =
+        bw32 1
+        bw64 d1
+    nodq u.unit =
+        bw32 2
+        bw64 d1
+        bw64 d2
+    (bool/elim (nodq,yesdp,same (d2,0))) nil
+    bw32 0
+    bw64 0
+    bpad nil
     j = 1
-    while j <= n
-        bw32(word(vals[j]))
-        j = j + 1
-    bpack()
+    iterdr j =
+        stepds u.unit =
+            bw32 (word (vals j))
+            j = + j 1
+            iterdr j
+        donedt u.unit =
+            j
+        (bool/elim (donedt,stepds,le j n)) nil
+    j = iterdr j
+    bpack nil
 
-filecsv: str = (csv: str, n: i64, d1: i64, d2: i64, name: str)
-    split(csv, 44, 1)
-    bld.bytes = {}
-    bw32(1179993927)
-    bw32(3)
-    bw64(1)
-    bw64(2)
-    bmeta()
-    bwtext(name)
-    if d2 == 0
-        bw32(1)
-        bw64(d1)
-    else
-        bw32(2)
-        bw64(d1)
-        bw64(d2)
-    bw32(0)
-    bw64(0)
-    bpad()
+filecsv (csv.str,n.i64,d1.i64,d2.i64,name.str) : str =
+    split (csv,44,1)
+    bld/bytes = items nil
+    bw32 1179993927
+    bw32 3
+    bw64 1
+    bw64 2
+    bmeta nil
+    bwtext name
+    yesdu u.unit =
+        bw32 1
+        bw64 d1
+    nodv u.unit =
+        bw32 2
+        bw64 d1
+        bw64 d2
+    (bool/elim (nodv,yesdu,same (d2,0))) nil
+    bw32 0
+    bw64 0
+    bpad nil
     j = 1
-    while j <= n
-        bw32(word(vat(1, j)))
-        j = j + 1
-    bpack()
+    iterdw j =
+        stepdx u.unit =
+            bw32 (word (vat (1,j)))
+            j = + j 1
+            iterdw j
+        donedy u.unit =
+            j
+        (bool/elim (donedy,stepdx,le j n)) nil
+    j = iterdw j
+    bpack nil
 
-setcsv: i64 = (h: i64, csv: str, n: i64)
-    split(csv, 44, 1)
-    slen[h] = n
+setcsv (h.i64,csv.str,n.i64) : i64 =
+    split (csv,44,1)
+    slen h = n
     j = 1
-    while j <= n
-        sval[sval:len() + 1] = vat(1, j)
-        j = j + 1
+    iterdz j =
+        stepea u.unit =
+            sval (+ sval.len 1) = vat (1,j)
+            j = + j 1
+            iterdz j
+        doneeb u.unit =
+            j
+        (bool/elim (doneeb,stepea,le j n)) nil
+    j = iterdz j
     n
+    # ---- generations: reset starts a fresh instance by
+    # advancing the generation; older entries stay in the
+    # tables but no lookup sees them
 
-# ---- generations: reset starts a fresh instance by
-# advancing the generation; older entries stay in the
-# tables but no lookup sees them
+gen.i64 =
+    contec u.unit =
+        own/gen
+    yesed u.unit =
+        1
+    noee u.unit =
+        contec nil
+    (bool/elim (noee,yesed,same (own/gen,nil))) nil
 
-gen: i64 = ()
-    if own.gen == nil
-        return 1
-    own.gen
+looks0.i64 =
+    yesef u.unit =
+        own/looks = 0
+        own
+    noeg u.unit =
+        nil
+    (bool/elim (noeg,yesef,same (own/looks,nil))) nil
+    own/looks
 
-looks0: i64 = ()
-    if own.looks == nil
-        own.looks = 0
-    own.looks
+act role.i64 : i64 =
+    v = actt role
+    conteh u.unit =
+        v
+    yesei u.unit =
+        0
+    noej u.unit =
+        conteh nil
+    (bool/elim (noej,yesei,same (v,nil))) nil
 
-act: i64 = (role: i64)
-    v = actt[role]
-    if v == nil
-        return 0
-    v
+cur role.i64 : i64 =
+    v = curt role
+    contek u.unit =
+        v
+        # ---- seatings
+    yesel u.unit =
+        0
+    noem u.unit =
+        contek nil
+    (bool/elim (noem,yesel,same (v,nil))) nil
 
-cur: i64 = (role: i64)
-    v = curt[role]
-    if v == nil
-        return 0
-    v
+sdigest h.i64 : str = piece (1,doff h,64)
 
-# ---- seatings
-
-sdigest: str = (h: i64)
-    piece(1, doff[h], 64)
-
-findseat: i64 = (d: str)
+findseat d.str : i64 =
     hit = 0
     h = 1
-    while h <= srole:len()
-        if sgen[h] == gen()
-            if sdigest(h) == d
-                if hit > 0
-                    return 0
-                hit = h
-        h = h + 1
-    hit
+    iteren (hit,h) =
+        stepeo u.unit =
+            conteq hit =
+                h = + h 1
+                iteren (hit,h)
+            yeser u.unit =
+                contet hit =
+                    conteq hit
+                yeseu u.unit =
+                    contew u.unit =
+                        hit = h
+                        contet hit
+                    yesex u.unit =
+                        0
+                    noey u.unit =
+                        contew nil
+                    (bool/elim (noey,yesex,gt hit 0)) nil
+                noev u.unit =
+                    contet hit
+                (bool/elim (noev,yeseu,same (sdigest h,d))) nil
+            noes u.unit =
+                conteq hit
+            (bool/elim (noes,yeser,same (sgen h,gen nil))) nil
+        doneep u.unit =
+            hit
+        (bool/elim (doneep,stepeo,le h srole.len)) nil
+    iteren (hit,h)
 
-nseatings: i64 = ()
+nseatings.i64 =
     n = 0
     h = 1
-    while h <= srole:len()
-        if sgen[h] == gen()
-            n = n + 1
-        h = h + 1
+    iterez (n,h) =
+        stepfa u.unit =
+            branchff u.unit =
+                yesfd u.unit =
+                    n = + n 1
+                    n
+                nofe u.unit =
+                    n
+                (bool/elim (nofe,yesfd,same (sgen h,gen nil))) nil
+            n = branchff nil
+            h = + h 1
+            iterez (n,h)
+        donefb u.unit =
+            (n,h)
+        (bool/elim (donefb,stepfa,le h srole.len)) nil
+    n,h = iterez (n,h)
     n
 
-regseat: i64 = (role: i64, d: str, wdv: i64, lrn: i64, flen: i64, d1: i64, d2: i64)
-    h = nseatings() + 1
-    srole[h] = role
-    doff[h] = blen(1)
-    wtext(1, d)
-    swd[h] = wdv
-    slrn[h] = lrn
-    sflen[h] = flen
-    sgen[h] = gen()
-    soff[h] = sval:len()
-    slen[h] = 0
-    sdim[h] = d1 * 100 + d2
+regseat (role.i64,d.str,wdv.i64,lrn.i64,flen.i64,d1.i64,d2.i64) : i64 =
+    h = + (nseatings nil) 1
+    srole h = role
+    doff h = blen 1
+    wtext (1,d)
+    swd h = wdv
+    slrn h = lrn
+    sflen h = flen
+    sgen h = gen nil
+    soff h = sval.len
+    slen h = 0
+    sdim h = + (* d1 100) d2
     h
 
-setvals: i64 = (h: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, n: i64)
-    vals = {}
-    vals[1] = a
-    vals[2] = b
-    vals[3] = c
-    vals[4] = d
-    vals[5] = e
-    vals[6] = f
-    slen[h] = n
+setvals (h.i64,a.i64,b.i64,c.i64,d.i64,e.i64,f.i64,n.i64) : i64 =
+    vals = items nil
+    vals 1 = a
+    vals 2 = b
+    vals 3 = c
+    vals 4 = d
+    vals 5 = e
+    vals 6 = f
+    slen h = n
     j = 1
-    while j <= n
-        sval[sval:len() + 1] = vals[j]
-        j = j + 1
+    iterfg j =
+        stepfh u.unit =
+            sval (+ sval.len 1) = vals j
+            j = + j 1
+            iterfg j
+        donefi u.unit =
+            j
+        (bool/elim (donefi,stepfh,le j n)) nil
+    j = iterfg j
     n
 
-seatfile: i64 = (role: i64, data: str, expected: str, d1: i64, d2: i64)
-    r = ml.space.seat(data)
-    if r != 1
-        own.why = "seat refused"
-        return -1
-    dg = ml.space.digest(1)
-    if dg == ""
-        own.why = "digest refused"
-        return -1
-    if expected != ""
-        if dg != expected
-            own.why = "readback digest"
-            return -2
-    old = cur(role)
-    h = regseat(role, dg, 0, 0, data:len(), d1, d2)
-    if old > 0
-        if old != h
-            if swd[old] == 0
-                swd[old] = 1
-    curt[role] = h
-    actt[role] = h
-    h
+seatfile (role.i64,data.str,expected.str,d1.i64,d2.i64) : i64 =
+    r = ml/space/seat data
+    contfj u.unit =
+        dg = ml/space/digest 1
+        contfk u.unit =
+            contfl u.unit =
+                old = cur role
+                h = regseat (role,dg,0,0,data.len,d1,d2)
+                yesfm u.unit =
+                    yesfo u.unit =
+                        yesfq u.unit =
+                            swd old = 1
+                            swd
+                        nofr u.unit =
+                            nil
+                        (bool/elim (nofr,yesfq,same (swd old,0))) nil
+                    nofp u.unit =
+                        nil
+                    (bool/elim (nofp,yesfo,differ (old,h))) nil
+                nofn u.unit =
+                    nil
+                (bool/elim (nofn,yesfm,gt old 0)) nil
+                curt role = h
+                actt role = h
+                h
+            yesfs u.unit =
+                contfu u.unit =
+                    contfl nil
+                yesfv u.unit =
+                    own/why = "readback digest"
+                    -2
+                nofw u.unit =
+                    contfu nil
+                (bool/elim (nofw,yesfv,differ (dg,expected))) nil
+            noft u.unit =
+                contfl nil
+            (bool/elim (noft,yesfs,differ (expected,""))) nil
+        yesfx u.unit =
+            own/why = "digest refused"
+            -1
+        nofy u.unit =
+            contfk nil
+        (bool/elim (nofy,yesfx,same (dg,""))) nil
+    yesfz u.unit =
+        own/why = "seat refused"
+        -1
+    noga u.unit =
+        contfj nil
+    (bool/elim (noga,yesfz,differ (r,1))) nil
 
-refusal: str = ()
-    if own.why == nil
-        return ""
-    own.why
+refusal.str =
+    contgb u.unit =
+        own/why
+        # ---- premises: facts and observations. Identity is the
+        # registration occurrence, not the statement digest: the
+        # digest is the index that finds a statement's occurrences,
+        # and a statement face names the current occurrence through
+        # it. (The machinery ruling, recorded in
+        # research/weight-semantics-conformance-2026-11-08.md: a
+        # digest is an index over canonically compared content,
+        # never the identity; identity is provenance identity.)
+    yesgc u.unit =
+        ""
+    nogd u.unit =
+        contgb nil
+    (bool/elim (nogd,yesgc,same (own/why,nil))) nil
 
-# ---- premises: facts and observations. Identity is the
-# registration occurrence, not the statement digest: the
-# digest is the index that finds a statement's occurrences,
-# and a statement face names the current occurrence through
-# it. (The machinery ruling, recorded in
-# research/weight-semantics-conformance-2026-11-08.md: a
-# digest is an index over canonically compared content,
-# never the identity; identity is provenance identity.)
-
-npremises: i64 = ()
+npremises.i64 =
     n = 0
     i = 1
-    while i <= pkind:len()
-        if pgen[i] == gen()
-            n = n + 1
-        i = i + 1
+    iterge (n,i) =
+        stepgf u.unit =
+            branchgk u.unit =
+                yesgi u.unit =
+                    n = + n 1
+                    n
+                nogj u.unit =
+                    n
+                (bool/elim (nogj,yesgi,same (pgen i,gen nil))) nil
+            n = branchgk nil
+            i = + i 1
+            iterge (n,i)
+        donegg u.unit =
+            (n,i)
+        (bool/elim (donegg,stepgf,le i pkind.len)) nil
+    n,i = iterge (n,i)
     n
 
-regprem: i64 = (d: str, kind: i64, wdv: i64)
-    i = npremises() + 1
-    poff[i] = blen(0)
-    wtext(0, d)
-    pkind[i] = kind
-    pwd[i] = wdv
-    pgen[i] = gen()
+regprem (d.str,kind.i64,wdv.i64) : i64 =
+    i = + (npremises nil) 1
+    poff i = blen 0
+    wtext (0,d)
+    pkind i = kind
+    pwd i = wdv
+    pgen i = gen nil
     i
 
-premise: str = (text: str, kind: i64)
-    d = compiler.digest.sha256(text)
-    regprem(d, kind, 0)
+premise (text.str,kind.i64) : str =
+    d = compiler/digest/sha256 text
+    regprem (d,kind,0)
     d
 
-pdigest: str = (i: i64)
-    piece(0, poff[i], 64)
+pdigest i.i64 : str = piece (0,poff i,64)
 
-findprem: i64 = (d: str)
+findprem d.str : i64 =
     hit = 0
     i = 1
-    while i <= pkind:len()
-        if pgen[i] == gen()
-            if pdigest(i) == d
-                hit = i
-        i = i + 1
+    itergl (hit,i) =
+        stepgm u.unit =
+            branchgv u.unit =
+                yesgp u.unit =
+                    branchgu u.unit =
+                        yesgs u.unit =
+                            hit = i
+                            hit
+                        nogt u.unit =
+                            hit
+                        (bool/elim (nogt,yesgs,same (pdigest i,d))) nil
+                    hit = branchgu nil
+                    hit
+                nogq u.unit =
+                    hit
+                (bool/elim (nogq,yesgp,same (pgen i,gen nil))) nil
+            hit = branchgv nil
+            i = + i 1
+            itergl (hit,i)
+        donegn u.unit =
+            (hit,i)
+        (bool/elim (donegn,stepgm,le i pkind.len)) nil
+    hit,i = itergl (hit,i)
     hit
+    # ---- occurrence identities: a premise's identity is its
+    # registration row in this generation; a seating's identity
+    # is its seat row. Rendered as a fixed-width occurrence
+    # string (a tag letter — never a hex digit, so an identity
+    # can never be mistaken for a digest — then the row number,
+    # zero-padded to the citation width), so citations carry
+    # identities in the same books and bundles carry them
+    # verbatim; load re-registers occurrences in bundle order,
+    # so the identities resolve identically after a load.
 
-# ---- occurrence identities: a premise's identity is its
-# registration row in this generation; a seating's identity
-# is its seat row. Rendered as a fixed-width occurrence
-# string (a tag letter — never a hex digit, so an identity
-# can never be mistaken for a digest — then the row number,
-# zero-padded to the citation width), so citations carry
-# identities in the same books and bundles carry them
-# verbatim; load re-registers occurrences in bundle order,
-# so the identities resolve identically after a load.
+numtext v.i64 : str =
+    contgw u.unit =
+        s = ""
+        n = v
+        itergx (d,s,n) =
+            stepgy u.unit =
+                d = rem n 10
+                s = concat ("0123456789".sub (+ d 1,+ d 1),s)
+                n = div n 10
+                itergx (d,s,n)
+            donegz u.unit =
+                (d,s,n)
+            (bool/elim (donegz,stepgy,gt n 0)) nil
+        d,s,n = itergx (d,s,n)
+        s
+    yesha u.unit =
+        "0"
+    nohb u.unit =
+        contgw nil
+    (bool/elim (nohb,yesha,same (v,0))) nil
 
-numtext: str = (v: i64)
-    if v == 0
-        return "0"
-    s = ""
-    n = v
-    while n > 0
-        d = n % 10
-        s = "0123456789":sub(d + 1, d + 1) .. s
-        n = n / 10
-    s
-
-idtext: str = (tag: str, n: i64)
-    s = numtext(n)
+idtext (tag.str,n.i64) : str =
+    s = numtext n
     pad = ""
-    while 1 + pad:len() + s:len() < 64
-        pad = pad .. "0"
-    tag .. pad .. s
+    iterhc pad =
+        stephd u.unit =
+            pad = concat (pad,"0")
+            iterhc pad
+        donehe u.unit =
+            pad
+        (bool/elim (donehe,stephd,lt (+ (+ 1 pad.len) s.len) 64)) nil
+    pad = iterhc pad
+    concat (concat (tag,pad),s)
 
-idnum: i64 = (s: str)
+idnum s.str : i64 =
     n = 0
     i = 2
-    while i <= s:len()
-        b = s:byte(i)
-        if b < 48
-            return n
-        if b > 57
-            return n
-        n = n * 10 + (b - 48)
-        i = i + 1
-    n
+    iterhf (b,n,i) =
+        stephg u.unit =
+            b = s.byte i
+            conthi u.unit =
+                conthj u.unit =
+                    n = + (* n 10) (sub b 48)
+                    i = + i 1
+                    iterhf (b,n,i)
+                yeshk u.unit =
+                    n
+                nohl u.unit =
+                    conthj nil
+                (bool/elim (nohl,yeshk,gt b 57)) nil
+            yeshm u.unit =
+                n
+            nohn u.unit =
+                conthi nil
+            (bool/elim (nohn,yeshm,lt b 48)) nil
+        donehh u.unit =
+            n
+            # Resolve a citation or a face argument to a premise row:
+            # an occurrence identity names its row; anything else is a
+            # statement digest, resolved through the index to the
+            # statement's current occurrence (the findprem face).
+        (bool/elim (donehh,stephg,le i s.len)) nil
+    iterhf (b,n,i)
 
-# Resolve a citation or a face argument to a premise row:
-# an occurrence identity names its row; anything else is a
-# statement digest, resolved through the index to the
-# statement's current occurrence (the findprem face).
-premrow: i64 = (x: str)
-    if x:len() == 64
-        if x:byte(1) == 112
-            k = idnum(x)
-            if k >= 1
-                if k <= pkind:len()
-                    if pgen[k] == gen()
-                        if idtext("p", k) == x
-                            return k
-            return 0
-    findprem(x)
+premrow x.str : i64 =
+    contho k =
+        findprem x
+        # The same resolution for seatings.
+    yeshp u.unit =
+        conthr k =
+            contho k
+        yeshs u.unit =
+            k = idnum x
+            conthu u.unit =
+                0
+            yeshv u.unit =
+                conthx u.unit =
+                    conthu nil
+                yeshy u.unit =
+                    contia u.unit =
+                        conthx nil
+                    yesib u.unit =
+                        contid u.unit =
+                            contia nil
+                        yesie u.unit =
+                            k
+                        noif u.unit =
+                            contid nil
+                        (bool/elim (noif,yesie,same (idtext ("p",k),x))) nil
+                    noic u.unit =
+                        contia nil
+                    (bool/elim (noic,yesib,same (pgen k,gen nil))) nil
+                nohz u.unit =
+                    conthx nil
+                (bool/elim (nohz,yeshy,le k pkind.len)) nil
+            nohw u.unit =
+                conthu nil
+            (bool/elim (nohw,yeshv,ge k 1)) nil
+        noht u.unit =
+            conthr k
+        (bool/elim (noht,yeshs,same (x.byte 1,112))) nil
+    nohq u.unit =
+        contho k
+    (bool/elim (nohq,yeshp,same (x.len,64))) nil
 
-# The same resolution for seatings.
-seatrow: i64 = (x: str)
-    if x:len() == 64
-        if x:byte(1) == 115
-            k = idnum(x)
-            if k >= 1
-                if k <= srole:len()
-                    if sgen[k] == gen()
-                        if idtext("s", k) == x
-                            return k
-            return 0
-    findseat(x)
+seatrow x.str : i64 =
+    contig k =
+        findseat x
+        # The identity of a statement's current occurrence (""
+        # when the statement is not registered in this generation).
+    yesih u.unit =
+        contij k =
+            contig k
+        yesik u.unit =
+            k = idnum x
+            contim u.unit =
+                0
+            yesin u.unit =
+                contip u.unit =
+                    contim nil
+                yesiq u.unit =
+                    contis u.unit =
+                        contip nil
+                    yesit u.unit =
+                        contiv u.unit =
+                            contis nil
+                        yesiw u.unit =
+                            k
+                        noix u.unit =
+                            contiv nil
+                        (bool/elim (noix,yesiw,same (idtext ("s",k),x))) nil
+                    noiu u.unit =
+                        contis nil
+                    (bool/elim (noiu,yesit,same (sgen k,gen nil))) nil
+                noir u.unit =
+                    contip nil
+                (bool/elim (noir,yesiq,le k srole.len)) nil
+            noio u.unit =
+                contim nil
+            (bool/elim (noio,yesin,ge k 1)) nil
+        noil u.unit =
+            contij k
+        (bool/elim (noil,yesik,same (x.byte 1,115))) nil
+    noii u.unit =
+        contig k
+    (bool/elim (noii,yesih,same (x.len,64))) nil
 
-# The identity of a statement's current occurrence (""
-# when the statement is not registered in this generation).
-premiseid: str = (d: str)
-    pi = findprem(d)
-    if pi == 0
-        return ""
-    idtext("p", pi)
+premiseid d.str : str =
+    pi = findprem d
+    contiy u.unit =
+        idtext ("p",pi)
+        # The identity of a seating occurrence.
+    yesiz u.unit =
+        ""
+    noja u.unit =
+        contiy nil
+    (bool/elim (noja,yesiz,same (pi,0))) nil
 
-# The identity of a seating occurrence.
-seatid: str = (h: i64)
-    if h == 0
-        return ""
-    idtext("s", h)
+seatid h.i64 : str =
+    contjb u.unit =
+        idtext ("s",h)
+    yesjc u.unit =
+        ""
+    nojd u.unit =
+        contjb nil
+    (bool/elim (nojd,yesjc,same (h,0))) nil
 
-withdraw: i64 = (d: str)
-    pi = premrow(d)
-    if pi > 0
-        pwd[pi] = 1
-        return 1
-    h = seatrow(d)
-    if h > 0
-        swd[h] = 2
-        return 1
-    0
+withdraw d.str : i64 =
+    pi = premrow d
+    contje u.unit =
+        h = seatrow d
+        contjf u.unit =
+            0
+            # ---- the fixture's candidates and facts (spec section 4
+            # and 5: the candidate order is fixed)
+        yesjg u.unit =
+            swd h = 2
+            1
+        nojh u.unit =
+            contjf nil
+        (bool/elim (nojh,yesjg,gt h 0)) nil
+    yesji u.unit =
+        pwd pi = 1
+        1
+    nojj u.unit =
+        contje nil
+    (bool/elim (nojj,yesji,gt pi 0)) nil
 
-# ---- the fixture's candidates and facts (spec section 4
-# and 5: the candidate order is fixed)
-
-ctools = {}
-
-putcand: i64 = (idx: i64, name: str, tool: str)
-    cnstart[idx] = blen(6)
-    cnlen[idx] = name:len()
-    wtext(6, name)
-    ctools[ctools:len() + 1] = tool
+ctools = items nil
+putcand (idx.i64,name.str,tool.str) : i64 =
+    cnstart idx = blen 6
+    cnlen idx = name.len
+    wtext (6,name)
+    ctools (+ ctools.len 1) = tool
     idx
 
-retool: i64 = (k: i64, j: i64, tool: str)
-    idx = (k - 1) * 2 + j
-    ctools[idx] = tool
+retool (k.i64,j.i64,tool.str) : i64 =
+    idx = + (* (sub k 1) 2) j
+    ctools idx = tool
     1
 
-init: i64 = ()
-    if own.gen == nil
-        own.gen = 1
-    own.looks = 0
-    actt[1] = 0
-    actt[2] = 0
-    actt[3] = 0
-    curt[1] = 0
-    curt[2] = 0
-    curt[3] = 0
-    pln[1] = 0
-    pln[2] = 0
-    pln[3] = 0
-    pln[4] = 0
-    putcand(1, "read-a", "read")
-    putcand(2, "read-b", "read")
-    putcand(3, "write-a", "write")
-    putcand(4, "write-b", "write")
-    putcand(5, "run-a", "run")
-    putcand(6, "run-b", "run")
-    own.p1 = premise("the target file is f", 1)
-    own.p2 = premise("the check command is c", 1)
-    own.p3 = premise("the tree has one file", 1)
+init.i64 =
+    yesjk u.unit =
+        own/gen = 1
+        own
+    nojl u.unit =
+        nil
+    (bool/elim (nojl,yesjk,same (own/gen,nil))) nil
+    own/looks = 0
+    actt 1 = 0
+    actt 2 = 0
+    actt 3 = 0
+    curt 1 = 0
+    curt 2 = 0
+    curt 3 = 0
+    pln 1 = 0
+    pln 2 = 0
+    pln 3 = 0
+    pln 4 = 0
+    putcand (1,"read-a","read")
+    putcand (2,"read-b","read")
+    putcand (3,"write-a","write")
+    putcand (4,"write-b","write")
+    putcand (5,"run-a","run")
+    putcand (6,"run-b","run")
+    own/p1 = premise ("the target file is f",1)
+    own/p2 = premise ("the check command is c",1)
+    own/p3 = premise ("the tree has one file",1)
     1
 
-fact: str = (w: i64)
-    if w == 1
-        return premiseid(own.p1)
-    if w == 2
-        return premiseid(own.p2)
-    if w == 3
-        return premiseid(own.p3)
-    if w == 4
-        if own.q1 == nil
-            return ""
-        return premiseid(own.q1)
-    if own.q2 == nil
-        return ""
-    premiseid(own.q2)
+fact w.i64 : str =
+    contjm u.unit =
+        contjn u.unit =
+            contjo u.unit =
+                contjp u.unit =
+                    contjq u.unit =
+                        premiseid own/q2
+                    yesjr u.unit =
+                        ""
+                    nojs u.unit =
+                        contjq nil
+                    (bool/elim (nojs,yesjr,same (own/q2,nil))) nil
+                yesjt u.unit =
+                    contjv u.unit =
+                        premiseid own/q1
+                    yesjw u.unit =
+                        ""
+                    nojx u.unit =
+                        contjv nil
+                    (bool/elim (nojx,yesjw,same (own/q1,nil))) nil
+                noju u.unit =
+                    contjp nil
+                (bool/elim (noju,yesjt,same (w,4))) nil
+            yesjy u.unit =
+                premiseid own/p3
+            nojz u.unit =
+                contjo nil
+            (bool/elim (nojz,yesjy,same (w,3))) nil
+        yeska u.unit =
+            premiseid own/p2
+        nokb u.unit =
+            contjn nil
+        (bool/elim (nokb,yeska,same (w,2))) nil
+    yeskc u.unit =
+        premiseid own/p1
+    nokd u.unit =
+        contjm nil
+    (bool/elim (nokd,yeskc,same (w,1))) nil
 
-observe: str = ()
-    if own.q1 == nil
-        own.q1 = premise("the read of f returned the expected digest", 2)
-    if own.q1 == ""
-        own.q1 = premise("the read of f returned the expected digest", 2)
-    own.q1
+observe.str =
+    yeske u.unit =
+        own/q1 = premise ("the read of f returned the expected digest",2)
+        own
+    nokf u.unit =
+        nil
+    (bool/elim (nokf,yeske,same (own/q1,nil))) nil
+    yeskg u.unit =
+        own/q1 = premise ("the read of f returned the expected digest",2)
+        own
+    nokh u.unit =
+        nil
+    (bool/elim (nokh,yeskg,same (own/q1,""))) nil
+    own/q1
 
-contradict: i64 = ()
-    own.q2 = premise("the read of f returned a different digest", 2)
-    if own.q1 != nil
-        withdraw(premiseid(own.q1))
+contradict.i64 =
+    own/q2 = premise ("the read of f returned a different digest",2)
+    yeski u.unit =
+        withdraw (premiseid own/q1)
+    nokj u.unit =
+        nil
+    (bool/elim (nokj,yeski,differ (own/q1,nil))) nil
     1
+    # ---- counted reads: the lookup counter of spec section 8
 
-# ---- counted reads: the lookup counter of spec section 8
+get (h.i64,idx.i64) : i64 =
+    own/looks = + (looks0 nil) 1
+    sval (+ (+ (soff h) idx) 1)
 
-get: i64 = (h: i64, idx: i64)
-    own.looks = looks0() + 1
-    sval[soff[h] + idx + 1]
+cite d.str : i64 =
+    own/looks = + (looks0 nil) 1
+    contkk u.unit =
+        contkl u.unit =
+            contkm u.unit =
+                0
+            yeskn u.unit =
+                1
+            noko u.unit =
+                contkm nil
+            (bool/elim (noko,yeskn,gt (findrout d) 0)) nil
+        yeskp u.unit =
+            1
+        nokq u.unit =
+            contkl nil
+        (bool/elim (nokq,yeskp,gt (findseat d) 0)) nil
+    yeskr u.unit =
+        1
+    noks u.unit =
+        contkk nil
+    (bool/elim (noks,yeskr,gt (findprem d) 0)) nil
 
-cite: i64 = (d: str)
-    own.looks = looks0() + 1
-    if findprem(d) > 0
-        return 1
-    if findseat(d) > 0
-        return 1
-    if findrout(d) > 0
-        return 1
-    0
+count.i64 = looks0 nil
 
-count: i64 = ()
-    looks0()
+seating role.i64 : i64 = act role
 
-seating: i64 = (role: i64)
-    act(role)
+current role.i64 : i64 = cur role
 
-current: i64 = (role: i64)
-    cur(role)
+blen book.i64 : i64 =
+    contkt u.unit =
+        contku u.unit =
+            contkv u.unit =
+                contkw u.unit =
+                    contkx u.unit =
+                        contky u.unit =
+                            contkz u.unit =
+                                contla u.unit =
+                                    contlb u.unit =
+                                        contlc u.unit =
+                                            pdig.len
+                                            # ---- premise records: a derivation publishes its kind, its
+                                            # choice, its rule version, its output digest, and its
+                                            # citation set — digests with a citation kind (1 table row,
+                                            # 2 premise, 3 derivation, 4 seating) and, for table
+                                            # citations, the row read
+                                        yesld u.unit =
+                                            ridbytes.len
+                                        nole u.unit =
+                                            contlc nil
+                                        (bool/elim (nole,yesld,same (book,10))) nil
+                                    yeslf u.unit =
+                                        crbytes.len
+                                    nolg u.unit =
+                                        contlb nil
+                                    (bool/elim (nolg,yeslf,same (book,9))) nil
+                                yeslh u.unit =
+                                    clbytes.len
+                                noli u.unit =
+                                    contla nil
+                                (bool/elim (noli,yeslh,same (book,8))) nil
+                            yeslj u.unit =
+                                ctbytes.len
+                            nolk u.unit =
+                                contkz nil
+                            (bool/elim (nolk,yeslj,same (book,7))) nil
+                        yesll u.unit =
+                            cnbytes.len
+                        nolm u.unit =
+                            contky nil
+                        (bool/elim (nolm,yesll,same (book,6))) nil
+                    yesln u.unit =
+                        resbytes.len
+                    nolo u.unit =
+                        contkx nil
+                    (bool/elim (nolo,yesln,same (book,5))) nil
+                yeslp u.unit =
+                    rout.len
+                nolq u.unit =
+                    contkw nil
+                (bool/elim (nolq,yeslp,same (book,4))) nil
+            yeslr u.unit =
+                cbytes.len
+            nols u.unit =
+                contkv nil
+            (bool/elim (nols,yeslr,same (book,3))) nil
+        yeslt u.unit =
+            rrbytes.len
+        nolu u.unit =
+            contku nil
+        (bool/elim (nolu,yeslt,same (book,2))) nil
+    yeslv u.unit =
+        sdig.len
+    nolw u.unit =
+        contkt nil
+    (bool/elim (nolw,yeslv,same (book,1))) nil
 
-blen: i64 = (book: i64)
-    if book == 1
-        return sdig:len()
-    if book == 2
-        return rrbytes:len()
-    if book == 3
-        return cbytes:len()
-    if book == 4
-        return rout:len()
-    if book == 5
-        return resbytes:len()
-    if book == 6
-        return cnbytes:len()
-    if book == 7
-        return ctbytes:len()
-    if book == 8
-        return clbytes:len()
-    if book == 9
-        return crbytes:len()
-    if book == 10
-        return ridbytes:len()
-    pdig:len()
-
-# ---- premise records: a derivation publishes its kind, its
-# choice, its rule version, its output digest, and its
-# citation set — digests with a citation kind (1 table row,
-# 2 premise, 3 derivation, 4 seating) and, for table
-# citations, the row read
-
-begin: i64 = (kind: i64, stepk: i64, ch: i64, score: i64)
-    r = nrecords() + 1
-    rkind[r] = kind
-    rstep[r] = stepk
-    rch[r] = ch
-    rscore[r] = score
-    coff[r] = cbytes:len() // 64
-    cnum[r] = 0
-    rgen[r] = gen()
-    sealed[r] = 0
-    resstart[r] = 0
-    reslen[r] = 0
+begin (kind.i64,stepk.i64,ch.i64,score.i64) : i64 =
+    r = + (nrecords nil) 1
+    rkind r = kind
+    rstep r = stepk
+    rch r = ch
+    rscore r = score
+    coff r = quot cbytes.len 64
+    cnum r = 0
+    rgen r = gen nil
+    sealed r = 0
+    resstart r = 0
+    reslen r = 0
     r
 
-citeadd: i64 = (r: i64, d: str, ck: i64, row: i64)
-    wtext(3, d)
-    e = coff[r] + cnum[r] + 1
-    ckind[e] = ck
-    crow[e] = row
-    cnum[r] = cnum[r] + 1
+citeadd (r.i64,d.str,ck.i64,row.i64) : i64 =
+    wtext (3,d)
+    e = + (+ (coff r) (cnum r)) 1
+    ckind e = ck
+    crow e = row
+    cnum r = + (cnum r) 1
     1
 
-seal: i64 = (r: i64, rule: str, outd: str)
-    rrstart[r] = blen(2)
-    rrlen[r] = rule:len()
-    wtext(2, rule)
-    ooff[r] = blen(4)
-    wtext(4, outd)
-    form = outd .. rule
+seal (r.i64,rule.str,outd.str) : i64 =
+    rrstart r = blen 2
+    rrlen r = rule.len
+    wtext (2,rule)
+    ooff r = blen 4
+    wtext (4,outd)
+    form = concat (outd,rule)
     i = 1
-    while i <= cnum[r]
-        form = form .. citeof(r, i)
-        i = i + 1
-    roff[r] = blen(10)
-    wtext(10, compiler.digest.sha256(form))
-    sealed[r] = gen()
+    iterlx (form,i) =
+        steply u.unit =
+            form = concat (form,citeof (r,i))
+            i = + i 1
+            iterlx (form,i)
+        donelz u.unit =
+            (form,i)
+        (bool/elim (donelz,steply,le i (cnum r))) nil
+    form,i = iterlx (form,i)
+    roff r = blen 10
+    wtext (10,compiler/digest/sha256 form)
+    sealed r = gen nil
     r
 
-recid: str = (r: i64)
-    piece(10, roff[r], 64)
+recid r.i64 : str = piece (10,roff r,64)
 
-setres: i64 = (r: i64, s: str)
-    resstart[r] = blen(5)
-    reslen[r] = s:len()
-    wtext(5, s)
+setres (r.i64,s.str) : i64 =
+    resstart r = blen 5
+    reslen r = s.len
+    wtext (5,s)
     1
 
-kind: i64 = (r: i64)
-    rkind[r]
+kind r.i64 : i64 = rkind r
 
-stepk: i64 = (r: i64)
-    rstep[r]
+stepk r.i64 : i64 = rstep r
 
-choiceof: i64 = (r: i64)
-    rch[r]
+choiceof r.i64 : i64 = rch r
 
-scoreof: i64 = (r: i64)
-    rscore[r]
+scoreof r.i64 : i64 = rscore r
 
-odig: str = (r: i64)
-    piece(4, ooff[r], 64)
+odig r.i64 : str = piece (4,ooff r,64)
 
-rtext: str = (r: i64)
-    piece(2, rrstart[r], rrlen[r])
+rtext r.i64 : str = piece (2,rrstart r,rrlen r)
 
-resof: str = (r: i64)
-    if reslen[r] == 0
-        return ""
-    piece(5, resstart[r], reslen[r])
+resof r.i64 : str =
+    contma u.unit =
+        piece (5,resstart r,reslen r)
+    yesmb u.unit =
+        ""
+    nomc u.unit =
+        contma nil
+    (bool/elim (nomc,yesmb,same (reslen r,0))) nil
 
-ncites: i64 = (r: i64)
-    cnum[r]
+ncites r.i64 : i64 = cnum r
 
-citeof: str = (r: i64, i: i64)
-    piece(3, (coff[r] + i - 1) * 64, 64)
+citeof (r.i64,i.i64) : str = piece (3,* (sub (+ (coff r) i) 1) 64,64)
 
-citekind: i64 = (r: i64, i: i64)
-    ckind[coff[r] + i]
+citekind (r.i64,i.i64) : i64 = ckind (+ (coff r) i)
 
-findrout: i64 = (d: str)
+findrout d.str : i64 =
     hit = 0
     r = 1
-    while r <= rkind:len()
-        if rgen[r] == gen()
-            if sealed[r] == gen()
-                if recid(r) == d
-                    hit = r
-        r = r + 1
+    itermd (hit,r) =
+        stepme u.unit =
+            branchmr u.unit =
+                yesmh u.unit =
+                    branchmq u.unit =
+                        yesmk u.unit =
+                            branchmp u.unit =
+                                yesmn u.unit =
+                                    hit = r
+                                    hit
+                                nomo u.unit =
+                                    hit
+                                (bool/elim (nomo,yesmn,same (recid r,d))) nil
+                            hit = branchmp nil
+                            hit
+                        noml u.unit =
+                            hit
+                        (bool/elim (noml,yesmk,same (sealed r,gen nil))) nil
+                    hit = branchmq nil
+                    hit
+                nomi u.unit =
+                    hit
+                (bool/elim (nomi,yesmh,same (rgen r,gen nil))) nil
+            hit = branchmr nil
+            r = + r 1
+            itermd (hit,r)
+        donemf u.unit =
+            (hit,r)
+        (bool/elim (donemf,stepme,le r rkind.len)) nil
+    hit,r = itermd (hit,r)
     hit
 
-steprec: i64 = (k: i64, rule: str)
+steprec (k.i64,rule.str) : i64 =
     hit = 0
     r = 1
-    while r <= rkind:len()
-        if rgen[r] == gen()
-            if rkind[r] == 1
-                if rstep[r] == k
-                    if rtext(r) == rule
-                        hit = r
-        r = r + 1
+    iterms (hit,r) =
+        stepmt u.unit =
+            branchnk u.unit =
+                yesmw u.unit =
+                    branchnj u.unit =
+                        yesmz u.unit =
+                            branchni u.unit =
+                                yesnc u.unit =
+                                    branchnh u.unit =
+                                        yesnf u.unit =
+                                            hit = r
+                                            hit
+                                        nong u.unit =
+                                            hit
+                                        (bool/elim (nong,yesnf,same (rtext r,rule))) nil
+                                    hit = branchnh nil
+                                    hit
+                                nond u.unit =
+                                    hit
+                                (bool/elim (nond,yesnc,same (rstep r,k))) nil
+                            hit = branchni nil
+                            hit
+                        nona u.unit =
+                            hit
+                        (bool/elim (nona,yesmz,same (rkind r,1))) nil
+                    hit = branchnj nil
+                    hit
+                nomx u.unit =
+                    hit
+                (bool/elim (nomx,yesmw,same (rgen r,gen nil))) nil
+            hit = branchnk nil
+            r = + r 1
+            iterms (hit,r)
+        donemu u.unit =
+            (hit,r)
+        (bool/elim (donemu,stepmt,le r rkind.len)) nil
+    hit,r = iterms (hit,r)
     hit
 
-resrec: i64 = (k: i64)
+resrec k.i64 : i64 =
     hit = 0
     r = 1
-    while r <= rkind:len()
-        if rgen[r] == gen()
-            if rkind[r] == 2
-                if rstep[r] == k
-                    hit = r
-        r = r + 1
+    iternl (hit,r) =
+        stepnm u.unit =
+            branchnz u.unit =
+                yesnp u.unit =
+                    branchny u.unit =
+                        yesns u.unit =
+                            branchnx u.unit =
+                                yesnv u.unit =
+                                    hit = r
+                                    hit
+                                nonw u.unit =
+                                    hit
+                                (bool/elim (nonw,yesnv,same (rstep r,k))) nil
+                            hit = branchnx nil
+                            hit
+                        nont u.unit =
+                            hit
+                        (bool/elim (nont,yesns,same (rkind r,2))) nil
+                    hit = branchny nil
+                    hit
+                nonq u.unit =
+                    hit
+                (bool/elim (nonq,yesnp,same (rgen r,gen nil))) nil
+            hit = branchnz nil
+            r = + r 1
+            iternl (hit,r)
+        donenn u.unit =
+            (hit,r)
+        (bool/elim (donenn,stepnm,le r rkind.len)) nil
+    hit,r = iternl (hit,r)
     hit
 
-nrecords: i64 = ()
+nrecords.i64 =
     n = 0
     r = 1
-    while r <= rkind:len()
-        if rgen[r] == gen()
-            n = n + 1
-        r = r + 1
+    iteroa (n,r) =
+        stepob u.unit =
+            branchog u.unit =
+                yesoe u.unit =
+                    n = + n 1
+                    n
+                noof u.unit =
+                    n
+                (bool/elim (noof,yesoe,same (rgen r,gen nil))) nil
+            n = branchog nil
+            r = + r 1
+            iteroa (n,r)
+        doneoc u.unit =
+            (n,r)
+        (bool/elim (doneoc,stepob,le r rkind.len)) nil
+    n,r = iteroa (n,r)
     n
+    # ---- standing, read by recomputation over the citations.
+    # Two tiers. A record's own standing (falls) reads its table
+    # citations by value: the row it read must still match the
+    # current seating's row. A derivation citation propagates
+    # only existence falls (cone): a cited record falls its
+    # citers when a premise or seating in its cone is withdrawn
+    # or gone — a reweight falls exactly its readers (spec B3),
+    # a withdrawal retracts its whole cone (spec B5, B10).
+    # The path is an explicit DFS stack, not a recursion budget.
+    # Marks belong to this read only: visiting (1) rejects a cycle;
+    # complete (2) shares a fully checked cone in a diamond. Nothing
+    # survives a later withdrawal or a generation replacement.
+    # The stack tables live at file scope: the C realizer refuses
+    # function-local tables assigned by integer key, and the marks
+    # are fully rewritten at the start of every read, so no state
+    # carries between reads.
+    # The three-state verdict (the chapter's eligibility
+    # conjunction, section 4 of the chapter as landed in the
+    # idol-wsp repo): 1 the record stands, 0 it falls — a known
+    # withdrawal, a known value change, or a citation known to
+    # fall — and -1 unavailable: a citation names a premise,
+    # seating, or record this generation does not hold, which is
+    # missing evidence and not a fall. False dominates: the walk
+    # stops at the first known fall, but an unknown citation
+    # never ends the walk, because a later citation may be known
+    # false (the author's correction, relayed 2026-11-08). The
+    # walk keeps the two tiers: a record's own tier reads table
+    # citations by value; the cone tier reads them by existence.
+    # falls is the boolean projection of the verdict — a record
+    # falls exactly when its verdict is not "stands" — so every
+    # answer stands() gave before this face exists is preserved.
+    # The verdict walk is the same explicit DFS: each frame
+    # accumulates its verdict, a completed cone's verdict is
+    # kept in vverd for the rest of the read, and a frame that
+    # met an unknown citation but no known fall completes at -1.
 
-# ---- standing, read by recomputation over the citations.
-# Two tiers. A record's own standing (falls) reads its table
-# citations by value: the row it read must still match the
-# current seating's row. A derivation citation propagates
-# only existence falls (cone): a cited record falls its
-# citers when a premise or seating in its cone is withdrawn
-# or gone — a reweight falls exactly its readers (spec B3),
-# a withdrawal retracts its whole cone (spec B5, B10).
+vfalls root.i64 : i64 =
+    contoh u.unit =
+        contoi u.unit =
+            contoj u.unit =
+                r = 1
+                iterok r =
+                    stepol u.unit =
+                        vmark r = 0
+                        vverd r = 0
+                        r = + r 1
+                        iterok r
+                    doneom u.unit =
+                        r
+                    (bool/elim (doneom,stepol,le r rkind.len)) nil
+                r = iterok r
+                top = 1
+                vpath top = root
+                vedge top = 1
+                vacc top = 1
+                vmark root = 1
+                iteron (r,i,v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b) =
+                    stepoo u.unit =
+                        r = vpath top
+                        i = vedge top
+                        contoq (v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b) =
+                            iteron (r,i,v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b)
+                        yesor u.unit =
+                            v = vacc top
+                            vmark r = 2
+                            vverd r = v
+                            top = sub top 1
+                            contot u.unit =
+                                contou u.unit =
+                                    yesov u.unit =
+                                        vacc top = -1
+                                        vacc
+                                    noow u.unit =
+                                        nil
+                                    (bool/elim (noow,yesov,same (v,-1))) nil
+                                    contoq (v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b)
+                                yesox u.unit =
+                                    0
+                                nooy u.unit =
+                                    contou nil
+                                (bool/elim (nooy,yesox,same (v,0))) nil
+                            yesoz u.unit =
+                                v
+                            nopa u.unit =
+                                contot nil
+                            (bool/elim (nopa,yesoz,same (top,0))) nil
+                        noos u.unit =
+                            vedge top = + i 1
+                            d = citeof (r,i)
+                            ck = citekind (r,i)
+                            contpb pi =
+                                contpc (o,top) =
+                                    contpd h =
+                                        contpe (h,role,c,row,rl,j,a,b) =
+                                            contoq (v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b)
+                                        yespf u.unit =
+                                            h = seatrow d
+                                            yesph u.unit =
+                                                vacc top = -1
+                                                vacc
+                                            nopi u.unit =
+                                                nil
+                                            (bool/elim (nopi,yesph,same (h,0))) nil
+                                            contpj (role,c,row,rl,j,a,b) =
+                                                contpe (h,role,c,row,rl,j,a,b)
+                                            yespk u.unit =
+                                                contpm u.unit =
+                                                    contpn (role,c,row,rl,j,a,b) =
+                                                        contpj (role,c,row,rl,j,a,b)
+                                                    yespo u.unit =
+                                                        role = srole h
+                                                        c = cur role
+                                                        contpq u.unit =
+                                                            contpr (row,rl,j,a,b) =
+                                                                contpn (role,c,row,rl,j,a,b)
+                                                            yesps u.unit =
+                                                                contpu u.unit =
+                                                                    row = crow (+ (coff r) i)
+                                                                    rl = rem (sdim h) 100
+                                                                    branchpy u.unit =
+                                                                        yespw u.unit =
+                                                                            rl = slen h
+                                                                            rl
+                                                                        nopx u.unit =
+                                                                            rl
+                                                                        (bool/elim (nopx,yespw,same (rl,0))) nil
+                                                                    rl = branchpy nil
+                                                                    j = 0
+                                                                    iterpz (a,b,j) =
+                                                                        stepqa u.unit =
+                                                                            a = sval (+ (+ (+ (soff h) (* row rl)) j) 1)
+                                                                            b = sval (+ (+ (+ (soff c) (* row rl)) j) 1)
+                                                                            contqc u.unit =
+                                                                                j = + j 1
+                                                                                iterpz (a,b,j)
+                                                                            yesqd u.unit =
+                                                                                0
+                                                                            noqe u.unit =
+                                                                                contqc nil
+                                                                            (bool/elim (noqe,yesqd,differ (a,b))) nil
+                                                                        doneqb u.unit =
+                                                                            contpr (row,rl,j,a,b)
+                                                                        (bool/elim (doneqb,stepqa,lt j rl)) nil
+                                                                    iterpz (a,b,j)
+                                                                yesqf u.unit =
+                                                                    0
+                                                                noqg u.unit =
+                                                                    contpu nil
+                                                                (bool/elim (noqg,yesqf,differ (sdim c,sdim h))) nil
+                                                            nopt u.unit =
+                                                                contpr (row,rl,j,a,b)
+                                                            (bool/elim (nopt,yesps,differ (c,h))) nil
+                                                        yesqh u.unit =
+                                                            0
+                                                        noqi u.unit =
+                                                            contpq nil
+                                                        (bool/elim (noqi,yesqh,same (c,0))) nil
+                                                    nopp u.unit =
+                                                        contpn (role,c,row,rl,j,a,b)
+                                                    (bool/elim (nopp,yespo,same (r,root))) nil
+                                                yesqj u.unit =
+                                                    0
+                                                noqk u.unit =
+                                                    contpm nil
+                                                (bool/elim (noqk,yesqj,same (swd h,2))) nil
+                                            nopl u.unit =
+                                                contpj (role,c,row,rl,j,a,b)
+                                            (bool/elim (nopl,yespk,gt h 0)) nil
+                                        nopg u.unit =
+                                            contpe (h,role,c,row,rl,j,a,b)
+                                        (bool/elim (nopg,yespf,same (ck,1))) nil
+                                    yesql u.unit =
+                                        h = seatrow d
+                                        yesqn u.unit =
+                                            vacc top = -1
+                                            vacc
+                                        noqo u.unit =
+                                            nil
+                                        (bool/elim (noqo,yesqn,same (h,0))) nil
+                                        contqp u.unit =
+                                            contpd h
+                                        yesqq u.unit =
+                                            contqs u.unit =
+                                                contqp nil
+                                            yesqt u.unit =
+                                                0
+                                            noqu u.unit =
+                                                contqs nil
+                                            (bool/elim (noqu,yesqt,gt (swd h) 0)) nil
+                                        noqr u.unit =
+                                            contqp nil
+                                        (bool/elim (noqr,yesqq,gt h 0)) nil
+                                    noqm u.unit =
+                                        contpd h
+                                    (bool/elim (noqm,yesql,same (ck,4))) nil
+                                yesqv u.unit =
+                                    o = findrout d
+                                    yesqx u.unit =
+                                        vacc top = -1
+                                        vacc
+                                    noqy u.unit =
+                                        nil
+                                    (bool/elim (noqy,yesqx,same (o,0))) nil
+                                    contqz top =
+                                        contpc (o,top)
+                                    yesra u.unit =
+                                        contrc u.unit =
+                                            contrd u.unit =
+                                                branchrh u.unit =
+                                                    yesrf u.unit =
+                                                        top = + top 1
+                                                        vpath top = o
+                                                        vedge top = 1
+                                                        vacc top = 1
+                                                        vmark o = 1
+                                                        top
+                                                    norg u.unit =
+                                                        top
+                                                    (bool/elim (norg,yesrf,same (vmark o,0))) nil
+                                                top = branchrh nil
+                                                contqz top
+                                            yesri u.unit =
+                                                contrk u.unit =
+                                                    yesrl u.unit =
+                                                        vacc top = -1
+                                                        vacc
+                                                    norm u.unit =
+                                                        nil
+                                                    (bool/elim (norm,yesrl,same (vverd o,-1))) nil
+                                                    contrd nil
+                                                yesrn u.unit =
+                                                    0
+                                                noro u.unit =
+                                                    contrk nil
+                                                (bool/elim (noro,yesrn,same (vverd o,0))) nil
+                                            norj u.unit =
+                                                contrd nil
+                                            (bool/elim (norj,yesri,same (vmark o,2))) nil
+                                        yesrp u.unit =
+                                            0
+                                        norq u.unit =
+                                            contrc nil
+                                        (bool/elim (norq,yesrp,same (vmark o,1))) nil
+                                    norb u.unit =
+                                        contqz top
+                                    (bool/elim (norb,yesra,gt o 0)) nil
+                                noqw u.unit =
+                                    contpc (o,top)
+                                (bool/elim (noqw,yesqv,same (ck,3))) nil
+                            yesrr u.unit =
+                                pi = premrow d
+                                yesrt u.unit =
+                                    vacc top = -1
+                                    vacc
+                                noru u.unit =
+                                    nil
+                                (bool/elim (noru,yesrt,same (pi,0))) nil
+                                contrv u.unit =
+                                    contpb pi
+                                yesrw u.unit =
+                                    contry u.unit =
+                                        contrv nil
+                                    yesrz u.unit =
+                                        0
+                                    nosa u.unit =
+                                        contry nil
+                                    (bool/elim (nosa,yesrz,same (pwd pi,1))) nil
+                                norx u.unit =
+                                    contrv nil
+                                (bool/elim (norx,yesrw,gt pi 0)) nil
+                            nors u.unit =
+                                contpb pi
+                            (bool/elim (nors,yesrr,same (ck,2))) nil
+                        (bool/elim (noos,yesor,gt i (cnum r))) nil
+                    doneop u.unit =
+                        0
+                    (bool/elim (doneop,stepoo,gt top 0)) nil
+                iteron (r,i,v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b)
+            yessb u.unit =
+                -1
+            nosc u.unit =
+                contoj nil
+            (bool/elim (nosc,yessb,differ (sealed root,gen nil))) nil
+        yessd u.unit =
+            -1
+        nose u.unit =
+            contoi nil
+        (bool/elim (nose,yessd,differ (rgen root,gen nil))) nil
+    yessf u.unit =
+        -1
+    nosg u.unit =
+        contoh nil
+    (bool/elim (nosg,yessf,or (lt root 1) (gt root rkind.len))) nil
 
-# The path is an explicit DFS stack, not a recursion budget.
-# Marks belong to this read only: visiting (1) rejects a cycle;
-# complete (2) shares a fully checked cone in a diamond. Nothing
-# survives a later withdrawal or a generation replacement.
-# The stack tables live at file scope: the C realizer refuses
-# function-local tables assigned by integer key, and the marks
-# are fully rewritten at the start of every read, so no state
-# carries between reads.
+falls r.i64 : i64 =
+    contsh u.unit =
+        1
+        # The three-state face: 1 stands, 0 falls, -1 unavailable.
+    yessi u.unit =
+        0
+    nosj u.unit =
+        contsh nil
+    (bool/elim (nosj,yessi,same (vfalls r,1))) nil
 
-# The three-state verdict (the chapter's eligibility
-# conjunction, section 4 of the chapter as landed in the
-# idol-wsp repo): 1 the record stands, 0 it falls — a known
-# withdrawal, a known value change, or a citation known to
-# fall — and -1 unavailable: a citation names a premise,
-# seating, or record this generation does not hold, which is
-# missing evidence and not a fall. False dominates: the walk
-# stops at the first known fall, but an unknown citation
-# never ends the walk, because a later citation may be known
-# false (the author's correction, relayed 2026-11-08). The
-# walk keeps the two tiers: a record's own tier reads table
-# citations by value; the cone tier reads them by existence.
-# falls is the boolean projection of the verdict — a record
-# falls exactly when its verdict is not "stands" — so every
-# answer stands() gave before this face exists is preserved.
-# The verdict walk is the same explicit DFS: each frame
-# accumulates its verdict, a completed cone's verdict is
-# kept in vverd for the rest of the read, and a frame that
-# met an unknown citation but no known fall completes at -1.
+standing r.i64 : i64 =
+    vfalls r
+    # The per-premise state face (WS-CONF-2, spec-numeric-faces.md
+    # section 8): resolves its argument exactly as a citation
+    # resolves (premrow) and answers the premise's state in this
+    # generation — 1 known and unwithdrawn, 0 known and
+    # withdrawn, -1 unresolved. It reads the withdrawal table
+    # only; it records nothing. The numeric home's usable face
+    # is built on it, so weight values share this machinery's
+    # withdrawal state and its one retraction path.
 
-vfalls: i64 = (root: i64)
-    if root < 1 or root > rkind:len()
-        return -1
-    if rgen[root] != gen()
-        return -1
-    if sealed[root] != gen()
-        return -1
-    r = 1
-    while r <= rkind:len()
-        vmark[r] = 0
-        vverd[r] = 0
-        r = r + 1
-    top = 1
-    vpath[top] = root
-    vedge[top] = 1
-    vacc[top] = 1
-    vmark[root] = 1
-    while top > 0
-        r = vpath[top]
-        i = vedge[top]
-        if i > cnum[r]
-            v = vacc[top]
-            vmark[r] = 2
-            vverd[r] = v
-            top = top - 1
-            if top == 0
-                return v
-            if v == 0
-                return 0
-            if v == -1
-                vacc[top] = -1
-        else
-            vedge[top] = i + 1
-            d = citeof(r, i)
-            ck = citekind(r, i)
-            if ck == 2
-                pi = premrow(d)
-                if pi == 0
-                    vacc[top] = -1
-                if pi > 0
-                    if pwd[pi] == 1
-                        return 0
-            if ck == 3
-                o = findrout(d)
-                if o == 0
-                    vacc[top] = -1
-                if o > 0
-                    if vmark[o] == 1
-                        return 0
-                    if vmark[o] == 2
-                        if vverd[o] == 0
-                            return 0
-                        if vverd[o] == -1
-                            vacc[top] = -1
-                    if vmark[o] == 0
-                        top = top + 1
-                        vpath[top] = o
-                        vedge[top] = 1
-                        vacc[top] = 1
-                        vmark[o] = 1
-            if ck == 4
-                h = seatrow(d)
-                if h == 0
-                    vacc[top] = -1
-                if h > 0
-                    if swd[h] > 0
-                        return 0
-            if ck == 1
-                h = seatrow(d)
-                if h == 0
-                    vacc[top] = -1
-                if h > 0
-                    if swd[h] == 2
-                        return 0
-                    if r == root
-                        role = srole[h]
-                        c = cur(role)
-                        if c == 0
-                            return 0
-                        if c != h
-                            if sdim[c] != sdim[h]
-                                return 0
-                            row = crow[coff[r] + i]
-                            rl = sdim[h] % 100
-                            if rl == 0
-                                rl = slen[h]
-                            j = 0
-                            while j < rl
-                                a = sval[soff[h] + row * rl + j + 1]
-                                b = sval[soff[c] + row * rl + j + 1]
-                                if a != b
-                                    return 0
-                                j = j + 1
-    0
+premstate x.str : i64 =
+    pi = premrow x
+    contsk u.unit =
+        contsl u.unit =
+            1
+            # The chapter's named comparisons over seatings (completed
+            # chapter, core profile 1, section 7 — named comparisons,
+            # no default): same is Same, provenance identity — the same
+            # seat occurrence. content compares the shape descriptor
+            # and every coefficient exactly as seated; numeric is
+            # Numeric, canonical numeric equality. On this slice's
+            # integer payloads the two coincide; under the finite
+            # profiles they coincide on every representable value,
+            # there being a single canonical zero. Re-pinned
+            # 2026-11-08: the candidate chapter's same-as-default
+            # ruling is superseded and struck.
+        yessm u.unit =
+            0
+        nosn u.unit =
+            contsl nil
+        (bool/elim (nosn,yessm,same (pwd pi,1))) nil
+    yesso u.unit =
+        -1
+    nosp u.unit =
+        contsk nil
+    (bool/elim (nosp,yesso,same (pi,0))) nil
 
-falls: i64 = (r: i64)
-    if vfalls(r) == 1
-        return 0
-    1
+same (a.i64,b.i64) : i64 =
+    contsq u.unit =
+        contsr u.unit =
+            0
+        yesss u.unit =
+            1
+        nost u.unit =
+            contsr nil
+        (bool/elim (nost,yesss,same (a,b))) nil
+    yessu u.unit =
+        0
+    nosv u.unit =
+        contsq nil
+    (bool/elim (nosv,yessu,same (a,0))) nil
 
-# The three-state face: 1 stands, 0 falls, -1 unavailable.
-standing: i64 = (r: i64)
-    vfalls(r)
+content (a.i64,b.i64) : i64 =
+    contsw u.unit =
+        contsx u.unit =
+            contsy u.unit =
+                contsz u.unit =
+                    j = 0
+                    iterta j =
+                        steptb u.unit =
+                            conttd u.unit =
+                                j = + j 1
+                                iterta j
+                            yeste u.unit =
+                                0
+                            notf u.unit =
+                                conttd nil
+                            (bool/elim (notf,yeste,differ (sval (+ (+ (soff a) j) 1),sval (+ (+ (soff b) j) 1)))) nil
+                        donetc u.unit =
+                            1
+                        (bool/elim (donetc,steptb,lt j (slen a))) nil
+                    iterta j
+                yestg u.unit =
+                    0
+                noth u.unit =
+                    contsz nil
+                (bool/elim (noth,yestg,differ (slen a,slen b))) nil
+            yesti u.unit =
+                0
+            notj u.unit =
+                contsy nil
+            (bool/elim (notj,yesti,differ (sdim a,sdim b))) nil
+        yestk u.unit =
+            0
+        notl u.unit =
+            contsx nil
+        (bool/elim (notl,yestk,same (b,0))) nil
+    yestm u.unit =
+        0
+    notn u.unit =
+        contsw nil
+    (bool/elim (notn,yestm,same (a,0))) nil
 
-# The per-premise state face (WS-CONF-2, spec-numeric-faces.md
-# section 8): resolves its argument exactly as a citation
-# resolves (premrow) and answers the premise's state in this
-# generation — 1 known and unwithdrawn, 0 known and
-# withdrawn, -1 unresolved. It reads the withdrawal table
-# only; it records nothing. The numeric home's usable face
-# is built on it, so weight values share this machinery's
-# withdrawal state and its one retraction path.
-premstate: i64 = (x: str)
-    pi = premrow(x)
-    if pi == 0
-        return -1
-    if pwd[pi] == 1
-        return 0
-    1
+numeric (a.i64,b.i64) : i64 = content (a,b)
 
-# The chapter's named comparisons over seatings (completed
-# chapter, core profile 1, section 7 — named comparisons,
-# no default): same is Same, provenance identity — the same
-# seat occurrence. content compares the shape descriptor
-# and every coefficient exactly as seated; numeric is
-# Numeric, canonical numeric equality. On this slice's
-# integer payloads the two coincide; under the finite
-# profiles they coincide on every representable value,
-# there being a single canonical zero. Re-pinned
-# 2026-11-08: the candidate chapter's same-as-default
-# ruling is superseded and struck.
+stands r.i64 : i64 =
+    contto u.unit =
+        1
+    yestp u.unit =
+        0
+    notq u.unit =
+        contto nil
+    (bool/elim (notq,yestp,same (falls r,1))) nil
 
-same: i64 = (a: i64, b: i64)
-    if a == 0
-        return 0
-    if a == b
-        return 1
-    0
-
-content: i64 = (a: i64, b: i64)
-    if a == 0
-        return 0
-    if b == 0
-        return 0
-    if sdim[a] != sdim[b]
-        return 0
-    if slen[a] != slen[b]
-        return 0
-    j = 0
-    while j < slen[a]
-        if sval[soff[a] + j + 1] != sval[soff[b] + j + 1]
-            return 0
-        j = j + 1
-    1
-
-numeric: i64 = (a: i64, b: i64)
-    content(a, b)
-
-
-stands: i64 = (r: i64)
-    if falls(r) == 1
-        return 0
-    1
-
-ncalls: i64 = ()
+ncalls.i64 =
     n = 0
     i = 1
-    while i <= cgen:len()
-        if cgen[i] == gen()
-            n = n + 1
-        i = i + 1
+    itertr (n,i) =
+        stepts u.unit =
+            branchtx u.unit =
+                yestv u.unit =
+                    n = + n 1
+                    n
+                notw u.unit =
+                    n
+                (bool/elim (notw,yestv,same (cgen i,gen nil))) nil
+            n = branchtx nil
+            i = + i 1
+            itertr (n,i)
+        donett u.unit =
+            (n,i)
+        (bool/elim (donett,stepts,le i cgen.len)) nil
+    n,i = itertr (n,i)
     n
+    # ---- the fixture tool surface: deterministic execution;
+    # an executed call is logged with its result statement
 
-# ---- the fixture tool surface: deterministic execution;
-# an executed call is logged with its result statement
-
-exec: str = (name: str)
+exec name.str : str =
     res = ""
-    if name == "read-a"
-        res = "the contents of f"
-    if name == "read-b"
-        res = "the contents of the tree"
-    if name == "write-a"
-        res = "f written"
-    if name == "write-b"
-        res = "g written"
-    if name == "run-a"
-        res = "check c passed"
-    if name == "run-b"
-        res = "check c passed for the tree"
-    ci = ncalls() + 1
-    clstart[ci] = blen(8)
-    cllen[ci] = name:len()
-    wtext(8, name)
-    crstart[ci] = blen(9)
-    crlen[ci] = res:len()
-    wtext(9, res)
-    cgen[ci] = gen()
+    branchub u.unit =
+        yestz u.unit =
+            res = "the contents of f"
+            res
+        noua u.unit =
+            res
+        (bool/elim (noua,yestz,same (name,"read-a"))) nil
+    res = branchub nil
+    branchuf u.unit =
+        yesud u.unit =
+            res = "the contents of the tree"
+            res
+        noue u.unit =
+            res
+        (bool/elim (noue,yesud,same (name,"read-b"))) nil
+    res = branchuf nil
+    branchuj u.unit =
+        yesuh u.unit =
+            res = "f written"
+            res
+        noui u.unit =
+            res
+        (bool/elim (noui,yesuh,same (name,"write-a"))) nil
+    res = branchuj nil
+    branchun u.unit =
+        yesul u.unit =
+            res = "g written"
+            res
+        noum u.unit =
+            res
+        (bool/elim (noum,yesul,same (name,"write-b"))) nil
+    res = branchun nil
+    branchur u.unit =
+        yesup u.unit =
+            res = "check c passed"
+            res
+        nouq u.unit =
+            res
+        (bool/elim (nouq,yesup,same (name,"run-a"))) nil
+    res = branchur nil
+    branchuv u.unit =
+        yesut u.unit =
+            res = "check c passed for the tree"
+            res
+        nouu u.unit =
+            res
+        (bool/elim (nouu,yesut,same (name,"run-b"))) nil
+    res = branchuv nil
+    ci = + (ncalls nil) 1
+    clstart ci = blen 8
+    cllen ci = name.len
+    wtext (8,name)
+    crstart ci = blen 9
+    crlen ci = res.len
+    wtext (9,res)
+    cgen ci = gen nil
     res
 
-calls: i64 = ()
+calls.i64 =
     n = 0
     i = 1
-    while i <= cgen:len()
-        if cgen[i] == gen()
-            n = n + 1
-        i = i + 1
+    iteruw (n,i) =
+        stepux u.unit =
+            branchvc u.unit =
+                yesva u.unit =
+                    n = + n 1
+                    n
+                novb u.unit =
+                    n
+                (bool/elim (novb,yesva,same (cgen i,gen nil))) nil
+            n = branchvc nil
+            i = + i 1
+            iteruw (n,i)
+        doneuy u.unit =
+            (n,i)
+        (bool/elim (doneuy,stepux,le i cgen.len)) nil
+    n,i = iteruw (n,i)
     n
 
-call: str = (want: i64)
+call want.i64 : str =
     n = 0
     i = 1
-    while i <= cgen:len()
-        if cgen[i] == gen()
-            n = n + 1
-            if n == want
-                return piece(8, clstart[i], cllen[i])
-        i = i + 1
-    ""
+    itervd (n,i) =
+        stepve u.unit =
+            contvg n =
+                i = + i 1
+                itervd (n,i)
+            yesvh u.unit =
+                n = + n 1
+                contvj u.unit =
+                    contvg n
+                yesvk u.unit =
+                    piece (8,clstart i,cllen i)
+                novl u.unit =
+                    contvj nil
+                (bool/elim (novl,yesvk,same (n,want))) nil
+            novi u.unit =
+                contvg n
+            (bool/elim (novi,yesvh,same (cgen i,gen nil))) nil
+        donevf u.unit =
+            ""
+        (bool/elim (donevf,stepve,le i cgen.len)) nil
+    itervd (n,i)
 
-halt: str = ()
-    if own.halt == nil
-        return ""
-    own.halt
+halt.str =
+    contvm u.unit =
+        own/halt
+        # ---- the step derivation (spec section 5)
+    yesvn u.unit =
+        ""
+    novo u.unit =
+        contvm nil
+    (bool/elim (novo,yesvn,same (own/halt,nil))) nil
 
-# ---- the step derivation (spec section 5)
-
-citesfor: i64 = (r: i64, k: i64)
-    ac = act(1)
-    au = act(2)
-    citeadd(r, seatid(ac), 1, k - 1)
-    citeadd(r, seatid(au), 1, k - 1)
-    if k == 1
-        cite(own.p1)
-        citeadd(r, premiseid(own.p1), 2, 0)
-    if k == 2
-        cite(own.p1)
-        citeadd(r, premiseid(own.p1), 2, 0)
-        o1 = resrec(1)
-        cite(recid(o1))
-        citeadd(r, recid(o1), 3, 0)
-    if k == 3
-        cite(own.p2)
-        citeadd(r, premiseid(own.p2), 2, 0)
+citesfor (r.i64,k.i64) : i64 =
+    ac = act 1
+    au = act 2
+    citeadd (r,seatid ac,1,sub k 1)
+    citeadd (r,seatid au,1,sub k 1)
+    yesvp u.unit =
+        cite own/p1
+        citeadd (r,premiseid own/p1,2,0)
+    novq u.unit =
+        nil
+    (bool/elim (novq,yesvp,same (k,1))) nil
+    branchvu u.unit =
+        yesvs u.unit =
+            cite own/p1
+            citeadd (r,premiseid own/p1,2,0)
+            o1 = resrec 1
+            cite (recid o1)
+            citeadd (r,recid o1,3,0)
+            o1
+        novt u.unit =
+            o1
+        (bool/elim (novt,yesvs,same (k,2))) nil
+    o1 = branchvu nil
+    yesvv u.unit =
+        cite own/p2
+        citeadd (r,premiseid own/p2,2,0)
+    novw u.unit =
+        nil
+    (bool/elim (novw,yesvv,same (k,3))) nil
     1
 
-stepv: i64 = (k: i64, rule: str)
-    ac = act(1)
-    au = act(2)
-    if ac == 0
-        return -1
-    if au == 0
-        return -1
-    if k == 2
-        o1 = resrec(1)
-        if o1 == 0
-            return -3
-        if falls(o1) == 1
-            r = begin(5, k, 0, 0)
-            citesfor(r, k)
-            own.halt = "result premise fallen"
-            seal(r, rule, compiler.digest.sha256("UNKNOWN"))
-            return r
-    per = sdim[ac] % 100
-    if per == 0
-        per = slen[ac]
-    chosen = 0
-    best = 0
-    j = 0
-    while j < per
-        sc = get(ac, (k - 1) * per + j)
-        cu = get(au, (k - 1) * per + j)
-        if cu <= 0
-            if chosen == 0 or sc > best
-                chosen = j + 1
-                best = sc
-        j = j + 1
-    if chosen == 0
-        r = begin(5, k, 0, 0)
-        citesfor(r, k)
-        own.halt = "every candidate vetoed"
-        seal(r, rule, compiler.digest.sha256("UNKNOWN"))
-        return r
-    cix = (k - 1) * 2 + chosen
-    name = piece(6, cnstart[cix], cnlen[cix])
-    tool = ctools[cix]
-    if tool != "read" and tool != "write" and tool != "run"
-        r = begin(5, k, 0, 0)
-        citesfor(r, k)
-        own.halt = "tool outside the surface"
-        seal(r, rule, compiler.digest.sha256("UNKNOWN"))
-        return r
-    r = begin(1, k, chosen, best)
-    citesfor(r, k)
-    res = exec(name)
-    setres(r, res)
-    seal(r, rule, compiler.digest.sha256(name))
-    r
+stepv (k.i64,rule.str) : i64 =
+    ac = act 1
+    au = act 2
+    contvx u.unit =
+        contvy u.unit =
+            contvz (o1,r) =
+                per = rem (sdim ac) 100
+                branchwd u.unit =
+                    yeswb u.unit =
+                        per = slen ac
+                        per
+                    nowc u.unit =
+                        per
+                    (bool/elim (nowc,yeswb,same (per,0))) nil
+                per = branchwd nil
+                chosen = 0
+                best = 0
+                j = 0
+                iterwe (sc,cu,chosen,best,j) =
+                    stepwf u.unit =
+                        sc = get (ac,+ (* (sub k 1) per) j)
+                        cu = get (au,+ (* (sub k 1) per) j)
+                        branchwo u.unit =
+                            yeswi u.unit =
+                                branchwn u.unit =
+                                    yeswl u.unit =
+                                        chosen = + j 1
+                                        best = sc
+                                        (chosen,best)
+                                    nowm u.unit =
+                                        (chosen,best)
+                                    (bool/elim (nowm,yeswl,or (same (chosen,0)) (gt sc best))) nil
+                                chosen,best = branchwn nil
+                                (chosen,best)
+                            nowj u.unit =
+                                (chosen,best)
+                            (bool/elim (nowj,yeswi,le cu 0)) nil
+                        chosen,best = branchwo nil
+                        j = + j 1
+                        iterwe (sc,cu,chosen,best,j)
+                    donewg u.unit =
+                        (sc,cu,chosen,best,j)
+                    (bool/elim (donewg,stepwf,lt j per)) nil
+                sc,cu,chosen,best,j = iterwe (sc,cu,chosen,best,j)
+                contwp r =
+                    cix = + (* (sub k 1) 2) chosen
+                    name = piece (6,cnstart cix,cnlen cix)
+                    tool = ctools cix
+                    contwq r =
+                        r = begin (1,k,chosen,best)
+                        citesfor (r,k)
+                        res = exec name
+                        setres (r,res)
+                        seal (r,rule,compiler/digest/sha256 name)
+                        r
+                    yeswr u.unit =
+                        r = begin (5,k,0,0)
+                        citesfor (r,k)
+                        own/halt = "tool outside the surface"
+                        seal (r,rule,compiler/digest/sha256 "UNKNOWN")
+                        r
+                    nows u.unit =
+                        contwq r
+                    (bool/elim (nows,yeswr,and (and (differ (tool,"read")) (differ (tool,"write"))) (differ (tool,"run")))) nil
+                yeswt u.unit =
+                    r = begin (5,k,0,0)
+                    citesfor (r,k)
+                    own/halt = "every candidate vetoed"
+                    seal (r,rule,compiler/digest/sha256 "UNKNOWN")
+                    r
+                nowu u.unit =
+                    contwp r
+                (bool/elim (nowu,yeswt,same (chosen,0))) nil
+            yeswv u.unit =
+                o1 = resrec 1
+                contwx u.unit =
+                    contwy r =
+                        contvz (o1,r)
+                    yeswz u.unit =
+                        r = begin (5,k,0,0)
+                        citesfor (r,k)
+                        own/halt = "result premise fallen"
+                        seal (r,rule,compiler/digest/sha256 "UNKNOWN")
+                        r
+                    noxa u.unit =
+                        contwy r
+                    (bool/elim (noxa,yeswz,same (falls o1,1))) nil
+                yesxb u.unit =
+                    -3
+                noxc u.unit =
+                    contwx nil
+                (bool/elim (noxc,yesxb,same (o1,0))) nil
+            noww u.unit =
+                contvz (o1,r)
+            (bool/elim (noww,yeswv,same (k,2))) nil
+        yesxd u.unit =
+            -1
+        noxe u.unit =
+            contvy nil
+        (bool/elim (noxe,yesxd,same (au,0))) nil
+    yesxf u.unit =
+        -1
+    noxg u.unit =
+        contvx nil
+    (bool/elim (noxg,yesxf,same (ac,0))) nil
 
-step: i64 = (k: i64)
-    stepv(k, "derive-1")
+step k.i64 : i64 = stepv (k,"derive-1")
 
-result: i64 = (k: i64)
-    sr = steprec(k, "derive-1")
-    if sr == 0
-        return -1
-    if k == 1
-        observe()
-    r = begin(2, k, 0, 0)
-    citeadd(r, recid(sr), 3, 0)
-    if k == 1
-        citeadd(r, premiseid(own.q1), 2, 0)
-    seal(r, "derive-1", compiler.digest.sha256(resof(sr)))
-    r
+result k.i64 : i64 =
+    sr = steprec (k,"derive-1")
+    contxh u.unit =
+        yesxi u.unit =
+            observe nil
+        noxj u.unit =
+            nil
+        (bool/elim (noxj,yesxi,same (k,1))) nil
+        r = begin (2,k,0,0)
+        citeadd (r,recid sr,3,0)
+        yesxk u.unit =
+            citeadd (r,premiseid own/q1,2,0)
+        noxl u.unit =
+            nil
+        (bool/elim (noxl,yesxk,same (k,1))) nil
+        seal (r,"derive-1",compiler/digest/sha256 (resof sr))
+        r
+    yesxm u.unit =
+        -1
+    noxn u.unit =
+        contxh nil
+    (bool/elim (noxn,yesxm,same (sr,0))) nil
 
-learn: i64 = ()
-    ac = cur(1)
-    if ac == 0
-        return -1
-    if resrec(1) == 0
-        return -1
-    if resrec(2) == 0
-        return -1
-    if resrec(3) == 0
-        return -1
-    chs = {}
-    k = 1
-    while k <= 3
-        sr = steprec(k, "derive-1")
-        if sr == 0
-            return -1
-        row = sr
-        chs[k] = rch[row]
-        k = k + 1
-    nv = {}
-    i = 0
-    while i < 6
-        v = get(ac, i)
-        kk = i // 2 + 1
-        if chs[kk] == i % 2 + 1
-            v = v + 1
-            if v > 9
-                v = 9
-        nv[i + 1] = v
-        i = i + 1
-    lf = file(nv[1], nv[2], nv[3], nv[4], nv[5], nv[6], 6, 3, 2, "choice")
-    s = ml.space.seat(lf)
-    if s != 1
-        return -1
-    d = ml.space.digest(1)
-    if d == ""
-        return -1
-    h = regseat(1, d, 0, 1, lf:len(), 3, 2)
-    setvals(h, nv[1], nv[2], nv[3], nv[4], nv[5], nv[6], 6)
-    o1 = recid(resrec(1))
-    o2 = recid(resrec(2))
-    o3 = recid(resrec(3))
-    cite(o1)
-    cite(o2)
-    cite(o3)
-    r = begin(3, 0, 0, 0)
-    citeadd(r, seatid(ac), 4, 0)
-    citeadd(r, o1, 3, 0)
-    citeadd(r, o2, 3, 0)
-    citeadd(r, o3, 3, 0)
-    seal(r, "learn-1", d)
-    r
+learn.i64 =
+    ac = cur 1
+    contxo u.unit =
+        contxp u.unit =
+            contxq u.unit =
+                contxr u.unit =
+                    chs = items nil
+                    k = 1
+                    iterxs (sr,row,k) =
+                        stepxt u.unit =
+                            sr = steprec (k,"derive-1")
+                            contxv u.unit =
+                                row = sr
+                                chs k = rch row
+                                k = + k 1
+                                iterxs (sr,row,k)
+                            yesxw u.unit =
+                                -1
+                            noxx u.unit =
+                                contxv nil
+                            (bool/elim (noxx,yesxw,same (sr,0))) nil
+                        donexu u.unit =
+                            nv = items nil
+                            i = 0
+                            iterxy (v,kk,i) =
+                                stepxz u.unit =
+                                    v = get (ac,i)
+                                    kk = + (quot i 2) 1
+                                    branchyi u.unit =
+                                        yesyc u.unit =
+                                            v = + v 1
+                                            branchyh u.unit =
+                                                yesyf u.unit =
+                                                    v = 9
+                                                    v
+                                                noyg u.unit =
+                                                    v
+                                                (bool/elim (noyg,yesyf,gt v 9)) nil
+                                            v = branchyh nil
+                                            v
+                                        noyd u.unit =
+                                            v
+                                        (bool/elim (noyd,yesyc,same (chs kk,+ (rem i 2) 1))) nil
+                                    v = branchyi nil
+                                    nv (+ i 1) = v
+                                    i = + i 1
+                                    iterxy (v,kk,i)
+                                doneya u.unit =
+                                    (v,kk,i)
+                                (bool/elim (doneya,stepxz,lt i 6)) nil
+                            v,kk,i = iterxy (v,kk,i)
+                            lf = file (nv 1,nv 2,nv 3,nv 4,nv 5,nv 6,6,3,2,"choice")
+                            s = ml/space/seat lf
+                            contyj u.unit =
+                                d = ml/space/digest 1
+                                contyk u.unit =
+                                    h = regseat (1,d,0,1,lf.len,3,2)
+                                    setvals (h,nv 1,nv 2,nv 3,nv 4,nv 5,nv 6,6)
+                                    o1 = recid (resrec 1)
+                                    o2 = recid (resrec 2)
+                                    o3 = recid (resrec 3)
+                                    cite o1
+                                    cite o2
+                                    cite o3
+                                    r = begin (3,0,0,0)
+                                    citeadd (r,seatid ac,4,0)
+                                    citeadd (r,o1,3,0)
+                                    citeadd (r,o2,3,0)
+                                    citeadd (r,o3,3,0)
+                                    seal (r,"learn-1",d)
+                                    r
+                                yesyl u.unit =
+                                    -1
+                                noym u.unit =
+                                    contyk nil
+                                (bool/elim (noym,yesyl,same (d,""))) nil
+                            yesyn u.unit =
+                                -1
+                            noyo u.unit =
+                                contyj nil
+                            (bool/elim (noyo,yesyn,differ (s,1))) nil
+                        (bool/elim (donexu,stepxt,le k 3)) nil
+                    iterxs (sr,row,k)
+                yesyp u.unit =
+                    -1
+                noyq u.unit =
+                    contxr nil
+                (bool/elim (noyq,yesyp,same (resrec 3,0))) nil
+            yesyr u.unit =
+                -1
+            noys u.unit =
+                contxq nil
+            (bool/elim (noys,yesyr,same (resrec 2,0))) nil
+        yesyt u.unit =
+            -1
+        noyu u.unit =
+            contxp nil
+        (bool/elim (noyu,yesyt,same (resrec 1,0))) nil
+    yesyv u.unit =
+        -1
+    noyw u.unit =
+        contxo nil
+    (bool/elim (noyw,yesyv,same (ac,0))) nil
 
-activate: i64 = (h: i64)
-    actt[srole[h]] = h
+activate h.i64 : i64 =
+    actt (srole h) = h
     1
 
-learnedseating: i64 = ()
+learnedseating.i64 =
     hit = 0
     h = 1
-    while h <= srole:len()
-        if sgen[h] == gen()
-            if slrn[h] == 1
-                hit = h
-        h = h + 1
+    iteryx (hit,h) =
+        stepyy u.unit =
+            branchzh u.unit =
+                yeszb u.unit =
+                    branchzg u.unit =
+                        yesze u.unit =
+                            hit = h
+                            hit
+                        nozf u.unit =
+                            hit
+                        (bool/elim (nozf,yesze,same (slrn h,1))) nil
+                    hit = branchzg nil
+                    hit
+                nozc u.unit =
+                    hit
+                (bool/elim (nozc,yeszb,same (sgen h,gen nil))) nil
+            hit = branchzh nil
+            h = + h 1
+            iteryx (hit,h)
+        doneyz u.unit =
+            (hit,h)
+        (bool/elim (doneyz,stepyy,le h srole.len)) nil
+    hit,h = iteryx (hit,h)
     hit
 
-last: i64 = ()
-    rkind:len()
+last.i64 = rkind.len
 
-task: i64 = ()
-    o3 = resrec(3)
-    if o3 == 0
-        return -1
-    r = begin(4, 0, 0, 0)
-    citeadd(r, recid(o3), 3, 0)
-    seal(r, "derive-1", compiler.digest.sha256("the task is complete"))
-    r
+task.i64 =
+    o3 = resrec 3
+    contzi u.unit =
+        r = begin (4,0,0,0)
+        citeadd (r,recid o3,3,0)
+        seal (r,"derive-1",compiler/digest/sha256 "the task is complete")
+        r
+    yeszj u.unit =
+        -1
+    nozk u.unit =
+        contzi nil
+    (bool/elim (nozk,yeszj,same (o3,0))) nil
 
-derive: i64 = (k: i64)
-    ac = act(1)
-    au = act(2)
-    per = sdim[ac] % 100
-    if per == 0
-        per = slen[ac]
+derive k.i64 : i64 =
+    ac = act 1
+    au = act 2
+    per = rem (sdim ac) 100
+    branchzo u.unit =
+        yeszm u.unit =
+            per = slen ac
+            per
+        nozn u.unit =
+            per
+        (bool/elim (nozn,yeszm,same (per,0))) nil
+    per = branchzo nil
     chosen = 0
     best = 0
     j = 0
-    while j < per
-        sc = get(ac, (k - 1) * per + j)
-        cu = get(au, (k - 1) * per + j)
-        if cu <= 0
-            if chosen == 0 or sc > best
-                chosen = j + 1
-                best = sc
-        j = j + 1
+    iterzp (sc,cu,chosen,best,j) =
+        stepzq u.unit =
+            sc = get (ac,+ (* (sub k 1) per) j)
+            cu = get (au,+ (* (sub k 1) per) j)
+            branchzz u.unit =
+                yeszt u.unit =
+                    branchzy u.unit =
+                        yeszw u.unit =
+                            chosen = + j 1
+                            best = sc
+                            (chosen,best)
+                        nozx u.unit =
+                            (chosen,best)
+                        (bool/elim (nozx,yeszw,or (same (chosen,0)) (gt sc best))) nil
+                    chosen,best = branchzy nil
+                    (chosen,best)
+                nozu u.unit =
+                    (chosen,best)
+                (bool/elim (nozu,yeszt,le cu 0)) nil
+            chosen,best = branchzz nil
+            j = + j 1
+            iterzp (sc,cu,chosen,best,j)
+        donezr u.unit =
+            (sc,cu,chosen,best,j)
+        (bool/elim (donezr,stepzq,lt j per)) nil
+    sc,cu,chosen,best,j = iterzp (sc,cu,chosen,best,j)
     chosen
+    # ---- compactness accounting (spec section 9): the three
+    # numbers, never mixed. Payload: the seated value's own
+    # bits (the f32 word). Wire: the seating bytes over the
+    # values seated, per table. Carrier: payload — no wider
+    # carrier is used anywhere in this slice.
 
-# ---- compactness accounting (spec section 9): the three
-# numbers, never mixed. Payload: the seated value's own
-# bits (the f32 word). Wire: the seating bytes over the
-# values seated, per table. Carrier: payload — no wider
-# carrier is used anywhere in this slice.
+slenof h.i64 : i64 =
+    contaaa u.unit =
+        contaab u.unit =
+            slen h
+        yesaac u.unit =
+            0
+        noaad u.unit =
+            contaab nil
+        (bool/elim (noaad,yesaac,same (slen h,nil))) nil
+    yesaae u.unit =
+        0
+    noaaf u.unit =
+        contaaa nil
+    (bool/elim (noaaf,yesaae,same (h,0))) nil
 
-slenof: i64 = (h: i64)
-    if h == 0
-        return 0
-    if slen[h] == nil
-        return 0
-    slen[h]
+params.i64 = + (+ (slenof (act 1)) (slenof (act 2))) (slenof (act 3))
 
-params: i64 = ()
-    slenof(act(1)) + slenof(act(2)) + slenof(act(3))
+wireof role.i64 : i64 =
+    h = act role
+    contaag u.unit =
+        n = slenof h
+        contaah u.unit =
+            quot (* 8 (sflen h)) n
+        yesaai u.unit =
+            0
+        noaaj u.unit =
+            contaah nil
+        (bool/elim (noaaj,yesaai,same (n,0))) nil
+    yesaak u.unit =
+        0
+    noaal u.unit =
+        contaag nil
+    (bool/elim (noaal,yesaak,same (h,0))) nil
 
-wireof: i64 = (role: i64)
-    h = act(role)
-    if h == 0
-        return 0
-    n = slenof(h)
-    if n == 0
-        return 0
-    8 * sflen[h] // n
+payload.i64 = 32
 
-payload: i64 = ()
+carrier.i64 =
     32
-
-carrier: i64 = ()
-    32
-
-# ---- the learned bundle (spec section 2 and case B11):
-# the seatings, premises, records, calls and pointers of
-# the current generation, as one text; loading it into a
-# fresh generation reproduces every standings answer.
-# Indices are generation ordinals and every book entry
-# carries its own recorded offset, so the reloaded
-# instance occupies the same handles as the stored one.
-# Fields are separated by byte 124, values by byte 44,
-# citation entries by byte 44 with kind ":" row ":" digest
-# inside, lines by byte 10. No field carries those bytes.
+    # ---- the learned bundle (spec section 2 and case B11):
+    # the seatings, premises, records, calls and pointers of
+    # the current generation, as one text; loading it into a
+    # fresh generation reproduces every standings answer.
+    # Indices are generation ordinals and every book entry
+    # carries its own recorded offset, so the reloaded
+    # instance occupies the same handles as the stored one.
+    # Fields are separated by byte 124, values by byte 44,
+    # citation entries by byte 44 with kind ":" row ":" digest
+    # inside, lines by byte 10. No field carries those bytes.
 
 bundle = ""
-
-bapp: i64 = (s: str)
-    bundle = bundle .. s
+bapp s.str : i64 =
+    bundle = concat (bundle,s)
     0
 
-nl: str = ()
+nl.str =
     b = 10
-    b:char()
+    b.char
 
-store: str = ()
+store.str =
     bundle = ""
     h = 1
-    while h <= srole:len()
-        if sgen[h] == gen()
-            bapp("S|" .. digits(srole[h]) .. "|" .. sdigest(h) .. "|" .. digits(swd[h]) .. "|" .. digits(slrn[h]) .. "|" .. digits(sflen[h]) .. "|" .. digits(sdim[h] // 100) .. "|" .. digits(sdim[h] % 100) .. "|")
-            j = 1
-            while j <= slen[h]
-                if j > 1
-                    bapp(",")
-                bapp(digits(sval[soff[h] + j]))
-                j = j + 1
-            bapp(nl())
-        h = h + 1
+    iteraam (j,h) =
+        stepaan u.unit =
+            branchaax u.unit =
+                yesaaq u.unit =
+                    bapp (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat ("S|",digits (srole h)),"|"),sdigest h),"|"),digits (swd h)),"|"),digits (slrn h)),"|"),digits (sflen h)),"|"),digits (quot (sdim h) 100)),"|"),digits (rem (sdim h) 100)),"|"))
+                    j = 1
+                    iteraas j =
+                        stepaat u.unit =
+                            yesaav u.unit =
+                                bapp ","
+                            noaaw u.unit =
+                                nil
+                            (bool/elim (noaaw,yesaav,gt j 1)) nil
+                            bapp (digits (sval (+ (soff h) j)))
+                            j = + j 1
+                            iteraas j
+                        doneaau u.unit =
+                            j
+                        (bool/elim (doneaau,stepaat,le j (slen h))) nil
+                    j = iteraas j
+                    bapp (nl nil)
+                    j
+                noaar u.unit =
+                    j
+                (bool/elim (noaar,yesaaq,same (sgen h,gen nil))) nil
+            j = branchaax nil
+            h = + h 1
+            iteraam (j,h)
+        doneaao u.unit =
+            (j,h)
+        (bool/elim (doneaao,stepaan,le h srole.len)) nil
+    j,h = iteraam (j,h)
     i = 1
-    while i <= pkind:len()
-        if pgen[i] == gen()
-            bapp("P|" .. pdigest(i) .. "|" .. digits(pkind[i]) .. "|" .. digits(pwd[i]) .. nl())
-        i = i + 1
+    iteraay i =
+        stepaaz u.unit =
+            yesabb u.unit =
+                bapp (concat (concat (concat (concat (concat (concat ("P|",pdigest i),"|"),digits (pkind i)),"|"),digits (pwd i)),nl nil))
+            noabc u.unit =
+                nil
+            (bool/elim (noabc,yesabb,same (pgen i,gen nil))) nil
+            i = + i 1
+            iteraay i
+        doneaba u.unit =
+            i
+        (bool/elim (doneaba,stepaaz,le i pkind.len)) nil
+    i = iteraay i
     r = 1
-    while r <= rkind:len()
-        if rgen[r] == gen()
-            bapp("R|" .. digits(rkind[r]) .. "|" .. digits(rstep[r]) .. "|" .. digits(rch[r]) .. "|" .. digits(rscore[r]) .. "|" .. rtext(r) .. "|" .. odig(r) .. "|" .. resof(r) .. "|")
-            q = 1
-            while q <= cnum[r]
-                if q > 1
-                    bapp(",")
-                bapp(digits(citekind(r, q)) .. ":" .. digits(crow[coff[r] + q]) .. ":" .. citeof(r, q))
-                q = q + 1
-            bapp(nl())
-        r = r + 1
+    iterabd (q,r) =
+        stepabe u.unit =
+            branchabo u.unit =
+                yesabh u.unit =
+                    bapp (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat (concat ("R|",digits (rkind r)),"|"),digits (rstep r)),"|"),digits (rch r)),"|"),digits (rscore r)),"|"),rtext r),"|"),odig r),"|"),resof r),"|"))
+                    q = 1
+                    iterabj q =
+                        stepabk u.unit =
+                            yesabm u.unit =
+                                bapp ","
+                            noabn u.unit =
+                                nil
+                            (bool/elim (noabn,yesabm,gt q 1)) nil
+                            bapp (concat (concat (concat (concat (digits (citekind (r,q)),":"),digits (crow (+ (coff r) q))),":"),citeof (r,q)))
+                            q = + q 1
+                            iterabj q
+                        doneabl u.unit =
+                            q
+                        (bool/elim (doneabl,stepabk,le q (cnum r))) nil
+                    q = iterabj q
+                    bapp (nl nil)
+                    q
+                noabi u.unit =
+                    q
+                (bool/elim (noabi,yesabh,same (rgen r,gen nil))) nil
+            q = branchabo nil
+            r = + r 1
+            iterabd (q,r)
+        doneabf u.unit =
+            (q,r)
+        (bool/elim (doneabf,stepabe,le r rkind.len)) nil
+    q,r = iterabd (q,r)
     ci = 1
-    while ci <= cgen:len()
-        if cgen[ci] == gen()
-            bapp("C|" .. piece(8, clstart[ci], cllen[ci]) .. "|" .. piece(9, crstart[ci], crlen[ci]) .. nl())
-        ci = ci + 1
+    iterabp ci =
+        stepabq u.unit =
+            yesabs u.unit =
+                bapp (concat (concat (concat (concat ("C|",piece (8,clstart ci,cllen ci)),"|"),piece (9,crstart ci,crlen ci)),nl nil))
+            noabt u.unit =
+                nil
+            (bool/elim (noabt,yesabs,same (cgen ci,gen nil))) nil
+            ci = + ci 1
+            iterabp ci
+        doneabr u.unit =
+            ci
+        (bool/elim (doneabr,stepabq,le ci cgen.len)) nil
+    ci = iterabp ci
     role = 1
-    while role <= 3
-        ad = ""
-        if act(role) > 0
-            ad = seatid(act(role))
-        cd = ""
-        if cur(role) > 0
-            cd = seatid(cur(role))
-        bapp("A|" .. digits(role) .. "|" .. ad .. "|" .. cd .. nl())
-        role = role + 1
+    iterabu (ad,cd,role) =
+        stepabv u.unit =
+            ad = ""
+            branchaca u.unit =
+                yesaby u.unit =
+                    ad = seatid (act role)
+                    ad
+                noabz u.unit =
+                    ad
+                (bool/elim (noabz,yesaby,gt (act role) 0)) nil
+            ad = branchaca nil
+            cd = ""
+            branchace u.unit =
+                yesacc u.unit =
+                    cd = seatid (cur role)
+                    cd
+                noacd u.unit =
+                    cd
+                (bool/elim (noacd,yesacc,gt (cur role) 0)) nil
+            cd = branchace nil
+            bapp (concat (concat (concat (concat (concat (concat ("A|",digits role),"|"),ad),"|"),cd),nl nil))
+            role = + role 1
+            iterabu (ad,cd,role)
+        doneabw u.unit =
+            (ad,cd,role)
+        (bool/elim (doneabw,stepabv,le role 3)) nil
+    ad,cd,role = iterabu (ad,cd,role)
     bundle
 
-split: i64 = (s: str, sep: i64, out: i64)
-    parts = {}
+split (s.str,sep.i64,out.i64) : i64 =
+    parts = items nil
     mark = 1
     i = 1
-    while i <= s:len()
-        if s:byte(i) == sep
-            if i == mark
-                parts[parts:len() + 1] = ""
-            else
-                parts[parts:len() + 1] = s:sub(mark, i - 1)
-            mark = i + 1
-        i = i + 1
-    if s:len() >= mark
-        parts[parts:len() + 1] = s:sub(mark, s:len())
-    if out == 0
-        j = 1
-        while j <= parts:len()
-            f0[j] = parts[j]
-            j = j + 1
-    if out == 1
-        j = 1
-        while j <= parts:len()
-            f1[j] = parts[j]
-            j = j + 1
-    if out == 2
-        j = 1
-        while j <= parts:len()
-            f2[j] = parts[j]
-            j = j + 1
-    if out == 3
-        j = 1
-        while j <= parts:len()
-            f3[j] = parts[j]
-            j = j + 1
-    pln[out + 1] = parts:len()
-    parts:len()
+    iteracf (mark,i) =
+        stepacg u.unit =
+            branchacn u.unit =
+                yesacj u.unit =
+                    yesacl u.unit =
+                        parts (+ parts.len 1) = ""
+                        parts
+                    noacm u.unit =
+                        parts (+ parts.len 1) = s.sub (mark,sub i 1)
+                        parts
+                    (bool/elim (noacm,yesacl,same (i,mark))) nil
+                    mark = + i 1
+                    mark
+                noack u.unit =
+                    mark
+                (bool/elim (noack,yesacj,same (s.byte i,sep))) nil
+            mark = branchacn nil
+            i = + i 1
+            iteracf (mark,i)
+        doneach u.unit =
+            (mark,i)
+        (bool/elim (doneach,stepacg,le i s.len)) nil
+    mark,i = iteracf (mark,i)
+    yesaco u.unit =
+        parts (+ parts.len 1) = s.sub (mark,s.len)
+        parts
+    noacp u.unit =
+        nil
+    (bool/elim (noacp,yesaco,ge s.len mark)) nil
+    branchacw u.unit =
+        yesacr u.unit =
+            j = 1
+            iteract j =
+                stepacu u.unit =
+                    f0 j = parts j
+                    j = + j 1
+                    iteract j
+                doneacv u.unit =
+                    j
+                (bool/elim (doneacv,stepacu,le j parts.len)) nil
+            j = iteract j
+            j
+        noacs u.unit =
+            j
+        (bool/elim (noacs,yesacr,same (out,0))) nil
+    j = branchacw nil
+    branchadd u.unit =
+        yesacy u.unit =
+            j = 1
+            iterada j =
+                stepadb u.unit =
+                    f1 j = parts j
+                    j = + j 1
+                    iterada j
+                doneadc u.unit =
+                    j
+                (bool/elim (doneadc,stepadb,le j parts.len)) nil
+            j = iterada j
+            j
+        noacz u.unit =
+            j
+        (bool/elim (noacz,yesacy,same (out,1))) nil
+    j = branchadd nil
+    branchadk u.unit =
+        yesadf u.unit =
+            j = 1
+            iteradh j =
+                stepadi u.unit =
+                    f2 j = parts j
+                    j = + j 1
+                    iteradh j
+                doneadj u.unit =
+                    j
+                (bool/elim (doneadj,stepadi,le j parts.len)) nil
+            j = iteradh j
+            j
+        noadg u.unit =
+            j
+        (bool/elim (noadg,yesadf,same (out,2))) nil
+    j = branchadk nil
+    branchadr u.unit =
+        yesadm u.unit =
+            j = 1
+            iterado j =
+                stepadp u.unit =
+                    f3 j = parts j
+                    j = + j 1
+                    iterado j
+                doneadq u.unit =
+                    j
+                (bool/elim (doneadq,stepadp,le j parts.len)) nil
+            j = iterado j
+            j
+        noadn u.unit =
+            j
+        (bool/elim (noadn,yesadm,same (out,3))) nil
+    j = branchadr nil
+    pln (+ out 1) = parts.len
+    parts.len
 
-atoi: i64 = (s: str)
+atoi s.str : i64 =
     v = 0
     i = 1
-    while i <= s:len()
-        v = v * 10 + (s:byte(i) - 48)
-        i = i + 1
+    iterads (v,i) =
+        stepadt u.unit =
+            v = + (* v 10) (sub (s.byte i) 48)
+            i = + i 1
+            iterads (v,i)
+        doneadu u.unit =
+            (v,i)
+        (bool/elim (doneadu,stepadt,le i s.len)) nil
+    v,i = iterads (v,i)
     v
 
-slotof: i64 = (t: i64, j: i64)
-    if pln[t + 1] == nil
-        return 0
-    if j > pln[t + 1]
-        return 0
-    1
+slotof (t.i64,j.i64) : i64 =
+    contadv u.unit =
+        contadw u.unit =
+            1
+        yesadx u.unit =
+            0
+        noady u.unit =
+            contadw nil
+        (bool/elim (noady,yesadx,gt j (pln (+ t 1)))) nil
+    yesadz u.unit =
+        0
+    noaea u.unit =
+        contadv nil
+    (bool/elim (noaea,yesadz,same (pln (+ t 1),nil))) nil
 
-vat: i64 = (t: i64, j: i64)
-    if slotof(t, j) == 0
-        return 0
-    atoi(sat(t, j))
+vat (t.i64,j.i64) : i64 =
+    contaeb u.unit =
+        atoi (sat (t,j))
+    yesaec u.unit =
+        0
+    noaed u.unit =
+        contaeb nil
+    (bool/elim (noaed,yesaec,same (slotof (t,j),0))) nil
 
-sat: str = (t: i64, j: i64)
-    if slotof(t, j) == 0
-        return ""
-    if t == 0
-        return f0[j]
-    if t == 1
-        return f1[j]
-    if t == 2
-        return f2[j]
-    f3[j]
+sat (t.i64,j.i64) : str =
+    contaee u.unit =
+        contaef u.unit =
+            contaeg u.unit =
+                contaeh u.unit =
+                    f3 j
+                yesaei u.unit =
+                    f2 j
+                noaej u.unit =
+                    contaeh nil
+                (bool/elim (noaej,yesaei,same (t,2))) nil
+            yesaek u.unit =
+                f1 j
+            noael u.unit =
+                contaeg nil
+            (bool/elim (noael,yesaek,same (t,1))) nil
+        yesaem u.unit =
+            f0 j
+        noaen u.unit =
+            contaef nil
+        (bool/elim (noaen,yesaem,same (t,0))) nil
+    yesaeo u.unit =
+        ""
+    noaep u.unit =
+        contaee nil
+    (bool/elim (noaep,yesaeo,same (slotof (t,j),0))) nil
 
-reset: i64 = ()
-    own.gen = gen() + 1
-    actt[1] = 0
-    actt[2] = 0
-    actt[3] = 0
-    curt[1] = 0
-    curt[2] = 0
-    curt[3] = 0
-    own.q1 = ""
-    own.q2 = ""
-    own.halt = ""
-    own.gen
+reset.i64 =
+    own/gen = + (gen nil) 1
+    actt 1 = 0
+    actt 2 = 0
+    actt 3 = 0
+    curt 1 = 0
+    curt 2 = 0
+    curt 3 = 0
+    own/q1 = ""
+    own/q2 = ""
+    own/halt = ""
+    own/gen
 
-bundlefind: i64 = (d: str, role: i64, nlines: i64)
+bundlefind (d.str,role.i64,nlines.i64) : i64 =
     hit = 0
     seat = 0
     li = 1
-    while li <= nlines
-        line = sat(0, li)
-        if line:len() > 0
-            if line:sub(1, 1) == "S"
-                seat = seat + 1
-                split(line, 124, 3)
-                if d == idtext("s", seat) or d == sat(3, 3)
-                    if hit > 0
-                        return -1
-                    if role > 0
-                        if atoi(sat(3, 2)) != role
-                            return -1
-                    hit = seat
-        li = li + 1
-    hit
+    iteraeq (line,seat,hit,li) =
+        stepaer u.unit =
+            line = sat (0,li)
+            contaet (seat,hit) =
+                li = + li 1
+                iteraeq (line,seat,hit,li)
+            yesaeu u.unit =
+                contaew (seat,hit) =
+                    contaet (seat,hit)
+                yesaex u.unit =
+                    seat = + seat 1
+                    split (line,124,3)
+                    contaez hit =
+                        contaew (seat,hit)
+                    yesafa u.unit =
+                        contafc u.unit =
+                            contafd u.unit =
+                                hit = seat
+                                contaez hit
+                            yesafe u.unit =
+                                contafg u.unit =
+                                    contafd nil
+                                yesafh u.unit =
+                                    -1
+                                noafi u.unit =
+                                    contafg nil
+                                (bool/elim (noafi,yesafh,differ (atoi (sat (3,2)),role))) nil
+                            noaff u.unit =
+                                contafd nil
+                            (bool/elim (noaff,yesafe,gt role 0)) nil
+                        yesafj u.unit =
+                            -1
+                        noafk u.unit =
+                            contafc nil
+                        (bool/elim (noafk,yesafj,gt hit 0)) nil
+                    noafb u.unit =
+                        contaez hit
+                    (bool/elim (noafb,yesafa,or (same (d,idtext ("s",seat))) (same (d,sat (3,3))))) nil
+                noaey u.unit =
+                    contaew (seat,hit)
+                (bool/elim (noaey,yesaex,same (line.sub (1,1),"S"))) nil
+            noaev u.unit =
+                contaet (seat,hit)
+            (bool/elim (noaev,yesaeu,gt line.len 0)) nil
+        doneaes u.unit =
+            hit
+        (bool/elim (doneaes,stepaer,le li nlines)) nil
+    iteraeq (line,seat,hit,li)
 
-loadrefs: i64 = (nlines: i64)
+loadrefs nlines.i64 : i64 =
     li = 1
-    while li <= nlines
-        line = sat(0, li)
-        if line:len() > 0
-            tag = line:sub(1, 1)
-            split(line, 124, 2)
-            if tag == "R"
-                nc = split(sat(2, 9), 44, 1)
-                q = 1
-                while q <= nc
-                    split(sat(1, q), 58, 3)
-                    ck = atoi(sat(3, 1))
-                    d = sat(3, 3)
-                    if ck == 1 or ck == 4
-                        if bundlefind(d, 0, nlines) < 0
-                            own.why = "ambiguous seating reference"
-                            return 0
-                    q = q + 1
-            if tag == "A"
-                role = atoi(sat(2, 2))
-                if role < 1 or role > 3
-                    own.why = "active seating role"
-                    return 0
-                j = 3
-                while j <= 4
-                    d = sat(2, j)
-                    if d != ""
-                        if bundlefind(d, role, nlines) <= 0
-                            own.why = "unresolved active seating"
-                            return 0
-                    j = j + 1
-        li = li + 1
-    1
+    iterafl (line,tag,nc,q,ck,d,role,j,li) =
+        stepafm u.unit =
+            line = sat (0,li)
+            contafo (tag,nc,q,ck,d,role,j) =
+                li = + li 1
+                iterafl (line,tag,nc,q,ck,d,role,j,li)
+            yesafp u.unit =
+                tag = line.sub (1,1)
+                split (line,124,2)
+                contafr (nc,q,ck,d) =
+                    contafs (role,j,d) =
+                        contafo (tag,nc,q,ck,d,role,j)
+                    yesaft u.unit =
+                        role = atoi (sat (2,2))
+                        contafv u.unit =
+                            j = 3
+                            iterafw (d,j) =
+                                stepafx u.unit =
+                                    d = sat (2,j)
+                                    contafz u.unit =
+                                        j = + j 1
+                                        iterafw (d,j)
+                                    yesaga u.unit =
+                                        contagc u.unit =
+                                            contafz nil
+                                        yesagd u.unit =
+                                            own/why = "unresolved active seating"
+                                            0
+                                        noage u.unit =
+                                            contagc nil
+                                        (bool/elim (noage,yesagd,le (bundlefind (d,role,nlines)) 0)) nil
+                                    noagb u.unit =
+                                        contafz nil
+                                    (bool/elim (noagb,yesaga,differ (d,""))) nil
+                                doneafy u.unit =
+                                    contafs (role,j,d)
+                                (bool/elim (doneafy,stepafx,le j 4)) nil
+                            iterafw (d,j)
+                        yesagf u.unit =
+                            own/why = "active seating role"
+                            0
+                        noagg u.unit =
+                            contafv nil
+                        (bool/elim (noagg,yesagf,or (lt role 1) (gt role 3))) nil
+                    noafu u.unit =
+                        contafs (role,j,d)
+                    (bool/elim (noafu,yesaft,same (tag,"A"))) nil
+                yesagh u.unit =
+                    nc = split (sat (2,9),44,1)
+                    q = 1
+                    iteragj (ck,d,q) =
+                        stepagk u.unit =
+                            split (sat (1,q),58,3)
+                            ck = atoi (sat (3,1))
+                            d = sat (3,3)
+                            contagm u.unit =
+                                q = + q 1
+                                iteragj (ck,d,q)
+                            yesagn u.unit =
+                                contagp u.unit =
+                                    contagm nil
+                                yesagq u.unit =
+                                    own/why = "ambiguous seating reference"
+                                    0
+                                noagr u.unit =
+                                    contagp nil
+                                (bool/elim (noagr,yesagq,lt (bundlefind (d,0,nlines)) 0)) nil
+                            noago u.unit =
+                                contagm nil
+                            (bool/elim (noago,yesagn,or (same (ck,1)) (same (ck,4)))) nil
+                        doneagl u.unit =
+                            contafr (nc,q,ck,d)
+                        (bool/elim (doneagl,stepagk,le q nc)) nil
+                    iteragj (ck,d,q)
+                noagi u.unit =
+                    contafr (nc,q,ck,d)
+                (bool/elim (noagi,yesagh,same (tag,"R"))) nil
+            noafq u.unit =
+                contafo (tag,nc,q,ck,d,role,j)
+            (bool/elim (noafq,yesafp,gt line.len 0)) nil
+        doneafn u.unit =
+            1
+        (bool/elim (doneafn,stepafm,le li nlines)) nil
+    iterafl (line,tag,nc,q,ck,d,role,j,li)
 
-loadcheck: i64 = (nlines: i64)
+loadcheck nlines.i64 : i64 =
     ns = 0
     np = 0
     nr = 0
     nc = 0
     li = 1
-    while li <= nlines
-        line = sat(0, li)
-        if line:len() > 0
-            tag = line:sub(1, 1)
-            split(line, 124, 2)
-            if tag == "S"
-                ns = ns + 1
-                role = atoi(sat(2, 2))
-                d = sat(2, 3)
-                wd = atoi(sat(2, 4))
-                lr = atoi(sat(2, 5))
-                fl = atoi(sat(2, 6))
-                d1 = atoi(sat(2, 7))
-                d2 = atoi(sat(2, 8))
-                if role < 1 or role > 3 or wd < 0 or wd > 2 or lr < 0 or lr > 1
-                    own.why = "seating record"
-                    return -10
-                nv = split(sat(2, 9), 44, 1)
-                lf = filecsv(sat(2, 9), nv, d1, d2, "choice")
-                if role == 2
-                    lf = filecsv(sat(2, 9), nv, d1, d2, "caution")
-                if role == 3
-                    lf = filecsv(sat(2, 9), nv, d1, d2, "spare")
-                s = ml.space.seat(lf)
-                if s != 1
-                    own.why = "seat refused"
-                    return -1
-                shapeok = 0
-                if d2 == 0
-                    if nv == d1
-                        shapeok = 1
-                else
-                    if nv % d2 == 0 and nv // d2 == d1
-                        shapeok = 1
-                if shapeok == 0
-                    own.why = "seating cardinality"
-                    return -1
-                if ml.space.digest(1) != d
-                    own.why = "readback digest"
-                    return -9
-                if ns <= srole:len()
-                    if sgen[ns] == gen()
-                        if srole[ns] != role or sdigest(ns) != d or slrn[ns] != lr or sflen[ns] != fl or sdim[ns] != d1 * 100 + d2 or slen[ns] != nv
-                            own.why = "seating identity conflict"
-                            return -10
-                        j = 1
-                        while j <= nv
-                            if sval[soff[ns] + j] != vat(1, j)
-                                own.why = "seating identity conflict"
-                                return -10
-                            j = j + 1
-                        if swd[ns] == 2 and wd != 2
-                            own.why = "seating withdrawal conflict"
-                            return -10
-            if tag == "P"
-                np = np + 1
-                wd = atoi(sat(2, 4))
-                if wd < 0 or wd > 1
-                    own.why = "premise record"
-                    return -10
-                if np <= pkind:len()
-                    if pgen[np] == gen()
-                        if pdigest(np) != sat(2, 2) or pkind[np] != atoi(sat(2, 3))
-                            own.why = "premise identity conflict"
-                            return -10
-                        if pwd[np] == 1 and wd != 1
-                            own.why = "premise withdrawal conflict"
-                            return -10
-            if tag == "R"
-                nr = nr + 1
-                if nr <= rkind:len()
-                    if rgen[nr] == gen()
-                        if sealed[nr] != gen()
-                            own.why = "record not sealed"
-                            return -10
-                        if rkind[nr] != atoi(sat(2, 2)) or rstep[nr] != atoi(sat(2, 3)) or rch[nr] != atoi(sat(2, 4)) or rscore[nr] != atoi(sat(2, 5)) or rtext(nr) != sat(2, 6) or odig(nr) != sat(2, 7) or resof(nr) != sat(2, 8)
-                            own.why = "record history conflict"
-                            return -10
-                        ne = split(sat(2, 9), 44, 1)
-                        if ne != cnum[nr]
-                            own.why = "record history conflict"
-                            return -10
-                        q = 1
-                        while q <= ne
-                            split(sat(1, q), 58, 3)
-                            if citekind(nr, q) != atoi(sat(3, 1)) or crow[coff[nr] + q] != atoi(sat(3, 2)) or citeof(nr, q) != sat(3, 3)
-                                own.why = "record history conflict"
-                                return -10
-                            q = q + 1
-            if tag == "C"
-                nc = nc + 1
-                if nc <= cgen:len()
-                    if cgen[nc] == gen()
-                        if piece(8, clstart[nc], cllen[nc]) != sat(2, 2) or piece(9, crstart[nc], crlen[nc]) != sat(2, 3)
-                            own.why = "call history conflict"
-                            return -10
-        li = li + 1
-    if ns < nseatings() or np < npremises()
-        own.why = "identity inventory truncated"
-        return -10
-    if nr < nrecords() or nc < ncalls()
-        own.why = "history inventory truncated"
-        return -10
-    1
+    iterags (line,tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc,li) =
+        stepagt u.unit =
+            line = sat (0,li)
+            contagv (tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc) =
+                li = + li 1
+                iterags (line,tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc,li)
+            yesagw u.unit =
+                tag = line.sub (1,1)
+                split (line,124,2)
+                contagy (ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j) =
+                    contagz (np,wd) =
+                        contaha (nr,ne,q) =
+                            contahb nc =
+                                contagv (tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc)
+                            yesahc u.unit =
+                                nc = + nc 1
+                                contahe u.unit =
+                                    contahb nc
+                                yesahf u.unit =
+                                    contahh u.unit =
+                                        contahe nil
+                                    yesahi u.unit =
+                                        contahk u.unit =
+                                            contahh nil
+                                        yesahl u.unit =
+                                            own/why = "call history conflict"
+                                            -10
+                                        noahm u.unit =
+                                            contahk nil
+                                        (bool/elim (noahm,yesahl,or (differ (piece (8,clstart nc,cllen nc),sat (2,2))) (differ (piece (9,crstart nc,crlen nc),sat (2,3))))) nil
+                                    noahj u.unit =
+                                        contahh nil
+                                    (bool/elim (noahj,yesahi,same (cgen nc,gen nil))) nil
+                                noahg u.unit =
+                                    contahe nil
+                                (bool/elim (noahg,yesahf,le nc cgen.len)) nil
+                            noahd u.unit =
+                                contahb nc
+                            (bool/elim (noahd,yesahc,same (tag,"C"))) nil
+                        yesahn u.unit =
+                            nr = + nr 1
+                            contahp (ne,q) =
+                                contaha (nr,ne,q)
+                            yesahq u.unit =
+                                contahs (ne,q) =
+                                    contahp (ne,q)
+                                yesaht u.unit =
+                                    contahv u.unit =
+                                        contahw u.unit =
+                                            ne = split (sat (2,9),44,1)
+                                            contahx u.unit =
+                                                q = 1
+                                                iterahy q =
+                                                    stepahz u.unit =
+                                                        split (sat (1,q),58,3)
+                                                        contaib u.unit =
+                                                            q = + q 1
+                                                            iterahy q
+                                                        yesaic u.unit =
+                                                            own/why = "record history conflict"
+                                                            -10
+                                                        noaid u.unit =
+                                                            contaib nil
+                                                        (bool/elim (noaid,yesaic,or (or (differ (citekind (nr,q),atoi (sat (3,1)))) (differ (crow (+ (coff nr) q),atoi (sat (3,2))))) (differ (citeof (nr,q),sat (3,3))))) nil
+                                                    doneaia u.unit =
+                                                        contahs (ne,q)
+                                                    (bool/elim (doneaia,stepahz,le q ne)) nil
+                                                iterahy q
+                                            yesaie u.unit =
+                                                own/why = "record history conflict"
+                                                -10
+                                            noaif u.unit =
+                                                contahx nil
+                                            (bool/elim (noaif,yesaie,differ (ne,cnum nr))) nil
+                                        yesaig u.unit =
+                                            own/why = "record history conflict"
+                                            -10
+                                        noaih u.unit =
+                                            contahw nil
+                                        (bool/elim (noaih,yesaig,or (or (or (or (or (or (differ (rkind nr,atoi (sat (2,2)))) (differ (rstep nr,atoi (sat (2,3))))) (differ (rch nr,atoi (sat (2,4))))) (differ (rscore nr,atoi (sat (2,5))))) (differ (rtext nr,sat (2,6)))) (differ (odig nr,sat (2,7)))) (differ (resof nr,sat (2,8))))) nil
+                                    yesaii u.unit =
+                                        own/why = "record not sealed"
+                                        -10
+                                    noaij u.unit =
+                                        contahv nil
+                                    (bool/elim (noaij,yesaii,differ (sealed nr,gen nil))) nil
+                                noahu u.unit =
+                                    contahs (ne,q)
+                                (bool/elim (noahu,yesaht,same (rgen nr,gen nil))) nil
+                            noahr u.unit =
+                                contahp (ne,q)
+                            (bool/elim (noahr,yesahq,le nr rkind.len)) nil
+                        noaho u.unit =
+                            contaha (nr,ne,q)
+                        (bool/elim (noaho,yesahn,same (tag,"R"))) nil
+                    yesaik u.unit =
+                        np = + np 1
+                        wd = atoi (sat (2,4))
+                        contaim u.unit =
+                            contain u.unit =
+                                contagz (np,wd)
+                            yesaio u.unit =
+                                contaiq u.unit =
+                                    contain nil
+                                yesair u.unit =
+                                    contait u.unit =
+                                        contaiu u.unit =
+                                            contaiq nil
+                                        yesaiv u.unit =
+                                            own/why = "premise withdrawal conflict"
+                                            -10
+                                        noaiw u.unit =
+                                            contaiu nil
+                                        (bool/elim (noaiw,yesaiv,and (same (pwd np,1)) (differ (wd,1)))) nil
+                                    yesaix u.unit =
+                                        own/why = "premise identity conflict"
+                                        -10
+                                    noaiy u.unit =
+                                        contait nil
+                                    (bool/elim (noaiy,yesaix,or (differ (pdigest np,sat (2,2))) (differ (pkind np,atoi (sat (2,3)))))) nil
+                                noais u.unit =
+                                    contaiq nil
+                                (bool/elim (noais,yesair,same (pgen np,gen nil))) nil
+                            noaip u.unit =
+                                contain nil
+                            (bool/elim (noaip,yesaio,le np pkind.len)) nil
+                        yesaiz u.unit =
+                            own/why = "premise record"
+                            -10
+                        noaja u.unit =
+                            contaim nil
+                        (bool/elim (noaja,yesaiz,or (lt wd 0) (gt wd 1))) nil
+                    noail u.unit =
+                        contagz (np,wd)
+                    (bool/elim (noail,yesaik,same (tag,"P"))) nil
+                yesajb u.unit =
+                    ns = + ns 1
+                    role = atoi (sat (2,2))
+                    d = sat (2,3)
+                    wd = atoi (sat (2,4))
+                    lr = atoi (sat (2,5))
+                    fl = atoi (sat (2,6))
+                    d1 = atoi (sat (2,7))
+                    d2 = atoi (sat (2,8))
+                    contajd u.unit =
+                        nv = split (sat (2,9),44,1)
+                        lf = filecsv (sat (2,9),nv,d1,d2,"choice")
+                        branchajh u.unit =
+                            yesajf u.unit =
+                                lf = filecsv (sat (2,9),nv,d1,d2,"caution")
+                                lf
+                            noajg u.unit =
+                                lf
+                            (bool/elim (noajg,yesajf,same (role,2))) nil
+                        lf = branchajh nil
+                        branchajl u.unit =
+                            yesajj u.unit =
+                                lf = filecsv (sat (2,9),nv,d1,d2,"spare")
+                                lf
+                            noajk u.unit =
+                                lf
+                            (bool/elim (noajk,yesajj,same (role,3))) nil
+                        lf = branchajl nil
+                        s = ml/space/seat lf
+                        contajm u.unit =
+                            shapeok = 0
+                            branchajy u.unit =
+                                yesajo u.unit =
+                                    branchajt u.unit =
+                                        yesajr u.unit =
+                                            shapeok = 1
+                                            shapeok
+                                        noajs u.unit =
+                                            shapeok
+                                        (bool/elim (noajs,yesajr,same (nv,d1))) nil
+                                    shapeok = branchajt nil
+                                    shapeok
+                                noajp u.unit =
+                                    branchajx u.unit =
+                                        yesajv u.unit =
+                                            shapeok = 1
+                                            shapeok
+                                        noajw u.unit =
+                                            shapeok
+                                        (bool/elim (noajw,yesajv,and (same (rem nv d2,0)) (same (quot nv d2,d1)))) nil
+                                    shapeok = branchajx nil
+                                    shapeok
+                                (bool/elim (noajp,yesajo,same (d2,0))) nil
+                            shapeok = branchajy nil
+                            contajz u.unit =
+                                contaka u.unit =
+                                    contakb j =
+                                        contagy (ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j)
+                                    yesakc u.unit =
+                                        contake j =
+                                            contakb j
+                                        yesakf u.unit =
+                                            contakh u.unit =
+                                                j = 1
+                                                iteraki j =
+                                                    stepakj u.unit =
+                                                        contakl u.unit =
+                                                            j = + j 1
+                                                            iteraki j
+                                                        yesakm u.unit =
+                                                            own/why = "seating identity conflict"
+                                                            -10
+                                                        noakn u.unit =
+                                                            contakl nil
+                                                        (bool/elim (noakn,yesakm,differ (sval (+ (soff ns) j),vat (1,j)))) nil
+                                                    doneakk u.unit =
+                                                        contako u.unit =
+                                                            contake j
+                                                        yesakp u.unit =
+                                                            own/why = "seating withdrawal conflict"
+                                                            -10
+                                                        noakq u.unit =
+                                                            contako nil
+                                                        (bool/elim (noakq,yesakp,and (same (swd ns,2)) (differ (wd,2)))) nil
+                                                    (bool/elim (doneakk,stepakj,le j nv)) nil
+                                                iteraki j
+                                            yesakr u.unit =
+                                                own/why = "seating identity conflict"
+                                                -10
+                                            noaks u.unit =
+                                                contakh nil
+                                            (bool/elim (noaks,yesakr,or (or (or (or (or (differ (srole ns,role)) (differ (sdigest ns,d))) (differ (slrn ns,lr))) (differ (sflen ns,fl))) (differ (sdim ns,+ (* d1 100) d2))) (differ (slen ns,nv)))) nil
+                                        noakg u.unit =
+                                            contake j
+                                        (bool/elim (noakg,yesakf,same (sgen ns,gen nil))) nil
+                                    noakd u.unit =
+                                        contakb j
+                                    (bool/elim (noakd,yesakc,le ns srole.len)) nil
+                                yesakt u.unit =
+                                    own/why = "readback digest"
+                                    -9
+                                noaku u.unit =
+                                    contaka nil
+                                (bool/elim (noaku,yesakt,differ (ml/space/digest 1,d))) nil
+                            yesakv u.unit =
+                                own/why = "seating cardinality"
+                                -1
+                            noakw u.unit =
+                                contajz nil
+                            (bool/elim (noakw,yesakv,same (shapeok,0))) nil
+                        yesakx u.unit =
+                            own/why = "seat refused"
+                            -1
+                        noaky u.unit =
+                            contajm nil
+                        (bool/elim (noaky,yesakx,differ (s,1))) nil
+                    yesakz u.unit =
+                        own/why = "seating record"
+                        -10
+                    noala u.unit =
+                        contajd nil
+                    (bool/elim (noala,yesakz,or (or (or (or (or (lt role 1) (gt role 3)) (lt wd 0)) (gt wd 2)) (lt lr 0)) (gt lr 1))) nil
+                noajc u.unit =
+                    contagy (ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j)
+                (bool/elim (noajc,yesajb,same (tag,"S"))) nil
+            noagx u.unit =
+                contagv (tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc)
+            (bool/elim (noagx,yesagw,gt line.len 0)) nil
+        doneagu u.unit =
+            contalb u.unit =
+                contalc u.unit =
+                    1
+                yesald u.unit =
+                    own/why = "history inventory truncated"
+                    -10
+                noale u.unit =
+                    contalc nil
+                (bool/elim (noale,yesald,or (lt nr (nrecords nil)) (lt nc (ncalls nil)))) nil
+            yesalf u.unit =
+                own/why = "identity inventory truncated"
+                -10
+            noalg u.unit =
+                contalb nil
+            (bool/elim (noalg,yesalf,or (lt ns (nseatings nil)) (lt np (npremises nil)))) nil
+        (bool/elim (doneagu,stepagt,le li nlines)) nil
+    iterags (line,tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc,li)
 
-load: i64 = (text: str)
-    nlines = split(text, 10, 0)
-    if loadrefs(nlines) == 0
-        return -10
-    checked = loadcheck(nlines)
-    if checked != 1
-        return checked
-    own.gen = gen() + 1
-    actt[1] = 0
-    actt[2] = 0
-    actt[3] = 0
-    curt[1] = 0
-    curt[2] = 0
-    curt[3] = 0
-    own.q1 = ""
-    own.q2 = ""
-    li = 1
-    while li <= nlines
-        line = sat(0, li)
-        if line:len() > 0
-            tag = line:sub(1, 1)
-            nf = split(line, 124, 2)
-            if tag == "S"
-                role = atoi(sat(2, 2))
-                d = sat(2, 3)
-                nv = split(sat(2, 9), 44, 1)
-                h = regseat(role, d, atoi(sat(2, 4)), atoi(sat(2, 5)), atoi(sat(2, 6)), atoi(sat(2, 7)), atoi(sat(2, 8)))
-                setcsv(h, sat(2, 9), nv)
-            if tag == "P"
-                regprem(sat(2, 2), atoi(sat(2, 3)), atoi(sat(2, 4)))
-            if tag == "R"
-                r = begin(atoi(sat(2, 2)), atoi(sat(2, 3)), atoi(sat(2, 4)), atoi(sat(2, 5)))
-                nc = split(sat(2, 9), 44, 1)
-                q = 1
-                while q <= nc
-                    ne = split(sat(1, q), 58, 3)
-                    citeadd(r, sat(3, 3), atoi(sat(3, 1)), atoi(sat(3, 2)))
-                    q = q + 1
-                setres(r, sat(2, 8))
-                seal(r, sat(2, 6), sat(2, 7))
-            if tag == "C"
-                ci = ncalls() + 1
-                nm = sat(2, 2)
-                rs = sat(2, 3)
-                clstart[ci] = blen(8)
-                cllen[ci] = nm:len()
-                wtext(8, nm)
-                crstart[ci] = blen(9)
-                crlen[ci] = rs:len()
-                wtext(9, rs)
-                cgen[ci] = gen()
-            if tag == "A"
-                role = atoi(sat(2, 2))
-                if sat(2, 3) != ""
-                    h = seatrow(sat(2, 3))
-                    if h > 0
-                        actt[role] = h
-                if sat(2, 4) != ""
-                    h = seatrow(sat(2, 4))
-                    if h > 0
-                        curt[role] = h
-        li = li + 1
-    1
+load text.str : i64 =
+    nlines = split (text,10,0)
+    contalh u.unit =
+        checked = loadcheck nlines
+        contali u.unit =
+            own/gen = + (gen nil) 1
+            actt 1 = 0
+            actt 2 = 0
+            actt 3 = 0
+            curt 1 = 0
+            curt 2 = 0
+            curt 3 = 0
+            own/q1 = ""
+            own/q2 = ""
+            li = 1
+            iteralj (line,tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs,li) =
+                stepalk u.unit =
+                    line = sat (0,li)
+                    branchamw u.unit =
+                        yesaln u.unit =
+                            tag = line.sub (1,1)
+                            nf = split (line,124,2)
+                            branchals u.unit =
+                                yesalq u.unit =
+                                    role = atoi (sat (2,2))
+                                    d = sat (2,3)
+                                    nv = split (sat (2,9),44,1)
+                                    h = regseat (role,d,atoi (sat (2,4)),atoi (sat (2,5)),atoi (sat (2,6)),atoi (sat (2,7)),atoi (sat (2,8)))
+                                    setcsv (h,sat (2,9),nv)
+                                    (role,d,nv,h)
+                                noalr u.unit =
+                                    (role,d,nv,h)
+                                (bool/elim (noalr,yesalq,same (tag,"S"))) nil
+                            role,d,nv,h = branchals nil
+                            yesalt u.unit =
+                                regprem (sat (2,2),atoi (sat (2,3)),atoi (sat (2,4)))
+                            noalu u.unit =
+                                nil
+                            (bool/elim (noalu,yesalt,same (tag,"P"))) nil
+                            branchamb u.unit =
+                                yesalw u.unit =
+                                    r = begin (atoi (sat (2,2)),atoi (sat (2,3)),atoi (sat (2,4)),atoi (sat (2,5)))
+                                    nc = split (sat (2,9),44,1)
+                                    q = 1
+                                    iteraly (ne,q) =
+                                        stepalz u.unit =
+                                            ne = split (sat (1,q),58,3)
+                                            citeadd (r,sat (3,3),atoi (sat (3,1)),atoi (sat (3,2)))
+                                            q = + q 1
+                                            iteraly (ne,q)
+                                        doneama u.unit =
+                                            (ne,q)
+                                        (bool/elim (doneama,stepalz,le q nc)) nil
+                                    ne,q = iteraly (ne,q)
+                                    setres (r,sat (2,8))
+                                    seal (r,sat (2,6),sat (2,7))
+                                    (r,nc,q,ne)
+                                noalx u.unit =
+                                    (r,nc,q,ne)
+                                (bool/elim (noalx,yesalw,same (tag,"R"))) nil
+                            r,nc,q,ne = branchamb nil
+                            branchamf u.unit =
+                                yesamd u.unit =
+                                    ci = + (ncalls nil) 1
+                                    nm = sat (2,2)
+                                    rs = sat (2,3)
+                                    clstart ci = blen 8
+                                    cllen ci = nm.len
+                                    wtext (8,nm)
+                                    crstart ci = blen 9
+                                    crlen ci = rs.len
+                                    wtext (9,rs)
+                                    cgen ci = gen nil
+                                    (ci,nm,rs)
+                                noame u.unit =
+                                    (ci,nm,rs)
+                                (bool/elim (noame,yesamd,same (tag,"C"))) nil
+                            ci,nm,rs = branchamf nil
+                            branchamv u.unit =
+                                yesamh u.unit =
+                                    role = atoi (sat (2,2))
+                                    branchamo u.unit =
+                                        yesamk u.unit =
+                                            h = seatrow (sat (2,3))
+                                            yesamm u.unit =
+                                                actt role = h
+                                                actt
+                                            noamn u.unit =
+                                                nil
+                                            (bool/elim (noamn,yesamm,gt h 0)) nil
+                                            h
+                                        noaml u.unit =
+                                            h
+                                        (bool/elim (noaml,yesamk,differ (sat (2,3),""))) nil
+                                    h = branchamo nil
+                                    branchamu u.unit =
+                                        yesamq u.unit =
+                                            h = seatrow (sat (2,4))
+                                            yesams u.unit =
+                                                curt role = h
+                                                curt
+                                            noamt u.unit =
+                                                nil
+                                            (bool/elim (noamt,yesams,gt h 0)) nil
+                                            h
+                                        noamr u.unit =
+                                            h
+                                        (bool/elim (noamr,yesamq,differ (sat (2,4),""))) nil
+                                    h = branchamu nil
+                                    (role,h)
+                                noami u.unit =
+                                    (role,h)
+                                (bool/elim (noami,yesamh,same (tag,"A"))) nil
+                            role,h = branchamv nil
+                            (tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs)
+                        noalo u.unit =
+                            (tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs)
+                        (bool/elim (noalo,yesaln,gt line.len 0)) nil
+                    tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs = branchamw nil
+                    li = + li 1
+                    iteralj (line,tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs,li)
+                doneall u.unit =
+                    (line,tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs,li)
+                (bool/elim (doneall,stepalk,le li nlines)) nil
+            line,tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs,li = iteralj (line,tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs,li)
+            1
+        yesamx u.unit =
+            checked
+        noamy u.unit =
+            contali nil
+        (bool/elim (noamy,yesamx,differ (checked,1))) nil
+    yesamz u.unit =
+        -10
+    noana u.unit =
+        contalh nil
+    (bool/elim (noana,yesamz,same (loadrefs nlines,0))) nil
 
-M = {}
-M.file = file
-M.filecsv = filecsv
-M.setcsv = setcsv
-M.seatfile = seatfile
-M.setvals = setvals
-M.sdigest = sdigest
-M.seating = seating
-M.current = current
-M.refusal = refusal
-M.init = init
-M.fact = fact
-M.premise = premise
-M.withdraw = withdraw
-M.observe = observe
-M.contradict = contradict
-M.count = count
-M.step = step
-M.stepv = stepv
-M.result = result
-M.learn = learn
-M.activate = activate
-M.learnedseating = learnedseating
-M.last = last
-M.task = task
-M.stands = stands
-M.standing = standing
-M.premstate = premstate
-M.seatid = seatid
-M.premiseid = premiseid
-M.same = same
-M.content = content
-M.numeric = numeric
-M.kind = kind
-M.stepk = stepk
-M.choiceof = choiceof
-M.scoreof = scoreof
-M.odig = odig
-M.recid = recid
-M.rtext = rtext
-M.ncites = ncites
-M.citeof = citeof
-M.citekind = citekind
-M.resof = resof
-M.nrecords = nrecords
-M.calls = calls
-M.call = call
-M.halt = halt
-M.retool = retool
-M.params = params
-M.wireof = wireof
-M.payload = payload
-M.carrier = carrier
-M.store = store
-M.load = load
-M.reset = reset
-M.derive = derive
-M.begin = begin
-M.citeadd = citeadd
-M.seal = seal
-M.get = get
-M
+m = items nil
+m/file = file
+m/filecsv = filecsv
+m/setcsv = setcsv
+m/seatfile = seatfile
+m/setvals = setvals
+m/sdigest = sdigest
+m/seating = seating
+m/current = current
+m/refusal = refusal
+m/init = init
+m/fact = fact
+m/premise = premise
+m/withdraw = withdraw
+m/observe = observe
+m/contradict = contradict
+m/count = count
+m/step = step
+m/stepv = stepv
+m/result = result
+m/learn = learn
+m/activate = activate
+m/learnedseating = learnedseating
+m/last = last
+m/task = task
+m/stands = stands
+m/standing = standing
+m/premstate = premstate
+m/seatid = seatid
+m/premiseid = premiseid
+m/same = same
+m/content = content
+m/numeric = numeric
+m/kind = kind
+m/stepk = stepk
+m/choiceof = choiceof
+m/scoreof = scoreof
+m/odig = odig
+m/recid = recid
+m/rtext = rtext
+m/ncites = ncites
+m/citeof = citeof
+m/citekind = citekind
+m/resof = resof
+m/nrecords = nrecords
+m/calls = calls
+m/call = call
+m/halt = halt
+m/retool = retool
+m/params = params
+m/wireof = wireof
+m/payload = payload
+m/carrier = carrier
+m/store = store
+m/load = load
+m/reset = reset
+m/derive = derive
+m/begin = begin
+m/citeadd = citeadd
+m/seal = seal
+m/get = get
+m
