@@ -1,327 +1,327 @@
 count = items nil
-check (label.str,condition.bool) : i64 =
-    conta u.unit =
-        print (concat ("FAIL ",label))
-        count/fail = + count/fail 1
+check (label:str,condition:bool) :: i64 =
+    conta u:unit =
+        print ("FAIL " .. label)
+        count.fail = count.fail + 1
         0
-    yesb u.unit =
-        count/pass = + count/pass 1
+    yesb u:unit =
+        count.pass = count.pass + 1
         1
-    noc u.unit =
+    noc u:unit =
         conta nil
-    (bool/elim (noc,yesb,condition)) nil
+    (bool.elim (noc,yesb,condition)) nil
 
-appv (a.str,b.str) : str = concat (a,b)
+appv (a:str,b:str) :: str = a .. b
 
-digits v.i64 : str =
-    contd u.unit =
+digits v:i64 :: str =
+    contd u:unit =
         out = ""
         n = v
         itere (out,n) =
-            stepf u.unit =
-                out = appv ("0123456789".sub (+ (rem n 10) 1,+ (rem n 10) 1),out)
-                n = quot n 10
+            stepf u:unit =
+                out = appv ("0123456789":sub ((n % 10) + 1,(n % 10) + 1),out)
+                n = n // 10
                 itere (out,n)
-            doneg u.unit =
+            doneg u:unit =
                 (out,n)
-            (bool/elim (doneg,stepf,gt n 0)) nil
+            (bool.elim (doneg,stepf,n > 0)) nil
         out,n = itere (out,n)
         out
-    yesh u.unit =
+    yesh u:unit =
         "0"
-    noi u.unit =
+    noi u:unit =
         contd nil
-    (bool/elim (noi,yesh,same (v,0))) nil
+    (bool.elim (noi,yesh,same (v,0))) nil
 
-itext v.i64 : str =
-    contj u.unit =
+itext v:i64 :: str =
+    contj u:unit =
         digits v
-    yesk u.unit =
-        appv ("-",digits (sub 0 v))
-    nol u.unit =
+    yesk u:unit =
+        appv ("-",digits (0 - v))
+    nol u:unit =
         contj nil
-    (bool/elim (nol,yesk,lt v 0)) nil
+    (bool.elim (nol,yesk,v < 0)) nil
 
-join (a.str,b.str) : str =
-    contm u.unit =
-        contn u.unit =
+join (a:str,b:str) :: str =
+    contm u:unit =
+        contn u:unit =
             appv (appv (a,","),b)
-        yeso u.unit =
+        yeso u:unit =
             a
-        nop u.unit =
+        nop u:unit =
             contn nil
-        (bool/elim (nop,yeso,same (b,""))) nil
-    yesq u.unit =
+        (bool.elim (nop,yeso,same (b,""))) nil
+    yesq u:unit =
         b
-    nor u.unit =
+    nor u:unit =
         contm nil
-    (bool/elim (nor,yesq,same (a,""))) nil
+    (bool.elim (nor,yesq,same (a,""))) nil
 
-equal (weight.i64,coordinate.i64,n.i64,d.i64) : i64 =
-    conts u.unit =
-        wsp/numeric/req (wsp/numeric/at (weight,coordinate),wsp/numeric/rat (n,d))
-    yest u.unit =
+equal (weight:i64,coordinate:i64,n:i64,d:i64) :: i64 =
+    conts u:unit =
+        wsp.numeric.req (wsp.numeric.at (weight,coordinate),wsp.numeric.rat (n,d))
+    yest u:unit =
         0
-    nou u.unit =
+    nou u:unit =
         conts nil
-    (bool/elim (nou,yest,lt weight 1)) nil
+    (bool.elim (nou,yest,weight < 1)) nil
 
-oracle mask.i64 : i64 =
-    contv u.unit =
-        contw u.unit =
-            contx u.unit =
-                conty u.unit =
-                    contz u.unit =
-                        contaa u.unit =
-                            wsp/numeric/lit (0,0,"2","1,0")
-                        yesab u.unit =
-                            wsp/numeric/lit (0,0,"2","3,0")
-                        noac u.unit =
+oracle mask:i64 :: i64 =
+    contv u:unit =
+        contw u:unit =
+            contx u:unit =
+                conty u:unit =
+                    contz u:unit =
+                        contaa u:unit =
+                            wsp.numeric.lit (0,0,"2","1,0")
+                        yesab u:unit =
+                            wsp.numeric.lit (0,0,"2","3,0")
+                        noac u:unit =
                             contaa nil
-                        (bool/elim (noac,yesab,same (mask,5))) nil
-                    yesad u.unit =
-                        wsp/numeric/lit (0,0,"2","1,2/3")
-                    noae u.unit =
+                        (bool.elim (noac,yesab,same (mask,5))) nil
+                    yesad u:unit =
+                        wsp.numeric.lit (0,0,"2","1,2/3")
+                    noae u:unit =
                         contz nil
-                    (bool/elim (noae,yesad,same (mask,4))) nil
-                yesaf u.unit =
-                    wsp/numeric/lit (0,0,"2","8,0")
-                noag u.unit =
+                    (bool.elim (noae,yesad,same (mask,4))) nil
+                yesaf u:unit =
+                    wsp.numeric.lit (0,0,"2","8,0")
+                noag u:unit =
                     conty nil
-                (bool/elim (noag,yesaf,same (mask,3))) nil
-            yesah u.unit =
-                wsp/numeric/lit (0,0,"2","-1/6,7/3")
-            noai u.unit =
+                (bool.elim (noag,yesaf,same (mask,3))) nil
+            yesah u:unit =
+                wsp.numeric.lit (0,0,"2","-1/6,7/3")
+            noai u:unit =
                 contx nil
-            (bool/elim (noai,yesah,same (mask,2))) nil
-        yesaj u.unit =
-            wsp/numeric/lit (0,0,"2","4/3,5/3")
-        noak u.unit =
+            (bool.elim (noai,yesah,same (mask,2))) nil
+        yesaj u:unit =
+            wsp.numeric.lit (0,0,"2","4/3,5/3")
+        noak u:unit =
             contw nil
-        (bool/elim (noak,yesaj,same (mask,1))) nil
-    yesal u.unit =
-        wsp/numeric/lit (0,0,"2","-2/3,7/3")
-    noam u.unit =
+        (bool.elim (noak,yesaj,same (mask,1))) nil
+    yesal u:unit =
+        wsp.numeric.lit (0,0,"2","-2/3,7/3")
+    noam u:unit =
         contv nil
-    (bool/elim (noam,yesal,same (mask,0))) nil
+    (bool.elim (noam,yesal,same (mask,0))) nil
 
-conditioning mask.i64 : i64 =
-    contan u.unit =
-        contao u.unit =
-            contap u.unit =
-                contaq u.unit =
-                    contar u.unit =
-                        contas u.unit =
-                            wsp/numeric/lit (0,0,"","9")
-                        yesat u.unit =
-                            wsp/numeric/lit (0,0,"","49")
-                        noau u.unit =
+conditioning mask:i64 :: i64 =
+    contan u:unit =
+        contao u:unit =
+            contap u:unit =
+                contaq u:unit =
+                    contar u:unit =
+                        contas u:unit =
+                            wsp.numeric.lit (0,0,"","9")
+                        yesat u:unit =
+                            wsp.numeric.lit (0,0,"","49")
+                        noau u:unit =
                             contas nil
-                        (bool/elim (noau,yesat,same (mask,5))) nil
-                    yesav u.unit =
-                        wsp/numeric/lit (0,0,"","27")
-                    noaw u.unit =
+                        (bool.elim (noau,yesat,same (mask,5))) nil
+                    yesav u:unit =
+                        wsp.numeric.lit (0,0,"","27")
+                    noaw u:unit =
                         contar nil
-                    (bool/elim (noaw,yesav,same (mask,4))) nil
-                yesax u.unit =
-                    wsp/numeric/lit (0,0,"","169")
-                noay u.unit =
+                    (bool.elim (noaw,yesav,same (mask,4))) nil
+                yesax u:unit =
+                    wsp.numeric.lit (0,0,"","169")
+                noay u:unit =
                     contaq nil
-                (bool/elim (noay,yesax,same (mask,3))) nil
-            yesaz u.unit =
-                wsp/numeric/lit (0,0,"","75/2")
-            noba u.unit =
+                (bool.elim (noay,yesax,same (mask,3))) nil
+            yesaz u:unit =
+                wsp.numeric.lit (0,0,"","75/2")
+            noba u:unit =
                 contap nil
-            (bool/elim (noba,yesaz,same (mask,2))) nil
-        yesbb u.unit =
-            wsp/numeric/lit (0,0,"","361/3")
-        nobc u.unit =
+            (bool.elim (noba,yesaz,same (mask,2))) nil
+        yesbb u:unit =
+            wsp.numeric.lit (0,0,"","361/3")
+        nobc u:unit =
             contao nil
-        (bool/elim (nobc,yesbb,same (mask,1))) nil
-    yesbd u.unit =
-        wsp/numeric/lit (0,0,"","49")
-    nobe u.unit =
+        (bool.elim (nobc,yesbb,same (mask,1))) nil
+    yesbd u:unit =
+        wsp.numeric.lit (0,0,"","49")
+    nobe u:unit =
         contan nil
-    (bool/elim (nobe,yesbd,same (mask,0))) nil
+    (bool.elim (nobe,yesbd,same (mask,0))) nil
 
-verify.i64 =
-    count/pass = 0
-    count/fail = 0
-    wsp/agent/init nil
-    zero = wsp/numeric/lit (0,0,"","0")
-    one = wsp/numeric/lit (0,0,"","1")
-    two = wsp/numeric/lit (0,0,"","2")
-    three = wsp/numeric/lit (0,0,"","3")
-    eight = wsp/numeric/lit (0,0,"","8")
-    rule = wsp/numeric/premiseover ("ridge fixed exact normal equation with unpenalized intercept",zero)
-    regularizer = wsp/numeric/premiseover ("ridge exact slope penalty one",one)
-    penalty = wsp/numeric/observe (wsp/numeric/revision (zero,itext (wsp/numeric/event (zero,one,regularizer)),""))
+verify:i64 =
+    count.pass = 0
+    count.fail = 0
+    wsp.agent.init nil
+    zero = wsp.numeric.lit (0,0,"","0")
+    one = wsp.numeric.lit (0,0,"","1")
+    two = wsp.numeric.lit (0,0,"","2")
+    three = wsp.numeric.lit (0,0,"","3")
+    eight = wsp.numeric.lit (0,0,"","8")
+    rule = wsp.numeric.premiseover ("ridge fixed exact normal equation with unpenalized intercept",zero)
+    regularizer = wsp.numeric.premiseover ("ridge exact slope penalty one",one)
+    penalty = wsp.numeric.observe (wsp.numeric.revision (zero,itext (wsp.numeric.event (zero,one,regularizer)),""))
     mask = 0
     iterbf (anchor,schema,policy,a,b,c,ea,eb,ec,left,right,revision,earlier,selected,fresh,live,rebuilt,fitted,replay,mask) =
-        stepbg u.unit =
-            anchor = wsp/numeric/lit (0,0,"5","0,0,0,0,0")
-            schema = wsp/numeric/premiseover (appv ("ridge schema ",itext mask),anchor)
+        stepbg u:unit =
+            anchor = wsp.numeric.lit (0,0,"5","0,0,0,0,0")
+            schema = wsp.numeric.premiseover (appv ("ridge schema ",itext mask),anchor)
             policy = join (schema,rule)
-            a = wsp/numeric/premiseover (appv ("ridge example a ",itext mask),one)
-            b = wsp/numeric/premiseover (appv ("ridge example b ",itext mask),three)
-            c = wsp/numeric/premiseover (appv ("ridge example c ",itext mask),eight)
-            ea = wsp/numeric/example (anchor,one,one,a)
-            eb = wsp/numeric/example (anchor,two,three,b)
-            ec = wsp/numeric/example (anchor,three,eight,c)
-            left = wsp/numeric/revision (anchor,join (itext ea,itext eb),schema)
-            right = wsp/numeric/revision (anchor,join (itext eb,itext ec),rule)
-            revision = wsp/numeric/merge (left,right)
-            earlier = wsp/numeric/fit (revision,penalty)
-            check ("initial exact solution",same (wsp/numeric/numeric (earlier,oracle 0),1))
+            a = wsp.numeric.premiseover (appv ("ridge example a ",itext mask),one)
+            b = wsp.numeric.premiseover (appv ("ridge example b ",itext mask),three)
+            c = wsp.numeric.premiseover (appv ("ridge example c ",itext mask),eight)
+            ea = wsp.numeric.example (anchor,one,one,a)
+            eb = wsp.numeric.example (anchor,two,three,b)
+            ec = wsp.numeric.example (anchor,three,eight,c)
+            left = wsp.numeric.revision (anchor,join (itext ea,itext eb),schema)
+            right = wsp.numeric.revision (anchor,join (itext eb,itext ec),rule)
+            revision = wsp.numeric.merge (left,right)
+            earlier = wsp.numeric.fit (revision,penalty)
+            check ("initial exact solution",same (wsp.numeric.numeric (earlier,oracle 0),1))
             selected = ""
-            fresh = wsp/numeric/lit (0,0,"5","0,0,0,0,0")
+            fresh = wsp.numeric.lit (0,0,"5","0,0,0,0,0")
             live = 3
-            branchbl u.unit =
-                yesbj u.unit =
-                    wsp/agent/withdraw a
-                    live = sub live 1
+            branchbk u:unit =
+                yesbi u:unit =
+                    wsp.agent.withdraw a
+                    live = live - 1
                     (live,selected)
-                nobk u.unit =
-                    selected = join (selected,itext (wsp/numeric/example (fresh,one,one,a)))
+                nobj u:unit =
+                    selected = join (selected,itext (wsp.numeric.example (fresh,one,one,a)))
                     (live,selected)
-                (bool/elim (nobk,yesbj,same (rem mask 2,1))) nil
-            live,selected = branchbl nil
-            branchbp u.unit =
-                yesbn u.unit =
-                    wsp/agent/withdraw b
-                    live = sub live 1
+                (bool.elim (nobj,yesbi,same (mask % 2,1))) nil
+            live,selected = branchbk nil
+            branchbn u:unit =
+                yesbl u:unit =
+                    wsp.agent.withdraw b
+                    live = live - 1
                     (live,selected)
-                nobo u.unit =
-                    selected = join (selected,itext (wsp/numeric/example (fresh,two,three,b)))
+                nobm u:unit =
+                    selected = join (selected,itext (wsp.numeric.example (fresh,two,three,b)))
                     (live,selected)
-                (bool/elim (nobo,yesbn,same (rem (quot mask 2) 2,1))) nil
-            live,selected = branchbp nil
-            branchbt u.unit =
-                yesbr u.unit =
-                    wsp/agent/withdraw c
-                    live = sub live 1
+                (bool.elim (nobm,yesbl,same ((mask // 2) % 2,1))) nil
+            live,selected = branchbn nil
+            branchbq u:unit =
+                yesbo u:unit =
+                    wsp.agent.withdraw c
+                    live = live - 1
                     (live,selected)
-                nobs u.unit =
-                    selected = join (selected,itext (wsp/numeric/example (fresh,three,eight,c)))
+                nobp u:unit =
+                    selected = join (selected,itext (wsp.numeric.example (fresh,three,eight,c)))
                     (live,selected)
-                (bool/elim (nobs,yesbr,same (rem (quot mask 4) 2,1))) nil
-            live,selected = branchbt nil
-            rebuilt = wsp/numeric/revision (fresh,selected,policy)
-            check ("full inventory retained",same (wsp/numeric/members revision,3))
-            check ("exact live inventory",same (wsp/numeric/livecount revision,live))
-            check ("fresh exact sufficient statistics",same (wsp/numeric/numeric (wsp/numeric/total revision,wsp/numeric/total rebuilt),1))
-            fitted = wsp/numeric/fit (revision,penalty)
-            replay = wsp/numeric/fit (rebuilt,penalty)
-            yesbu u.unit =
+                (bool.elim (nobp,yesbo,same ((mask // 4) % 2,1))) nil
+            live,selected = branchbq nil
+            rebuilt = wsp.numeric.revision (fresh,selected,policy)
+            check ("full inventory retained",same (wsp.numeric.members revision,3))
+            check ("exact live inventory",same (wsp.numeric.livecount revision,live))
+            check ("fresh exact sufficient statistics",same (wsp.numeric.numeric (wsp.numeric.total revision,wsp.numeric.total rebuilt),1))
+            fitted = wsp.numeric.fit (revision,penalty)
+            replay = wsp.numeric.fit (rebuilt,penalty)
+            yesbr u:unit =
                 check ("empty system singular",same (fitted,-18))
                 check ("empty rebuild singular",same (replay,-18))
-                check ("empty condition singular",same (wsp/numeric/condition (revision,penalty),-18))
-            nobv u.unit =
-                check ("independent exact coefficients",same (wsp/numeric/numeric (fitted,oracle mask),1))
-                check ("fresh coefficient reconstruction",same (wsp/numeric/numeric (fitted,replay),1))
-                check ("exact condition number",same (wsp/numeric/numeric (wsp/numeric/condition (revision,penalty),conditioning mask),1))
-                check ("current coefficient usable",same (wsp/numeric/usable fitted,1))
-                check ("schema preserved",same (wsp/numeric/supporthas (fitted,schema),1))
-                check ("rule preserved",same (wsp/numeric/supporthas (fitted,rule),1))
-                check ("regularizer preserved",same (wsp/numeric/supporthas (fitted,regularizer),1))
-                check ("required support cardinality",same (wsp/numeric/supportcount fitted,+ live 3))
-                check ("a support exact",same (wsp/numeric/supporthas (fitted,a),sub 1 (rem mask 2)))
-                check ("b support exact",same (wsp/numeric/supporthas (fitted,b),sub 1 (rem (quot mask 2) 2)))
-                check ("c support exact",same (wsp/numeric/supporthas (fitted,c),sub 1 (rem (quot mask 4) 2)))
-            (bool/elim (nobv,yesbu,same (mask,7))) nil
-            yesbw u.unit =
-                check ("historical coefficient loses current validity",same (wsp/numeric/usable earlier,0))
-            nobx u.unit =
+                check ("empty condition singular",same (wsp.numeric.condition (revision,penalty),-18))
+            nobs u:unit =
+                check ("independent exact coefficients",same (wsp.numeric.numeric (fitted,oracle mask),1))
+                check ("fresh coefficient reconstruction",same (wsp.numeric.numeric (fitted,replay),1))
+                check ("exact condition number",same (wsp.numeric.numeric (wsp.numeric.condition (revision,penalty),conditioning mask),1))
+                check ("current coefficient usable",same (wsp.numeric.usable fitted,1))
+                check ("schema preserved",same (wsp.numeric.supporthas (fitted,schema),1))
+                check ("rule preserved",same (wsp.numeric.supporthas (fitted,rule),1))
+                check ("regularizer preserved",same (wsp.numeric.supporthas (fitted,regularizer),1))
+                check ("required support cardinality",same (wsp.numeric.supportcount fitted,live + 3))
+                check ("a support exact",same (wsp.numeric.supporthas (fitted,a),1 - (mask % 2)))
+                check ("b support exact",same (wsp.numeric.supporthas (fitted,b),1 - ((mask // 2) % 2)))
+                check ("c support exact",same (wsp.numeric.supporthas (fitted,c),1 - ((mask // 4) % 2)))
+            (bool.elim (nobs,yesbr,same (mask,7))) nil
+            yesbt u:unit =
+                check ("historical coefficient loses current validity",same (wsp.numeric.usable earlier,0))
+            nobu u:unit =
                 nil
-            (bool/elim (nobx,yesbw,differ (mask,0))) nil
-            wsp/agent/withdraw schema
-            check ("schema withdrawal stops reconstruction",same (wsp/numeric/fit (revision,penalty),-17))
-            mask = + mask 1
+            (bool.elim (nobu,yesbt,differ (mask,0))) nil
+            wsp.agent.withdraw schema
+            check ("schema withdrawal stops reconstruction",same (wsp.numeric.fit (revision,penalty),-17))
+            mask = mask + 1
             iterbf (anchor,schema,policy,a,b,c,ea,eb,ec,left,right,revision,earlier,selected,fresh,live,rebuilt,fitted,replay,mask)
-        donebh u.unit =
+        donebh u:unit =
             (anchor,schema,policy,a,b,c,ea,eb,ec,left,right,revision,earlier,selected,fresh,live,rebuilt,fitted,replay,mask)
-        (bool/elim (donebh,stepbg,lt mask 8)) nil
+        (bool.elim (donebh,stepbg,mask < 8)) nil
     anchor,schema,policy,a,b,c,ea,eb,ec,left,right,revision,earlier,selected,fresh,live,rebuilt,fitted,replay,mask = iterbf (anchor,schema,policy,a,b,c,ea,eb,ec,left,right,revision,earlier,selected,fresh,live,rebuilt,fitted,replay,mask)
-    anchor = wsp/numeric/lit (0,0,"5","0,0,0,0,0")
-    a = wsp/numeric/premiseover ("ridge ill conditioned a",one)
-    b = wsp/numeric/premiseover ("ridge ill conditioned b",one)
-    large = wsp/numeric/lit (0,0,"","1000")
-    nearby = wsp/numeric/lit (0,0,"","1001")
-    ea = wsp/numeric/example (anchor,large,large,a)
-    eb = wsp/numeric/example (anchor,nearby,nearby,b)
-    revision = wsp/numeric/revision (anchor,join (itext ea,itext eb),rule)
-    fitted = wsp/numeric/fit (revision,zero)
+    anchor = wsp.numeric.lit (0,0,"5","0,0,0,0,0")
+    a = wsp.numeric.premiseover ("ridge ill conditioned a",one)
+    b = wsp.numeric.premiseover ("ridge ill conditioned b",one)
+    large = wsp.numeric.lit (0,0,"","1000")
+    nearby = wsp.numeric.lit (0,0,"","1001")
+    ea = wsp.numeric.example (anchor,large,large,a)
+    eb = wsp.numeric.example (anchor,nearby,nearby,b)
+    revision = wsp.numeric.revision (anchor,join (itext ea,itext eb),rule)
+    fitted = wsp.numeric.fit (revision,zero)
     check ("ill conditioned exact intercept",same (equal (fitted,0,0,1),1))
     check ("ill conditioned exact slope",same (equal (fitted,1,1,1),1))
-    check ("ill conditioned exact kappa",same (equal (wsp/numeric/condition (revision,zero),0,4016024016004,1),1))
-    repeated = wsp/numeric/example (anchor,large,nearby,b)
-    singular = wsp/numeric/revision (anchor,join (itext ea,repeated.to str),rule)
-    check ("rank deficient singular",same (wsp/numeric/fit (singular,zero),-18))
-    check ("regularization makes rank deficiency invertible",gt (wsp/numeric/fit (singular,one)) 0)
-    check ("negative regularization refuses",same (wsp/numeric/fit (revision,wsp/numeric/lit (0,0,"","-1")),-3))
-    check ("inexact penalty refuses",same (wsp/numeric/fit (revision,wsp/numeric/lit (3,0,"","1")),-2))
-    check ("invalid revision refuses",same (wsp/numeric/fit (0,one),-12))
-    check ("invalid example refuses",same (wsp/numeric/example (0,one,one,a),-12))
-    prior = wsp/numeric/lit (0,0,"5","-1,0,0,0,0")
-    invalid = wsp/numeric/revision (prior,"",rule)
-    check ("negative count zero determinant refuses fit",same (wsp/numeric/fit (invalid,zero),-11))
-    check ("negative count zero determinant refuses condition",same (wsp/numeric/condition (invalid,zero),-11))
-    prior = wsp/numeric/lit (0,0,"5","-1,0,0,-1,0")
-    invalid = wsp/numeric/revision (prior,"",rule)
-    check ("negative count positive determinant refuses fit",same (wsp/numeric/fit (invalid,zero),-11))
-    check ("negative count positive determinant refuses condition",same (wsp/numeric/condition (invalid,zero),-11))
-    prior = wsp/numeric/lit (0,0,"5","0,1,0,0,0")
-    invalid = wsp/numeric/revision (prior,"",rule)
-    check ("zero count negative determinant refuses fit",same (wsp/numeric/fit (invalid,zero),-11))
-    check ("zero count negative determinant refuses condition",same (wsp/numeric/condition (invalid,zero),-11))
-    negative = wsp/numeric/lit (0,0,"","-1")
-    prior = wsp/numeric/lit (0,0,"5","-1,0,0,0,0")
-    ea = wsp/numeric/example (prior,one,zero,a)
-    eb = wsp/numeric/example (prior,negative,zero,b)
-    invalid = wsp/numeric/revision (prior,join (itext ea,itext eb),rule)
-    check ("live examples mask negative prior in total",same (wsp/numeric/numeric (wsp/numeric/total invalid,wsp/numeric/lit (0,0,"5","1,0,0,2,0")),1))
-    check ("negative prior survives valid total fit refusal",same (wsp/numeric/fit (invalid,zero),-11))
-    check ("negative prior survives valid total condition refusal",same (wsp/numeric/condition (invalid,zero),-11))
-    prior = wsp/numeric/lit (0,0,"5","1,2,0,1,0")
-    ea = wsp/numeric/example (prior,wsp/numeric/lit (0,0,"","-2"),zero,a)
-    invalid = wsp/numeric/revision (prior,itext ea,rule)
-    check ("live example masks indefinite prior in total",same (wsp/numeric/numeric (wsp/numeric/total invalid,wsp/numeric/lit (0,0,"5","2,0,0,5,0")),1))
-    check ("indefinite prior survives valid total fit refusal",same (wsp/numeric/fit (invalid,zero),-11))
-    check ("indefinite prior survives valid total condition refusal",same (wsp/numeric/condition (invalid,zero),-11))
-    invalid = wsp/numeric/revision (prior,"",rule)
-    four = wsp/numeric/lit (0,0,"","4")
-    check ("penalty cannot repair indefinite prior fit",same (wsp/numeric/fit (invalid,four),-11))
-    check ("penalty cannot repair indefinite prior condition",same (wsp/numeric/condition (invalid,four),-11))
-    prior = wsp/numeric/lit (0,0,"5","1,1,2,1,2")
-    singular = wsp/numeric/revision (prior,"",rule)
-    check ("valid singular prior fit remains singular",same (wsp/numeric/fit (singular,zero),-18))
-    check ("valid singular prior condition remains singular",same (wsp/numeric/condition (singular,zero),-18))
-    fitted = wsp/numeric/fit (singular,one)
+    check ("ill conditioned exact kappa",same (equal (wsp.numeric.condition (revision,zero),0,4016024016004,1),1))
+    repeated = wsp.numeric.example (anchor,large,nearby,b)
+    singular = wsp.numeric.revision (anchor,join (itext ea,repeated:to str),rule)
+    check ("rank deficient singular",same (wsp.numeric.fit (singular,zero),-18))
+    check ("regularization makes rank deficiency invertible",wsp.numeric.fit (singular,one) > 0)
+    check ("negative regularization refuses",same (wsp.numeric.fit (revision,wsp.numeric.lit (0,0,"","-1")),-3))
+    check ("inexact penalty refuses",same (wsp.numeric.fit (revision,wsp.numeric.lit (3,0,"","1")),-2))
+    check ("invalid revision refuses",same (wsp.numeric.fit (0,one),-12))
+    check ("invalid example refuses",same (wsp.numeric.example (0,one,one,a),-12))
+    prior = wsp.numeric.lit (0,0,"5","-1,0,0,0,0")
+    invalid = wsp.numeric.revision (prior,"",rule)
+    check ("negative count zero determinant refuses fit",same (wsp.numeric.fit (invalid,zero),-11))
+    check ("negative count zero determinant refuses condition",same (wsp.numeric.condition (invalid,zero),-11))
+    prior = wsp.numeric.lit (0,0,"5","-1,0,0,-1,0")
+    invalid = wsp.numeric.revision (prior,"",rule)
+    check ("negative count positive determinant refuses fit",same (wsp.numeric.fit (invalid,zero),-11))
+    check ("negative count positive determinant refuses condition",same (wsp.numeric.condition (invalid,zero),-11))
+    prior = wsp.numeric.lit (0,0,"5","0,1,0,0,0")
+    invalid = wsp.numeric.revision (prior,"",rule)
+    check ("zero count negative determinant refuses fit",same (wsp.numeric.fit (invalid,zero),-11))
+    check ("zero count negative determinant refuses condition",same (wsp.numeric.condition (invalid,zero),-11))
+    negative = wsp.numeric.lit (0,0,"","-1")
+    prior = wsp.numeric.lit (0,0,"5","-1,0,0,0,0")
+    ea = wsp.numeric.example (prior,one,zero,a)
+    eb = wsp.numeric.example (prior,negative,zero,b)
+    invalid = wsp.numeric.revision (prior,join (itext ea,itext eb),rule)
+    check ("live examples mask negative prior in total",same (wsp.numeric.numeric (wsp.numeric.total invalid,wsp.numeric.lit (0,0,"5","1,0,0,2,0")),1))
+    check ("negative prior survives valid total fit refusal",same (wsp.numeric.fit (invalid,zero),-11))
+    check ("negative prior survives valid total condition refusal",same (wsp.numeric.condition (invalid,zero),-11))
+    prior = wsp.numeric.lit (0,0,"5","1,2,0,1,0")
+    ea = wsp.numeric.example (prior,wsp.numeric.lit (0,0,"","-2"),zero,a)
+    invalid = wsp.numeric.revision (prior,itext ea,rule)
+    check ("live example masks indefinite prior in total",same (wsp.numeric.numeric (wsp.numeric.total invalid,wsp.numeric.lit (0,0,"5","2,0,0,5,0")),1))
+    check ("indefinite prior survives valid total fit refusal",same (wsp.numeric.fit (invalid,zero),-11))
+    check ("indefinite prior survives valid total condition refusal",same (wsp.numeric.condition (invalid,zero),-11))
+    invalid = wsp.numeric.revision (prior,"",rule)
+    four = wsp.numeric.lit (0,0,"","4")
+    check ("penalty cannot repair indefinite prior fit",same (wsp.numeric.fit (invalid,four),-11))
+    check ("penalty cannot repair indefinite prior condition",same (wsp.numeric.condition (invalid,four),-11))
+    prior = wsp.numeric.lit (0,0,"5","1,1,2,1,2")
+    singular = wsp.numeric.revision (prior,"",rule)
+    check ("valid singular prior fit remains singular",same (wsp.numeric.fit (singular,zero),-18))
+    check ("valid singular prior condition remains singular",same (wsp.numeric.condition (singular,zero),-18))
+    fitted = wsp.numeric.fit (singular,one)
     check ("valid prior regularized intercept",same (equal (fitted,0,2,1),1))
     check ("valid prior regularized slope",same (equal (fitted,1,0,1),1))
-    check ("valid prior regularized condition",same (equal (wsp/numeric/condition (singular,one),0,9,1),1))
-    anchor = wsp/numeric/lit (0,0,"5","0,0,0,0,0")
-    proof = wsp/numeric/premiseover ("ridge exact prior support",prior)
-    supported = wsp/numeric/observe (wsp/numeric/revision (anchor,itext (wsp/numeric/event (anchor,prior,proof)),""))
-    sample = wsp/numeric/example (supported,negative,zero,a)
-    revision = wsp/numeric/revision (supported,itext sample,rule)
-    fitted = wsp/numeric/fit (revision,zero)
-    diagnostic = wsp/numeric/condition (revision,zero)
+    check ("valid prior regularized condition",same (equal (wsp.numeric.condition (singular,one),0,9,1),1))
+    anchor = wsp.numeric.lit (0,0,"5","0,0,0,0,0")
+    proof = wsp.numeric.premiseover ("ridge exact prior support",prior)
+    supported = wsp.numeric.observe (wsp.numeric.revision (anchor,itext (wsp.numeric.event (anchor,prior,proof)),""))
+    sample = wsp.numeric.example (supported,negative,zero,a)
+    revision = wsp.numeric.revision (supported,itext sample,rule)
+    fitted = wsp.numeric.fit (revision,zero)
+    diagnostic = wsp.numeric.condition (revision,zero)
     check ("valid prior and example exact intercept",same (equal (fitted,0,1,1),1))
     check ("valid prior and example exact slope",same (equal (fitted,1,1,1),1))
     check ("valid prior and example exact condition",same (equal (diagnostic,0,1,1),1))
-    check ("prior support retained in fit",same (wsp/numeric/supporthas (fitted,proof),1))
-    check ("prior support retained in condition",same (wsp/numeric/supporthas (diagnostic,proof),1))
-    check ("prior fit support cardinality",same (wsp/numeric/supportcount fitted,3))
-    check ("prior condition support cardinality",same (wsp/numeric/supportcount diagnostic,3))
-    wsp/agent/withdraw proof
-    check ("withdrawn prior refuses fit",same (wsp/numeric/fit (revision,zero),-13))
-    check ("withdrawn prior refuses condition",same (wsp/numeric/condition (revision,zero),-13))
-    check ("historical prior fit becomes unusable",same (wsp/numeric/usable fitted,0))
-    check ("historical prior condition becomes unusable",same (wsp/numeric/usable diagnostic,0))
-    wsp/agent/withdraw regularizer
-    check ("withdrawn penalty refuses",same (wsp/numeric/fit (revision,penalty),-17))
-    print (appv (appv (appv ("ridge passes ",itext count/pass)," failures "),itext count/fail))
-    count/fail
+    check ("prior support retained in fit",same (wsp.numeric.supporthas (fitted,proof),1))
+    check ("prior support retained in condition",same (wsp.numeric.supporthas (diagnostic,proof),1))
+    check ("prior fit support cardinality",same (wsp.numeric.supportcount fitted,3))
+    check ("prior condition support cardinality",same (wsp.numeric.supportcount diagnostic,3))
+    wsp.agent.withdraw proof
+    check ("withdrawn prior refuses fit",same (wsp.numeric.fit (revision,zero),-13))
+    check ("withdrawn prior refuses condition",same (wsp.numeric.condition (revision,zero),-13))
+    check ("historical prior fit becomes unusable",same (wsp.numeric.usable fitted,0))
+    check ("historical prior condition becomes unusable",same (wsp.numeric.usable diagnostic,0))
+    wsp.agent.withdraw regularizer
+    check ("withdrawn penalty refuses",same (wsp.numeric.fit (revision,penalty),-17))
+    print (appv (appv (appv ("ridge passes ",itext count.pass)," failures "),itext count.fail))
+    count.fail
 
 verify nil

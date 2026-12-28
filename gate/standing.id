@@ -5,134 +5,134 @@
 # No new product face is exported for these fixtures.
 state = entries (("fails",0),("lastlen",0))
 lastbytes = items nil
-setlast s.str : i64 =
-    state/lastlen = s.len
+setlast s:str :: i64 =
+    state.lastlen = s:len
     i = 1
     itera i =
-        stepb u.unit =
-            lastbytes i = s.byte i
-            i = + i 1
+        stepb u:unit =
+            lastbytes i = s:byte i
+            i = i + 1
             itera i
-        donec u.unit =
+        donec u:unit =
             i
-        (bool/elim (donec,stepb,le i s.len)) nil
+        (bool.elim (donec,stepb,le i s:len)) nil
     i = itera i
     0
 
-last.str =
+last:str =
     s = ""
     i = 1
     iterd (b,s,i) =
-        stepe u.unit =
+        stepe u:unit =
             b = lastbytes i
-            s = concat (s,b.char)
-            i = + i 1
+            s = s .. (b:char)
+            i = i + 1
             iterd (b,s,i)
-        donef u.unit =
+        donef u:unit =
             (b,s,i)
-        (bool/elim (donef,stepe,le i state/lastlen)) nil
+        (bool.elim (donef,stepe,le i state.lastlen)) nil
     b,s,i = iterd (b,s,i)
     s
 
-expect (ok.bool,label.str) : i64 =
-    yesg u.unit =
-        print (concat ("ok: ",label))
-    noh u.unit =
-        print (concat ("FAIL: ",label))
-        state/fails = + state/fails 1
+expect (ok:bool,label:str) :: i64 =
+    yesg u:unit =
+        print ("ok: " .. label)
+    noh u:unit =
+        print ("FAIL: " .. label)
+        state.fails = state.fails + 1
         state
-    (bool/elim (noh,yesg,ok)) nil
+    (bool.elim (noh,yesg,ok)) nil
     0
 
-nl.str =
+nl:str =
     b = 10
-    b.char
+    b:char
 
-record (cites.str,inputs.str,output.str) : str =
-    setlast (compiler/digest/sha256 (concat (concat (output,"standing-1"),inputs)))
-    concat (concat (concat (concat ("R|4|0|0|0|standing-1|",output),"||"),cites),nl nil)
+record (cites:str,inputs:str,output:str) :: str =
+    setlast (compiler.digest.sha256 ((output .. "standing-1") .. inputs))
+    ((("R|4|0|0|0|standing-1|" .. output) .. "||") .. cites) .. nl nil
     # One leaf plus n derivation edges. At n = 12 the old implementation
     # skips the leaf. Every digest is built by the actual record law.
 
-chain (n.i64,kind.str,premise.str) : str =
-    output = compiler/digest/sha256 "standing chain"
-    bundle = record (concat (concat (kind,":0:"),premise),premise,output)
+chain (n:i64,kind:str,premise:str) :: str =
+    output = compiler.digest.sha256 "standing chain"
+    bundle = record ((kind .. ":0:") .. premise,premise,output)
     i = 0
     iteri (d,bundle,i) =
-        stepj u.unit =
+        stepj u:unit =
             d = last nil
-            bundle = concat (bundle,record (concat ("3:0:",d),d,output))
-            i = + i 1
+            bundle = bundle .. record ("3:0:" .. d,d,output)
+            i = i + 1
             iteri (d,bundle,i)
-        donek u.unit =
+        donek u:unit =
             (d,bundle,i)
-        (bool/elim (donek,stepj,lt i n)) nil
+        (bool.elim (donek,stepj,i < n)) nil
     d,bundle,i = iteri (d,bundle,i)
     bundle
 
-main.i64 =
-    wsp/agent/init nil
-    p = compiler/digest/sha256 "deep supporting premise"
-    q = compiler/digest/sha256 "unrelated premise"
-    facts = concat (concat (concat (concat (concat (concat (concat ("P|",p),"|1|0"),nl nil),"P|"),q),"|1|0"),nl nil)
+main:i64 =
+    wsp.agent.init nil
+    p = compiler.digest.sha256 "deep supporting premise"
+    q = compiler.digest.sha256 "unrelated premise"
+    facts = (((((("P|" .. p) .. "|1|0") .. nl nil) .. "P|") .. q) .. "|1|0") .. nl nil
     cone = chain (12,"2",p)
-    wsp/agent/reset nil
-    expect (same (wsp/agent/load (concat (facts,cone)),1),"depth 12 bundle loads")
-    expect (same (wsp/agent/nrecords nil,13),"depth 12 fixture has thirteen records")
-    expect (same (wsp/agent/stands 13,1),"deep live cone stands")
-    expect (same (wsp/agent/withdraw q,1),"unrelated premise withdraws")
-    expect (same (wsp/agent/stands 13,1),"unrelated withdrawal does not retract cone")
-    expect (same (wsp/agent/withdraw p,1),"deep premise withdraws")
-    expect (same (wsp/agent/stands 1,0),"withdrawn leaf falls")
-    expect (same (wsp/agent/stands 13,0),"withdrawal reaches depth 12 root")
-    expect (same (wsp/agent/stands 13,0),"repeated read cannot reuse stale live marks")
-    saved = wsp/agent/store nil
-    expect (same (wsp/agent/load saved,1),"deep withdrawn cone reloads")
-    expect (same (wsp/agent/stands 13,0),"reload preserves deep withdrawal")
-    wsp/agent/reset nil
-    expect (same (wsp/agent/load cone,1),"missing premise fixture loads")
-    expect (same (wsp/agent/stands 13,0),"missing deep premise is never certified live")
+    wsp.agent.reset nil
+    expect (same (wsp.agent.load (facts .. cone),1),"depth 12 bundle loads")
+    expect (same (wsp.agent.nrecords nil,13),"depth 12 fixture has thirteen records")
+    expect (same (wsp.agent.stands 13,1),"deep live cone stands")
+    expect (same (wsp.agent.withdraw q,1),"unrelated premise withdraws")
+    expect (same (wsp.agent.stands 13,1),"unrelated withdrawal does not retract cone")
+    expect (same (wsp.agent.withdraw p,1),"deep premise withdraws")
+    expect (same (wsp.agent.stands 1,0),"withdrawn leaf falls")
+    expect (same (wsp.agent.stands 13,0),"withdrawal reaches depth 12 root")
+    expect (same (wsp.agent.stands 13,0),"repeated read cannot reuse stale live marks")
+    saved = wsp.agent.store nil
+    expect (same (wsp.agent.load saved,1),"deep withdrawn cone reloads")
+    expect (same (wsp.agent.stands 13,0),"reload preserves deep withdrawal")
+    wsp.agent.reset nil
+    expect (same (wsp.agent.load cone,1),"missing premise fixture loads")
+    expect (same (wsp.agent.stands 13,0),"missing deep premise is never certified live")
     missing = chain (12,"3",p)
-    wsp/agent/reset nil
-    expect (same (wsp/agent/load missing,1),"missing derivation fixture loads")
-    expect (same (wsp/agent/stands 13,0),"missing deep derivation is never certified live")
+    wsp.agent.reset nil
+    expect (same (wsp.agent.load missing,1),"missing derivation fixture loads")
+    expect (same (wsp.agent.stands 13,0),"missing deep derivation is never certified live")
     # Both branches share one completed cone. A completed node is not
     # a cycle, and finishing the first branch must not skip the second.
     cone = chain (12,"2",p)
     shared = last nil
-    left = record (concat ("3:0:",shared),shared,compiler/digest/sha256 "left")
+    left = record ("3:0:" .. shared,shared,compiler.digest.sha256 "left")
     ld = last nil
-    right = record (concat (concat (concat ("3:0:",shared),",2:0:"),q),concat (shared,q),compiler/digest/sha256 "right")
+    right = record ((("3:0:" .. shared) .. ",2:0:") .. q,shared .. q,compiler.digest.sha256 "right")
     rd = last nil
-    root = record (concat (concat (concat ("3:0:",ld),",3:0:"),rd),concat (ld,rd),compiler/digest/sha256 "diamond")
-    wsp/agent/reset nil
-    expect (same (wsp/agent/load (concat (concat (concat (concat (facts,cone),left),right),root)),1),"shared diamond loads")
-    expect (same (wsp/agent/stands 16,1),"shared deep diamond stands")
-    wsp/agent/withdraw q
-    expect (same (wsp/agent/stands 14,1),"left branch remains independent")
-    expect (same (wsp/agent/stands 16,0),"withdrawal in second branch reaches root")
-    wsp/agent/reset nil
-    expect (same (wsp/agent/load (concat (concat (concat (concat (facts,cone),left),right),root)),1),"diamond restores in fresh generation")
-    wsp/agent/withdraw p
-    expect (same (wsp/agent/stands 16,0),"shared deep premise retracts diamond")
+    root = record ((("3:0:" .. ld) .. ",3:0:") .. rd,ld .. rd,compiler.digest.sha256 "diamond")
+    wsp.agent.reset nil
+    expect (same (wsp.agent.load ((((facts .. cone) .. left) .. right) .. root),1),"shared diamond loads")
+    expect (same (wsp.agent.stands 16,1),"shared deep diamond stands")
+    wsp.agent.withdraw q
+    expect (same (wsp.agent.stands 14,1),"left branch remains independent")
+    expect (same (wsp.agent.stands 16,0),"withdrawal in second branch reaches root")
+    wsp.agent.reset nil
+    expect (same (wsp.agent.load ((((facts .. cone) .. left) .. right) .. root),1),"diamond restores in fresh generation")
+    wsp.agent.withdraw p
+    expect (same (wsp.agent.stands 16,0),"shared deep premise retracts diamond")
     cone = chain (128,"2",p)
-    wsp/agent/reset nil
-    expect (same (wsp/agent/load (concat (facts,cone)),1),"depth 128 bundle loads")
-    expect (same (wsp/agent/stands 129,1),"depth 128 live cone stands")
-    wsp/agent/withdraw p
-    expect (same (wsp/agent/stands 129,0),"depth 128 withdrawal reaches root")
-    wsp/agent/reset nil
-    expect (same (wsp/agent/stands 129,0),"stale generation does not stand")
-    expect (same (wsp/agent/stands 0,0),"absent zero handle does not stand")
-    expect (same (wsp/agent/stands 10000,0),"out-of-range handle does not stand")
-    contl u.unit =
+    wsp.agent.reset nil
+    expect (same (wsp.agent.load (facts .. cone),1),"depth 128 bundle loads")
+    expect (same (wsp.agent.stands 129,1),"depth 128 live cone stands")
+    wsp.agent.withdraw p
+    expect (same (wsp.agent.stands 129,0),"depth 128 withdrawal reaches root")
+    wsp.agent.reset nil
+    expect (same (wsp.agent.stands 129,0),"stale generation does not stand")
+    expect (same (wsp.agent.stands 0,0),"absent zero handle does not stand")
+    expect (same (wsp.agent.stands 10000,0),"out-of-range handle does not stand")
+    contl u:unit =
         print "standing: OK"
         0
-    yesm u.unit =
+    yesm u:unit =
         print "standing: FAIL"
         1
-    non u.unit =
+    non u:unit =
         contl nil
-    (bool/elim (non,yesm,gt state/fails 0)) nil
+    (bool.elim (non,yesm,state.fails > 0)) nil
 
-os/exit (main nil)
+os.exit (main nil)

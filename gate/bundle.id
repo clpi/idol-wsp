@@ -3,287 +3,287 @@ initial = items nil
 withdrawn = items nil
 active = items nil
 current = items nil
-chk (label.str,cond.bool) : i64 =
-    conta u.unit =
-        bc/bad = + bc/bad 1
-        print (concat ("FAIL: ",label))
+chk (label:str,cond:bool) :: i64 =
+    conta u:unit =
+        bc.bad = bc.bad + 1
+        print ("FAIL: " .. label)
         0
-    yesb u.unit =
-        bc/ok = + bc/ok 1
-        print (concat ("ok: ",label))
+    yesb u:unit =
+        bc.ok = bc.ok + 1
+        print ("ok: " .. label)
         1
-    noc u.unit =
+    noc u:unit =
         conta nil
-    (bool/elim (noc,yesb,cond)) nil
+    (bool.elim (noc,yesb,cond)) nil
 
-streq (a.str,b.str) : i64 =
-    contd u.unit =
+streq (a:str,b:str) :: i64 =
+    contd u:unit =
         i = 1
         itere i =
-            stepf u.unit =
-                conth u.unit =
-                    i = + i 1
+            stepf u:unit =
+                conth u:unit =
+                    i = i + 1
                     itere i
-                yesi u.unit =
+                yesi u:unit =
                     0
-                noj u.unit =
+                noj u:unit =
                     conth nil
-                (bool/elim (noj,yesi,differ (a.byte i,b.byte i))) nil
-            doneg u.unit =
+                (bool.elim (noj,yesi,differ (a:byte i,b:byte i))) nil
+            doneg u:unit =
                 1
-            (bool/elim (doneg,stepf,le i a.len)) nil
+            (bool.elim (doneg,stepf,le i a:len)) nil
         itere i
-    yesk u.unit =
+    yesk u:unit =
         0
-    nol u.unit =
+    nol u:unit =
         contd nil
-    (bool/elim (nol,yesk,differ (a.len,b.len))) nil
+    (bool.elim (nol,yesk,differ (a:len,b:len))) nil
 
-digits v.i64 : str =
-    contm u.unit =
+digits v:i64 :: str =
+    contm u:unit =
         out = ""
         n = v
         itern (out,n) =
-            stepo u.unit =
-                out = concat ("0123456789".sub (+ (rem n 10) 1,+ (rem n 10) 1),out)
-                n = quot n 10
+            stepo u:unit =
+                out = ("0123456789":sub ((n % 10) + 1,(n % 10) + 1)) .. out
+                n = n // 10
                 itern (out,n)
-            donep u.unit =
+            donep u:unit =
                 (out,n)
-            (bool/elim (donep,stepo,gt n 0)) nil
+            (bool.elim (donep,stepo,n > 0)) nil
         out,n = itern (out,n)
         out
-    yesq u.unit =
+    yesq u:unit =
         "0"
-    nor u.unit =
+    nor u:unit =
         contm nil
-    (bool/elim (nor,yesq,same (v,0))) nil
+    (bool.elim (nor,yesq,same (v,0))) nil
 
-appv (a.str,v.str) : str = concat (a,v)
+appv (a:str,v:str) :: str = a .. v
 
-main.i64 =
-    bc/ok = 0
-    bc/bad = 0
-    wsp/agent/init nil
-    wsp/agent/reset nil
-    artifact.str = "learned/bundle.txt".read
-    chk ("bundle artifact contains bytes",gt artifact.len 0)
-    admitted = wsp/agent/load artifact
+main:i64 =
+    bc.ok = 0
+    bc.bad = 0
+    wsp.agent.init nil
+    wsp.agent.reset nil
+    artifact:str = "learned/bundle.txt":read
+    chk ("bundle artifact contains bytes",(artifact:len) > 0)
+    admitted = wsp.agent.load artifact
     chk ("bundle artifact admits in a fresh instance",same (admitted,1))
-    conts u.unit =
-        nr = wsp/agent/nrecords nil
-        chk ("bundle artifact contains derivation records",gt nr 0)
+    conts u:unit =
+        nr = wsp.agent.nrecords nil
+        chk ("bundle artifact contains derivation records",nr > 0)
         seats = 1
         role = 1
         itert (seats,role) =
-            stepu u.unit =
-                active role = wsp/agent/seating role
-                current role = wsp/agent/current role
-                branchz u.unit =
-                    yesx u.unit =
+            stepu u:unit =
+                active role = wsp.agent.seating role
+                current role = wsp.agent.current role
+                branchy u:unit =
+                    yesw u:unit =
                         seats = 0
                         seats
-                    noy u.unit =
+                    nox u:unit =
                         seats
-                    (bool/elim (noy,yesx,or (lt (active role) 1) (lt (current role) 1))) nil
-                seats = branchz nil
-                role = + role 1
+                    (bool.elim (nox,yesw,or (active role < 1) (current role < 1))) nil
+                seats = branchy nil
+                role = role + 1
                 itert (seats,role)
-            donev u.unit =
+            donev u:unit =
                 (seats,role)
-            (bool/elim (donev,stepu,le role 3)) nil
+            (bool.elim (donev,stepu,le role 3)) nil
         seats,role = itert (seats,role)
         chk ("bundle artifact resolves all active and current seatings",same (seats,1))
-        chk ("bundle artifact contains its learned seating",gt (wsp/agent/learnedseating nil) 0)
-        stored = wsp/agent/store nil
+        chk ("bundle artifact contains its learned seating",wsp.agent.learnedseating nil > 0)
+        stored = wsp.agent.store nil
         chk ("bundle artifact round trip preserves exact bytes",same (streq (stored,artifact),1))
         live = 0
         fallen = 0
         target = 0
         edge = 0
         r = 1
-        iteraa (verdict,fallen,live,q,kind,target,edge,r) =
-            stepab u.unit =
-                verdict = wsp/agent/standing r
+        iterz (verdict,fallen,live,q,kind,target,edge,r) =
+            stepaa u:unit =
+                verdict = wsp.agent.standing r
                 initial r = verdict
-                branchag u.unit =
-                    yesae u.unit =
-                        fallen = + fallen 1
+                branchae u:unit =
+                    yesac u:unit =
+                        fallen = fallen + 1
                         fallen
-                    noaf u.unit =
+                    noad u:unit =
                         fallen
-                    (bool/elim (noaf,yesae,same (verdict,0))) nil
-                fallen = branchag nil
-                branchaz u.unit =
-                    yesai u.unit =
-                        live = + live 1
-                        branchay u.unit =
-                            yesal u.unit =
+                    (bool.elim (noad,yesac,same (verdict,0))) nil
+                fallen = branchae nil
+                branchat u:unit =
+                    yesaf u:unit =
+                        live = live + 1
+                        branchas u:unit =
+                            yesah u:unit =
                                 q = 1
-                                iteran (kind,target,edge,q) =
-                                    stepao u.unit =
-                                        kind = wsp/agent/citekind (r,q)
-                                        branchax u.unit =
-                                            yesar u.unit =
-                                                branchaw u.unit =
-                                                    yesau u.unit =
+                                iteraj (kind,target,edge,q) =
+                                    stepak u:unit =
+                                        kind = wsp.agent.citekind (r,q)
+                                        branchar u:unit =
+                                            yesam u:unit =
+                                                branchaq u:unit =
+                                                    yesao u:unit =
                                                         target = r
                                                         edge = q
                                                         (target,edge)
-                                                    noav u.unit =
+                                                    noap u:unit =
                                                         (target,edge)
-                                                    (bool/elim (noav,yesau,or (same (kind,1)) (same (kind,4)))) nil
-                                                target,edge = branchaw nil
+                                                    (bool.elim (noap,yesao,or (same (kind,1)) (same (kind,4)))) nil
+                                                target,edge = branchaq nil
                                                 (target,edge)
-                                            noas u.unit =
+                                            noan u:unit =
                                                 (target,edge)
-                                            (bool/elim (noas,yesar,same (target,0))) nil
-                                        target,edge = branchax nil
-                                        q = + q 1
-                                        iteran (kind,target,edge,q)
-                                    doneap u.unit =
+                                            (bool.elim (noan,yesam,same (target,0))) nil
+                                        target,edge = branchar nil
+                                        q = q + 1
+                                        iteraj (kind,target,edge,q)
+                                    doneal u:unit =
                                         (kind,target,edge,q)
-                                    (bool/elim (doneap,stepao,le q (wsp/agent/ncites r))) nil
-                                kind,target,edge,q = iteran (kind,target,edge,q)
+                                    (bool.elim (doneal,stepak,le q (wsp.agent.ncites r))) nil
+                                kind,target,edge,q = iteraj (kind,target,edge,q)
                                 (q,kind,target,edge)
-                            noam u.unit =
+                            noai u:unit =
                                 (q,kind,target,edge)
-                            (bool/elim (noam,yesal,same (target,0))) nil
-                        q,kind,target,edge = branchay nil
+                            (bool.elim (noai,yesah,same (target,0))) nil
+                        q,kind,target,edge = branchas nil
                         (live,q,kind,target,edge)
-                    noaj u.unit =
+                    noag u:unit =
                         (live,q,kind,target,edge)
-                    (bool/elim (noaj,yesai,same (verdict,1))) nil
-                live,q,kind,target,edge = branchaz nil
-                r = + r 1
-                iteraa (verdict,fallen,live,q,kind,target,edge,r)
-            doneac u.unit =
+                    (bool.elim (noag,yesaf,same (verdict,1))) nil
+                live,q,kind,target,edge = branchat nil
+                r = r + 1
+                iterz (verdict,fallen,live,q,kind,target,edge,r)
+            doneab u:unit =
                 (verdict,fallen,live,q,kind,target,edge,r)
-            (bool/elim (doneac,stepab,le r nr)) nil
-        verdict,fallen,live,q,kind,target,edge,r = iteraa (verdict,fallen,live,q,kind,target,edge,r)
-        chk ("bundle artifact retains live derivations",gt live 0)
-        chk ("bundle artifact retains fallen historical derivations",gt fallen 0)
-        chk ("bundle artifact exposes a live seating-dependent consumer",gt target 0)
-        chk ("bundle artifact reload succeeds",same (wsp/agent/load stored,1))
-        chk ("bundle artifact reload preserves record count",same (wsp/agent/nrecords nil,nr))
+            (bool.elim (doneab,stepaa,le r nr)) nil
+        verdict,fallen,live,q,kind,target,edge,r = iterz (verdict,fallen,live,q,kind,target,edge,r)
+        chk ("bundle artifact retains live derivations",live > 0)
+        chk ("bundle artifact retains fallen historical derivations",fallen > 0)
+        chk ("bundle artifact exposes a live seating-dependent consumer",target > 0)
+        chk ("bundle artifact reload succeeds",same (wsp.agent.load stored,1))
+        chk ("bundle artifact reload preserves record count",same (wsp.agent.nrecords nil,nr))
         identical = 1
         r = 1
-        iterba (identical,r) =
-            stepbb u.unit =
-                branchbg u.unit =
-                    yesbe u.unit =
+        iterau (identical,r) =
+            stepav u:unit =
+                branchaz u:unit =
+                    yesax u:unit =
                         identical = 0
                         identical
-                    nobf u.unit =
+                    noay u:unit =
                         identical
-                    (bool/elim (nobf,yesbe,differ (wsp/agent/standing r,initial r))) nil
-                identical = branchbg nil
-                r = + r 1
-                iterba (identical,r)
-            donebc u.unit =
+                    (bool.elim (noay,yesax,differ (wsp.agent.standing r,initial r))) nil
+                identical = branchaz nil
+                r = r + 1
+                iterau (identical,r)
+            doneaw u:unit =
                 (identical,r)
-            (bool/elim (donebc,stepbb,le r nr)) nil
-        identical,r = iterba (identical,r)
+            (bool.elim (doneaw,stepav,le r nr)) nil
+        identical,r = iterau (identical,r)
         chk ("bundle artifact reload preserves every standing verdict",same (identical,1))
         identical = 1
         role = 1
-        iterbh (identical,role) =
-            stepbi u.unit =
-                branchbn u.unit =
-                    yesbl u.unit =
+        iterba (identical,role) =
+            stepbb u:unit =
+                branchbf u:unit =
+                    yesbd u:unit =
                         identical = 0
                         identical
-                    nobm u.unit =
+                    nobe u:unit =
                         identical
-                    (bool/elim (nobm,yesbl,or (differ (wsp/agent/seating role,active role)) (differ (wsp/agent/current role,current role)))) nil
-                identical = branchbn nil
-                role = + role 1
-                iterbh (identical,role)
-            donebj u.unit =
+                    (bool.elim (nobe,yesbd,or (differ (wsp.agent.seating role,active role)) (differ (wsp.agent.current role,current role)))) nil
+                identical = branchbf nil
+                role = role + 1
+                iterba (identical,role)
+            donebc u:unit =
                 (identical,role)
-            (bool/elim (donebj,stepbi,le role 3)) nil
-        identical,role = iterbh (identical,role)
+            (bool.elim (donebc,stepbb,le role 3)) nil
+        identical,role = iterba (identical,role)
         chk ("bundle artifact reload preserves exact active and current occurrences",same (identical,1))
-        chk ("bundle artifact reload preserves exact serialized bytes",same (streq (wsp/agent/store nil,artifact),1))
-        contbo u.unit =
-            identity = wsp/agent/citeof (target,edge)
-            chk ("bundle consumer withdraws the cited exact seating occurrence",same (wsp/agent/withdraw identity,1))
-            chk ("bundle consumer falls after its seating withdrawal",same (wsp/agent/standing target,0))
+        chk ("bundle artifact reload preserves exact serialized bytes",same (streq (wsp.agent.store nil,artifact),1))
+        contbg u:unit =
+            identity = wsp.agent.citeof (target,edge)
+            chk ("bundle consumer withdraws the cited exact seating occurrence",same (wsp.agent.withdraw identity,1))
+            chk ("bundle consumer falls after its seating withdrawal",same (wsp.agent.standing target,0))
             preserved = 1
             r = 1
-            iterbp (verdict,preserved,r) =
-                stepbq u.unit =
-                    verdict = wsp/agent/standing r
+            iterbh (verdict,preserved,r) =
+                stepbi u:unit =
+                    verdict = wsp.agent.standing r
                     withdrawn r = verdict
-                    branchbv u.unit =
-                        yesbt u.unit =
+                    branchbm u:unit =
+                        yesbk u:unit =
                             preserved = 0
                             preserved
-                        nobu u.unit =
+                        nobl u:unit =
                             preserved
-                        (bool/elim (nobu,yesbt,and (differ (initial r,1)) (same (verdict,1)))) nil
-                    preserved = branchbv nil
-                    r = + r 1
-                    iterbp (verdict,preserved,r)
-                donebr u.unit =
+                        (bool.elim (nobl,yesbk,and (differ (initial r,1)) (same (verdict,1)))) nil
+                    preserved = branchbm nil
+                    r = r + 1
+                    iterbh (verdict,preserved,r)
+                donebj u:unit =
                     (verdict,preserved,r)
-                (bool/elim (donebr,stepbq,le r nr)) nil
-            verdict,preserved,r = iterbp (verdict,preserved,r)
+                (bool.elim (donebj,stepbi,le r nr)) nil
+            verdict,preserved,r = iterbh (verdict,preserved,r)
             chk ("bundle withdrawal revives no historical or unavailable derivation",same (preserved,1))
-            changed = wsp/agent/store nil
+            changed = wsp.agent.store nil
             chk ("bundle withdrawal changes its serialized evidence",same (streq (changed,artifact),0))
-            chk ("bundle stale artifact cannot clear the current withdrawal",same (wsp/agent/load artifact,-10))
-            chk ("bundle stale artifact refusal preserves all current bytes",same (streq (wsp/agent/store nil,changed),1))
-            chk ("bundle stale artifact refusal preserves the fallen consumer",same (wsp/agent/standing target,0))
-            wsp/agent/reset nil
-            chk ("bundle withdrawn evidence admits in a fresh receiver",same (wsp/agent/load changed,1))
-            chk ("bundle withdrawn evidence round trip preserves exact bytes",same (streq (wsp/agent/store nil,changed),1))
-            chk ("bundle withdrawn evidence preserves record count",same (wsp/agent/nrecords nil,nr))
+            chk ("bundle stale artifact cannot clear the current withdrawal",same (wsp.agent.load artifact,-10))
+            chk ("bundle stale artifact refusal preserves all current bytes",same (streq (wsp.agent.store nil,changed),1))
+            chk ("bundle stale artifact refusal preserves the fallen consumer",same (wsp.agent.standing target,0))
+            wsp.agent.reset nil
+            chk ("bundle withdrawn evidence admits in a fresh receiver",same (wsp.agent.load changed,1))
+            chk ("bundle withdrawn evidence round trip preserves exact bytes",same (streq (wsp.agent.store nil,changed),1))
+            chk ("bundle withdrawn evidence preserves record count",same (wsp.agent.nrecords nil,nr))
             identical = 1
             r = 1
-            iterbw (identical,r) =
-                stepbx u.unit =
-                    branchcc u.unit =
-                        yesca u.unit =
+            iterbn (identical,r) =
+                stepbo u:unit =
+                    branchbs u:unit =
+                        yesbq u:unit =
                             identical = 0
                             identical
-                        nocb u.unit =
+                        nobr u:unit =
                             identical
-                        (bool/elim (nocb,yesca,differ (wsp/agent/standing r,withdrawn r))) nil
-                    identical = branchcc nil
-                    r = + r 1
-                    iterbw (identical,r)
-                doneby u.unit =
+                        (bool.elim (nobr,yesbq,differ (wsp.agent.standing r,withdrawn r))) nil
+                    identical = branchbs nil
+                    r = r + 1
+                    iterbn (identical,r)
+                donebp u:unit =
                     (identical,r)
-                (bool/elim (doneby,stepbx,le r nr)) nil
-            identical,r = iterbw (identical,r)
+                (bool.elim (donebp,stepbo,le r nr)) nil
+            identical,r = iterbn (identical,r)
             chk ("bundle withdrawn evidence preserves every standing verdict",same (identical,1))
-            chk ("bundle withdrawn occurrence remains withdrawn after reload",same (wsp/agent/standing target,0))
+            chk ("bundle withdrawn occurrence remains withdrawn after reload",same (wsp.agent.standing target,0))
             line = "bundle vector: "
-            line = appv (line,digits bc/ok)
+            line = appv (line,digits bc.ok)
             line = appv (line," ok / ")
-            line = appv (line,digits bc/bad)
+            line = appv (line,digits bc.bad)
             line = appv (line," FAIL")
             print line
-            contcd u.unit =
+            contbt u:unit =
                 print "FAIL"
                 1
-            yesce u.unit =
+            yesbu u:unit =
                 print "PASS"
                 0
-            nocf u.unit =
-                contcd nil
-            (bool/elim (nocf,yesce,same (bc/bad,0))) nil
-        yescg u.unit =
+            nobv u:unit =
+                contbt nil
+            (bool.elim (nobv,yesbu,same (bc.bad,0))) nil
+        yesbw u:unit =
             1
-        noch u.unit =
-            contbo nil
-        (bool/elim (noch,yescg,same (target,0))) nil
-    yesci u.unit =
-        print (concat ("bundle consumer refuses the artifact: ",wsp/agent/refusal nil))
+        nobx u:unit =
+            contbg nil
+        (bool.elim (nobx,yesbw,same (target,0))) nil
+    yesby u:unit =
+        print ("bundle consumer refuses the artifact: " .. wsp.agent.refusal nil)
         1
-    nocj u.unit =
+    nobz u:unit =
         conts nil
-    (bool/elim (nocj,yesci,differ (admitted,1))) nil
+    (bool.elim (nobz,yesby,differ (admitted,1))) nil
 
-os/exit (main nil)
+os.exit (main nil)
