@@ -106,8 +106,8 @@ fpack:str =
             iterm idxq
         doneo u:unit =
             nil
-        (bool.elim (doneo,stepn,idxq < (seqp:len))) nil
-    iterm 0
+        (bool.elim (doneo,stepn,le idxq seqp:len)) nil
+    iterm 1
     s = out:concat
     fb.bytes = items nil
     s

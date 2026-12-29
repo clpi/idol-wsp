@@ -79,8 +79,8 @@ pack:str =
             iterj idxn
         donel u:unit =
             nil
-        (bool.elim (donel,stepk,idxn < (seqm:len))) nil
-    iterj 0
+        (bool.elim (donel,stepk,le idxn seqm:len)) nil
+    iterj 1
     chars:concat
 
 pad:i64 =
@@ -492,7 +492,7 @@ main:i64 =
     expect (same (wsp.agent.wireof 3,(8 * (fs:len)) // 2),"B12: spare wire bits per weight equal the formula")
     expect (same (wsp.agent.payload nil,32),"B12: payload is 32 bits per weight")
     expect (le (wsp.agent.payload nil) (wsp.agent.wireof 1),"B12: payload <= wire")
-    print ((((("accounting: params " .. digits (wsp.agent.params nil)) .. ", payload ") .. digits (wsp.agent.payload nil) .. ", wire ") .. digits (wsp.agent.wireof 1) .. ", carrier ") .. digits (wsp.agent.carrier nil))
+    print ((((((("accounting: params " .. digits (wsp.agent.params nil)) .. ", payload ") .. digits (wsp.agent.payload nil)) .. ", wire ") .. digits (wsp.agent.wireof 1)) .. ", carrier ") .. digits (wsp.agent.carrier nil))
     # B11 — learning persists: the bundle loads into a
     # fresh instance and every standings answer over the
     # enumerated records is identical.

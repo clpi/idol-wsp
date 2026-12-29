@@ -123,61 +123,61 @@ putb (book:i64,b:i64) :: i64 =
                                             ridbytes:len
                                         nol u:unit =
                                             contj nil
-                                        (bool.elim (nol,yesk,same (book,10))) nil
+                                        (bool.elim (nol,yesk,core.same (book,10))) nil
                                     yesm u:unit =
                                         crbytes ((crbytes:len) + 1) = b
                                         crbytes:len
                                     non u:unit =
                                         conti nil
-                                    (bool.elim (non,yesm,same (book,9))) nil
+                                    (bool.elim (non,yesm,core.same (book,9))) nil
                                 yeso u:unit =
                                     clbytes ((clbytes:len) + 1) = b
                                     clbytes:len
                                 nop u:unit =
                                     conth nil
-                                (bool.elim (nop,yeso,same (book,8))) nil
+                                (bool.elim (nop,yeso,core.same (book,8))) nil
                             yesq u:unit =
                                 ctbytes ((ctbytes:len) + 1) = b
                                 ctbytes:len
                             nor u:unit =
                                 contg nil
-                            (bool.elim (nor,yesq,same (book,7))) nil
+                            (bool.elim (nor,yesq,core.same (book,7))) nil
                         yess u:unit =
                             cnbytes ((cnbytes:len) + 1) = b
                             cnbytes:len
                         not u:unit =
                             contf nil
-                        (bool.elim (not,yess,same (book,6))) nil
+                        (bool.elim (not,yess,core.same (book,6))) nil
                     yesu u:unit =
                         resbytes ((resbytes:len) + 1) = b
                         resbytes:len
                     nov u:unit =
                         conte nil
-                    (bool.elim (nov,yesu,same (book,5))) nil
+                    (bool.elim (nov,yesu,core.same (book,5))) nil
                 yesw u:unit =
                     rout ((rout:len) + 1) = b
                     rout:len
                 nox u:unit =
                     contd nil
-                (bool.elim (nox,yesw,same (book,4))) nil
+                (bool.elim (nox,yesw,core.same (book,4))) nil
             yesy u:unit =
                 cbytes ((cbytes:len) + 1) = b
                 cbytes:len
             noz u:unit =
                 contc nil
-            (bool.elim (noz,yesy,same (book,3))) nil
+            (bool.elim (noz,yesy,core.same (book,3))) nil
         yesaa u:unit =
             rrbytes ((rrbytes:len) + 1) = b
             rrbytes:len
         noab u:unit =
             contb nil
-        (bool.elim (noab,yesaa,same (book,2))) nil
+        (bool.elim (noab,yesaa,core.same (book,2))) nil
     yesac u:unit =
         sdig ((sdig:len) + 1) = b
         sdig:len
     noad u:unit =
         conta nil
-    (bool.elim (noad,yesac,same (book,1))) nil
+    (bool.elim (noad,yesac,core.same (book,1))) nil
 
 getb (book:i64,at:i64) :: i64 =
     contae u:unit =
@@ -195,52 +195,52 @@ getb (book:i64,at:i64) :: i64 =
                                             ridbytes at
                                         noap u:unit =
                                             contan nil
-                                        (bool.elim (noap,yesao,same (book,10))) nil
+                                        (bool.elim (noap,yesao,core.same (book,10))) nil
                                     yesaq u:unit =
                                         crbytes at
                                     noar u:unit =
                                         contam nil
-                                    (bool.elim (noar,yesaq,same (book,9))) nil
+                                    (bool.elim (noar,yesaq,core.same (book,9))) nil
                                 yesas u:unit =
                                     clbytes at
                                 noat u:unit =
                                     contal nil
-                                (bool.elim (noat,yesas,same (book,8))) nil
+                                (bool.elim (noat,yesas,core.same (book,8))) nil
                             yesau u:unit =
                                 ctbytes at
                             noav u:unit =
                                 contak nil
-                            (bool.elim (noav,yesau,same (book,7))) nil
+                            (bool.elim (noav,yesau,core.same (book,7))) nil
                         yesaw u:unit =
                             cnbytes at
                         noax u:unit =
                             contaj nil
-                        (bool.elim (noax,yesaw,same (book,6))) nil
+                        (bool.elim (noax,yesaw,core.same (book,6))) nil
                     yesay u:unit =
                         resbytes at
                     noaz u:unit =
                         contai nil
-                    (bool.elim (noaz,yesay,same (book,5))) nil
+                    (bool.elim (noaz,yesay,core.same (book,5))) nil
                 yesba u:unit =
                     rout at
                 nobb u:unit =
                     contah nil
-                (bool.elim (nobb,yesba,same (book,4))) nil
+                (bool.elim (nobb,yesba,core.same (book,4))) nil
             yesbc u:unit =
                 cbytes at
             nobd u:unit =
                 contag nil
-            (bool.elim (nobd,yesbc,same (book,3))) nil
+            (bool.elim (nobd,yesbc,core.same (book,3))) nil
         yesbe u:unit =
             rrbytes at
         nobf u:unit =
             contaf nil
-        (bool.elim (nobf,yesbe,same (book,2))) nil
+        (bool.elim (nobf,yesbe,core.same (book,2))) nil
     yesbg u:unit =
         sdig at
     nobh u:unit =
         contae nil
-    (bool.elim (nobh,yesbg,same (book,1))) nil
+    (bool.elim (nobh,yesbg,core.same (book,1))) nil
 
 wtext (book:i64,s:str) :: i64 =
     j = 1
@@ -290,7 +290,7 @@ digits v:i64 :: str =
         "0"
     nobt u:unit =
         contbo nil
-    (bool.elim (nobt,yesbs,same (v,0))) nil
+    (bool.elim (nobt,yesbs,core.same (v,0))) nil
 
 bput b:i64 :: i64 =
     bld.bytes ((bld.bytes:len) + 1) = b
@@ -356,8 +356,8 @@ bpack:str =
             itercd idxch
         donecf u:unit =
             nil
-        (bool.elim (donecf,stepce,idxch < (seqcg:len))) nil
-    itercd 0
+        (bool.elim (donecf,stepce,le idxch seqcg:len)) nil
+    itercd 1
     chars:concat
 
 bpad:i64 =
@@ -469,12 +469,12 @@ word v:i64 :: i64 =
                 (fi,rem,bit)
             (bool.elim (donedg,stepdf,ge bit 1.0)) nil
         fi,rem,bit = iterde (fi,rem,bit)
-        (sign * 2147483648) + ((e + 127) * 8388608) + fi
+        ((sign * 2147483648) + ((e + 127) * 8388608)) + fi
     yesdk u:unit =
         0
     nodl u:unit =
         contcu nil
-    (bool.elim (nodl,yesdk,same (fv,0.0))) nil
+    (bool.elim (nodl,yesdk,core.same (fv,0.0))) nil
 
 file (a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,n:i64,d1:i64,d2:i64,name:str) :: str =
     vals = items nil
@@ -498,7 +498,7 @@ file (a:i64,b:i64,c:i64,d:i64,e:i64,f:i64,n:i64,d1:i64,d2:i64,name:str) :: str =
         bw32 2
         bw64 d1
         bw64 d2
-    (bool.elim (nodn,yesdm,same (d2,0))) nil
+    (bool.elim (nodn,yesdm,core.same (d2,0))) nil
     bw32 0
     bw64 0
     bpad nil
@@ -530,7 +530,7 @@ filecsv (csv:str,n:i64,d1:i64,d2:i64,name:str) :: str =
         bw32 2
         bw64 d1
         bw64 d2
-    (bool.elim (nods,yesdr,same (d2,0))) nil
+    (bool.elim (nods,yesdr,core.same (d2,0))) nil
     bw32 0
     bw64 0
     bpad nil
@@ -571,7 +571,7 @@ gen:i64 =
         1
     noeb u:unit =
         contdz nil
-    (bool.elim (noeb,yesea,same (own.gen,nil))) nil
+    (bool.elim (noeb,yesea,core.same (own.gen,nil))) nil
 
 looks0:i64 =
     yesec u:unit =
@@ -579,7 +579,7 @@ looks0:i64 =
         own
     noed u:unit =
         nil
-    (bool.elim (noed,yesec,same (own.looks,nil))) nil
+    (bool.elim (noed,yesec,core.same (own.looks,nil))) nil
     own.looks
 
 act role:i64 :: i64 =
@@ -590,7 +590,7 @@ act role:i64 :: i64 =
         0
     noeg u:unit =
         contee nil
-    (bool.elim (noeg,yesef,same (v,nil))) nil
+    (bool.elim (noeg,yesef,core.same (v,nil))) nil
 
 cur role:i64 :: i64 =
     v = curt role
@@ -601,7 +601,7 @@ cur role:i64 :: i64 =
         0
     noej u:unit =
         conteh nil
-    (bool.elim (noej,yesei,same (v,nil))) nil
+    (bool.elim (noej,yesei,core.same (v,nil))) nil
 
 sdigest h:i64 :: str = piece (1,doff h,64)
 
@@ -627,10 +627,10 @@ findseat d:str :: i64 =
                     (bool.elim (noev,yeseu,hit > 0)) nil
                 noes u:unit =
                     conteq hit
-                (bool.elim (noes,yeser,same (sdigest h,d))) nil
+                (bool.elim (noes,yeser,core.same (sdigest h,d))) nil
             noep u:unit =
                 conten hit
-            (bool.elim (noep,yeseo,same (sgen h,gen nil))) nil
+            (bool.elim (noep,yeseo,core.same (sgen h,gen nil))) nil
         doneem u:unit =
             hit
         (bool.elim (doneem,stepel,le h srole:len)) nil
@@ -647,7 +647,7 @@ nseatings:i64 =
                     n
                 nofa u:unit =
                     n
-                (bool.elim (nofa,yesez,same (sgen h,gen nil))) nil
+                (bool.elim (nofa,yesez,core.same (sgen h,gen nil))) nil
             n = branchfb nil
             h = h + 1
             iterew (n,h)
@@ -707,7 +707,7 @@ seatfile (role:i64,data:str,expected:str,d1:i64,d2:i64) :: i64 =
                             swd
                         nofn u:unit =
                             nil
-                        (bool.elim (nofn,yesfm,same (swd old,0))) nil
+                        (bool.elim (nofn,yesfm,core.same (swd old,0))) nil
                     nofl u:unit =
                         nil
                     (bool.elim (nofl,yesfk,differ (old,h))) nil
@@ -734,7 +734,7 @@ seatfile (role:i64,data:str,expected:str,d1:i64,d2:i64) :: i64 =
             -1
         nofu u:unit =
             contfg nil
-        (bool.elim (nofu,yesft,same (dg,""))) nil
+        (bool.elim (nofu,yesft,core.same (dg,""))) nil
     yesfv u:unit =
         own.why = "seat refused"
         -1
@@ -757,7 +757,7 @@ refusal:str =
         ""
     nofz u:unit =
         contfx nil
-    (bool.elim (nofz,yesfy,same (own.why,nil))) nil
+    (bool.elim (nofz,yesfy,core.same (own.why,nil))) nil
 
 npremises:i64 =
     n = 0
@@ -770,7 +770,7 @@ npremises:i64 =
                     n
                 noge u:unit =
                     n
-                (bool.elim (noge,yesgd,same (pgen i,gen nil))) nil
+                (bool.elim (noge,yesgd,core.same (pgen i,gen nil))) nil
             n = branchgf nil
             i = i + 1
             iterga (n,i)
@@ -809,12 +809,12 @@ findprem d:str :: i64 =
                             hit
                         nogm u:unit =
                             hit
-                        (bool.elim (nogm,yesgl,same (pdigest i,d))) nil
+                        (bool.elim (nogm,yesgl,core.same (pdigest i,d))) nil
                     hit = branchgn nil
                     hit
                 nogk u:unit =
                     hit
-                (bool.elim (nogk,yesgj,same (pgen i,gen nil))) nil
+                (bool.elim (nogk,yesgj,core.same (pgen i,gen nil))) nil
             hit = branchgo nil
             i = i + 1
             itergg (hit,i)
@@ -852,7 +852,7 @@ numtext v:i64 :: str =
         "0"
     nogu u:unit =
         contgp nil
-    (bool.elim (nogu,yesgt,same (v,0))) nil
+    (bool.elim (nogu,yesgt,core.same (v,0))) nil
 
 idtext (tag:str,n:i64) :: str =
     s = numtext n
@@ -863,7 +863,7 @@ idtext (tag:str,n:i64) :: str =
             itergv pad
         donegx u:unit =
             pad
-        (bool.elim (donegx,stepgw,(1 + (pad:len)) + (s:len) < 64)) nil
+        (bool.elim (donegx,stepgw,((1 + (pad:len)) + (s:len)) < 64)) nil
     pad = itergv pad
     (tag .. pad) .. s
 
@@ -921,10 +921,10 @@ premrow x:str :: i64 =
                             k
                         nohy u:unit =
                             conthw nil
-                        (bool.elim (nohy,yeshx,same (idtext ("p",k),x))) nil
+                        (bool.elim (nohy,yeshx,core.same (idtext ("p",k),x))) nil
                     nohv u:unit =
                         contht nil
-                    (bool.elim (nohv,yeshu,same (pgen k,gen nil))) nil
+                    (bool.elim (nohv,yeshu,core.same (pgen k,gen nil))) nil
                 nohs u:unit =
                     conthq nil
                 (bool.elim (nohs,yeshr,le k pkind:len)) nil
@@ -933,10 +933,10 @@ premrow x:str :: i64 =
             (bool.elim (nohp,yesho,ge k 1)) nil
         nohm u:unit =
             conthk k
-        (bool.elim (nohm,yeshl,same (x:byte 1,112))) nil
+        (bool.elim (nohm,yeshl,core.same (x:byte 1,112))) nil
     nohj u:unit =
         conthh k
-    (bool.elim (nohj,yeshi,same (x:len,64))) nil
+    (bool.elim (nohj,yeshi,core.same (x:len,64))) nil
 
 seatrow x:str :: i64 =
     conthz k =
@@ -963,10 +963,10 @@ seatrow x:str :: i64 =
                             k
                         noiq u:unit =
                             contio nil
-                        (bool.elim (noiq,yesip,same (idtext ("s",k),x))) nil
+                        (bool.elim (noiq,yesip,core.same (idtext ("s",k),x))) nil
                     noin u:unit =
                         contil nil
-                    (bool.elim (noin,yesim,same (sgen k,gen nil))) nil
+                    (bool.elim (noin,yesim,core.same (sgen k,gen nil))) nil
                 noik u:unit =
                     contii nil
                 (bool.elim (noik,yesij,le k srole:len)) nil
@@ -975,10 +975,10 @@ seatrow x:str :: i64 =
             (bool.elim (noih,yesig,ge k 1)) nil
         noie u:unit =
             contic k
-        (bool.elim (noie,yesid,same (x:byte 1,115))) nil
+        (bool.elim (noie,yesid,core.same (x:byte 1,115))) nil
     noib u:unit =
         conthz k
-    (bool.elim (noib,yesia,same (x:len,64))) nil
+    (bool.elim (noib,yesia,core.same (x:len,64))) nil
 
 premiseid d:str :: str =
     pi = findprem d
@@ -989,7 +989,7 @@ premiseid d:str :: str =
         ""
     noit u:unit =
         contir nil
-    (bool.elim (noit,yesis,same (pi,0))) nil
+    (bool.elim (noit,yesis,core.same (pi,0))) nil
 
 seatid h:i64 :: str =
     contiu u:unit =
@@ -998,7 +998,7 @@ seatid h:i64 :: str =
         ""
     noiw u:unit =
         contiu nil
-    (bool.elim (noiw,yesiv,same (h,0))) nil
+    (bool.elim (noiw,yesiv,core.same (h,0))) nil
 
 withdraw d:str :: i64 =
     pi = premrow d
@@ -1040,7 +1040,7 @@ init:i64 =
         own
     noje u:unit =
         nil
-    (bool.elim (noje,yesjd,same (own.gen,nil))) nil
+    (bool.elim (noje,yesjd,core.same (own.gen,nil))) nil
     own.looks = 0
     actt 1 = 0
     actt 2 = 0
@@ -1074,7 +1074,7 @@ fact w:i64 :: str =
                         ""
                     nojl u:unit =
                         contjj nil
-                    (bool.elim (nojl,yesjk,same (own.q2,nil))) nil
+                    (bool.elim (nojl,yesjk,core.same (own.q2,nil))) nil
                 yesjm u:unit =
                     contjo u:unit =
                         premiseid own.q1
@@ -1082,25 +1082,25 @@ fact w:i64 :: str =
                         ""
                     nojq u:unit =
                         contjo nil
-                    (bool.elim (nojq,yesjp,same (own.q1,nil))) nil
+                    (bool.elim (nojq,yesjp,core.same (own.q1,nil))) nil
                 nojn u:unit =
                     contji nil
-                (bool.elim (nojn,yesjm,same (w,4))) nil
+                (bool.elim (nojn,yesjm,core.same (w,4))) nil
             yesjr u:unit =
                 premiseid own.p3
             nojs u:unit =
                 contjh nil
-            (bool.elim (nojs,yesjr,same (w,3))) nil
+            (bool.elim (nojs,yesjr,core.same (w,3))) nil
         yesjt u:unit =
             premiseid own.p2
         noju u:unit =
             contjg nil
-        (bool.elim (noju,yesjt,same (w,2))) nil
+        (bool.elim (noju,yesjt,core.same (w,2))) nil
     yesjv u:unit =
         premiseid own.p1
     nojw u:unit =
         contjf nil
-    (bool.elim (nojw,yesjv,same (w,1))) nil
+    (bool.elim (nojw,yesjv,core.same (w,1))) nil
 
 observe:str =
     yesjx u:unit =
@@ -1108,13 +1108,13 @@ observe:str =
         own
     nojy u:unit =
         nil
-    (bool.elim (nojy,yesjx,same (own.q1,nil))) nil
+    (bool.elim (nojy,yesjx,core.same (own.q1,nil))) nil
     yesjz u:unit =
         own.q1 = premise ("the read of f returned the expected digest",2)
         own
     noka u:unit =
         nil
-    (bool.elim (noka,yesjz,same (own.q1,""))) nil
+    (bool.elim (noka,yesjz,core.same (own.q1,""))) nil
     own.q1
 
 contradict:i64 =
@@ -1180,52 +1180,52 @@ blen book:i64 :: i64 =
                                             ridbytes:len
                                         nokx u:unit =
                                             contkv nil
-                                        (bool.elim (nokx,yeskw,same (book,10))) nil
+                                        (bool.elim (nokx,yeskw,core.same (book,10))) nil
                                     yesky u:unit =
                                         crbytes:len
                                     nokz u:unit =
                                         contku nil
-                                    (bool.elim (nokz,yesky,same (book,9))) nil
+                                    (bool.elim (nokz,yesky,core.same (book,9))) nil
                                 yesla u:unit =
                                     clbytes:len
                                 nolb u:unit =
                                     contkt nil
-                                (bool.elim (nolb,yesla,same (book,8))) nil
+                                (bool.elim (nolb,yesla,core.same (book,8))) nil
                             yeslc u:unit =
                                 ctbytes:len
                             nold u:unit =
                                 contks nil
-                            (bool.elim (nold,yeslc,same (book,7))) nil
+                            (bool.elim (nold,yeslc,core.same (book,7))) nil
                         yesle u:unit =
                             cnbytes:len
                         nolf u:unit =
                             contkr nil
-                        (bool.elim (nolf,yesle,same (book,6))) nil
+                        (bool.elim (nolf,yesle,core.same (book,6))) nil
                     yeslg u:unit =
                         resbytes:len
                     nolh u:unit =
                         contkq nil
-                    (bool.elim (nolh,yeslg,same (book,5))) nil
+                    (bool.elim (nolh,yeslg,core.same (book,5))) nil
                 yesli u:unit =
                     rout:len
                 nolj u:unit =
                     contkp nil
-                (bool.elim (nolj,yesli,same (book,4))) nil
+                (bool.elim (nolj,yesli,core.same (book,4))) nil
             yeslk u:unit =
                 cbytes:len
             noll u:unit =
                 contko nil
-            (bool.elim (noll,yeslk,same (book,3))) nil
+            (bool.elim (noll,yeslk,core.same (book,3))) nil
         yeslm u:unit =
             rrbytes:len
         noln u:unit =
             contkn nil
-        (bool.elim (noln,yeslm,same (book,2))) nil
+        (bool.elim (noln,yeslm,core.same (book,2))) nil
     yeslo u:unit =
         sdig:len
     nolp u:unit =
         contkm nil
-    (bool.elim (nolp,yeslo,same (book,1))) nil
+    (bool.elim (nolp,yeslo,core.same (book,1))) nil
 
 begin (kind:i64,stepk:i64,ch:i64,score:i64) :: i64 =
     r = nrecords nil + 1
@@ -1298,7 +1298,7 @@ resof r:i64 :: str =
         ""
     nolv u:unit =
         contlt nil
-    (bool.elim (nolv,yeslu,same (reslen r,0))) nil
+    (bool.elim (nolv,yeslu,core.same (reslen r,0))) nil
 
 ncites r:i64 :: i64 = cnum r
 
@@ -1321,17 +1321,17 @@ findrout d:str :: i64 =
                                     hit
                                 nome u:unit =
                                     hit
-                                (bool.elim (nome,yesmd,same (recid r,d))) nil
+                                (bool.elim (nome,yesmd,core.same (recid r,d))) nil
                             hit = branchmf nil
                             hit
                         nomc u:unit =
                             hit
-                        (bool.elim (nomc,yesmb,same (sealed r,gen nil))) nil
+                        (bool.elim (nomc,yesmb,core.same (sealed r,gen nil))) nil
                     hit = branchmg nil
                     hit
                 noma u:unit =
                     hit
-                (bool.elim (noma,yeslz,same (rgen r,gen nil))) nil
+                (bool.elim (noma,yeslz,core.same (rgen r,gen nil))) nil
             hit = branchmh nil
             r = r + 1
             iterlw (hit,r)
@@ -1358,22 +1358,22 @@ steprec (k:i64,rule:str) :: i64 =
                                             hit
                                         noms u:unit =
                                             hit
-                                        (bool.elim (noms,yesmr,same (rtext r,rule))) nil
+                                        (bool.elim (noms,yesmr,core.same (rtext r,rule))) nil
                                     hit = branchmt nil
                                     hit
                                 nomq u:unit =
                                     hit
-                                (bool.elim (nomq,yesmp,same (rstep r,k))) nil
+                                (bool.elim (nomq,yesmp,core.same (rstep r,k))) nil
                             hit = branchmu nil
                             hit
                         nomo u:unit =
                             hit
-                        (bool.elim (nomo,yesmn,same (rkind r,1))) nil
+                        (bool.elim (nomo,yesmn,core.same (rkind r,1))) nil
                     hit = branchmv nil
                     hit
                 nomm u:unit =
                     hit
-                (bool.elim (nomm,yesml,same (rgen r,gen nil))) nil
+                (bool.elim (nomm,yesml,core.same (rgen r,gen nil))) nil
             hit = branchmw nil
             r = r + 1
             itermi (hit,r)
@@ -1398,17 +1398,17 @@ resrec k:i64 :: i64 =
                                     hit
                                 nonf u:unit =
                                     hit
-                                (bool.elim (nonf,yesne,same (rstep r,k))) nil
+                                (bool.elim (nonf,yesne,core.same (rstep r,k))) nil
                             hit = branchng nil
                             hit
                         nond u:unit =
                             hit
-                        (bool.elim (nond,yesnc,same (rkind r,2))) nil
+                        (bool.elim (nond,yesnc,core.same (rkind r,2))) nil
                     hit = branchnh nil
                     hit
                 nonb u:unit =
                     hit
-                (bool.elim (nonb,yesna,same (rgen r,gen nil))) nil
+                (bool.elim (nonb,yesna,core.same (rgen r,gen nil))) nil
             hit = branchni nil
             r = r + 1
             itermx (hit,r)
@@ -1429,7 +1429,7 @@ nrecords:i64 =
                     n
                 nonn u:unit =
                     n
-                (bool.elim (nonn,yesnm,same (rgen r,gen nil))) nil
+                (bool.elim (nonn,yesnm,core.same (rgen r,gen nil))) nil
             n = branchno nil
             r = r + 1
             iternj (n,r)
@@ -1512,18 +1512,18 @@ vfalls root:i64 :: i64 =
                                         vacc
                                     nooe u:unit =
                                         nil
-                                    (bool.elim (nooe,yesod,same (v,-1))) nil
+                                    (bool.elim (nooe,yesod,core.same (v,-1))) nil
                                     contny (v,top,d,ck,pi,o,h,role,c,row,rl,j,a,b)
                                 yesof u:unit =
                                     0
                                 noog u:unit =
                                     contoc nil
-                                (bool.elim (noog,yesof,same (v,0))) nil
+                                (bool.elim (noog,yesof,core.same (v,0))) nil
                             yesoh u:unit =
                                 v
                             nooi u:unit =
                                 contob nil
-                            (bool.elim (nooi,yesoh,same (top,0))) nil
+                            (bool.elim (nooi,yesoh,core.same (top,0))) nil
                         nooa u:unit =
                             vedge top = i + 1
                             d = citeof (r,i)
@@ -1540,7 +1540,7 @@ vfalls root:i64 :: i64 =
                                                 vacc
                                             nooq u:unit =
                                                 nil
-                                            (bool.elim (nooq,yesop,same (h,0))) nil
+                                            (bool.elim (nooq,yesop,core.same (h,0))) nil
                                             contor (role,c,row,rl,j,a,b) =
                                                 contom (h,role,c,row,rl,j,a,b)
                                             yesos u:unit =
@@ -1563,7 +1563,7 @@ vfalls root:i64 :: i64 =
                                                                             rl
                                                                         nope u:unit =
                                                                             rl
-                                                                        (bool.elim (nope,yespd,same (rl,0))) nil
+                                                                        (bool.elim (nope,yespd,core.same (rl,0))) nil
                                                                     rl = branchpf nil
                                                                     j = 0
                                                                     iterpg (a,b,j) =
@@ -1594,21 +1594,21 @@ vfalls root:i64 :: i64 =
                                                             0
                                                         nopp u:unit =
                                                             contoy nil
-                                                        (bool.elim (nopp,yespo,same (c,0))) nil
+                                                        (bool.elim (nopp,yespo,core.same (c,0))) nil
                                                     noox u:unit =
                                                         contov (role,c,row,rl,j,a,b)
-                                                    (bool.elim (noox,yesow,same (r,root))) nil
+                                                    (bool.elim (noox,yesow,core.same (r,root))) nil
                                                 yespq u:unit =
                                                     0
                                                 nopr u:unit =
                                                     contou nil
-                                                (bool.elim (nopr,yespq,same (swd h,2))) nil
+                                                (bool.elim (nopr,yespq,core.same (swd h,2))) nil
                                             noot u:unit =
                                                 contor (role,c,row,rl,j,a,b)
                                             (bool.elim (noot,yesos,h > 0)) nil
                                         nooo u:unit =
                                             contom (h,role,c,row,rl,j,a,b)
-                                        (bool.elim (nooo,yeson,same (ck,1))) nil
+                                        (bool.elim (nooo,yeson,core.same (ck,1))) nil
                                     yesps u:unit =
                                         h = seatrow d
                                         yespu u:unit =
@@ -1616,7 +1616,7 @@ vfalls root:i64 :: i64 =
                                             vacc
                                         nopv u:unit =
                                             nil
-                                        (bool.elim (nopv,yespu,same (h,0))) nil
+                                        (bool.elim (nopv,yespu,core.same (h,0))) nil
                                         contpw u:unit =
                                             contol h
                                         yespx u:unit =
@@ -1632,7 +1632,7 @@ vfalls root:i64 :: i64 =
                                         (bool.elim (nopy,yespx,h > 0)) nil
                                     nopt u:unit =
                                         contol h
-                                    (bool.elim (nopt,yesps,same (ck,4))) nil
+                                    (bool.elim (nopt,yesps,core.same (ck,4))) nil
                                 yesqc u:unit =
                                     o = findrout d
                                     yesqe u:unit =
@@ -1640,7 +1640,7 @@ vfalls root:i64 :: i64 =
                                         vacc
                                     noqf u:unit =
                                         nil
-                                    (bool.elim (noqf,yesqe,same (o,0))) nil
+                                    (bool.elim (noqf,yesqe,core.same (o,0))) nil
                                     contqg top =
                                         contok (o,top)
                                     yesqh u:unit =
@@ -1656,7 +1656,7 @@ vfalls root:i64 :: i64 =
                                                         top
                                                     noqm u:unit =
                                                         top
-                                                    (bool.elim (noqm,yesql,same (vmark o,0))) nil
+                                                    (bool.elim (noqm,yesql,core.same (vmark o,0))) nil
                                                 top = branchqn nil
                                                 contqg top
                                             yesqo u:unit =
@@ -1666,27 +1666,27 @@ vfalls root:i64 :: i64 =
                                                         vacc
                                                     noqs u:unit =
                                                         nil
-                                                    (bool.elim (noqs,yesqr,same (vverd o,-1))) nil
+                                                    (bool.elim (noqs,yesqr,core.same (vverd o,-1))) nil
                                                     contqk nil
                                                 yesqt u:unit =
                                                     0
                                                 noqu u:unit =
                                                     contqq nil
-                                                (bool.elim (noqu,yesqt,same (vverd o,0))) nil
+                                                (bool.elim (noqu,yesqt,core.same (vverd o,0))) nil
                                             noqp u:unit =
                                                 contqk nil
-                                            (bool.elim (noqp,yesqo,same (vmark o,2))) nil
+                                            (bool.elim (noqp,yesqo,core.same (vmark o,2))) nil
                                         yesqv u:unit =
                                             0
                                         noqw u:unit =
                                             contqj nil
-                                        (bool.elim (noqw,yesqv,same (vmark o,1))) nil
+                                        (bool.elim (noqw,yesqv,core.same (vmark o,1))) nil
                                     noqi u:unit =
                                         contqg top
                                     (bool.elim (noqi,yesqh,o > 0)) nil
                                 noqd u:unit =
                                     contok (o,top)
-                                (bool.elim (noqd,yesqc,same (ck,3))) nil
+                                (bool.elim (noqd,yesqc,core.same (ck,3))) nil
                             yesqx u:unit =
                                 pi = premrow d
                                 yesqz u:unit =
@@ -1694,7 +1694,7 @@ vfalls root:i64 :: i64 =
                                     vacc
                                 nora u:unit =
                                     nil
-                                (bool.elim (nora,yesqz,same (pi,0))) nil
+                                (bool.elim (nora,yesqz,core.same (pi,0))) nil
                                 contrb u:unit =
                                     contoj pi
                                 yesrc u:unit =
@@ -1704,13 +1704,13 @@ vfalls root:i64 :: i64 =
                                         0
                                     norg u:unit =
                                         contre nil
-                                    (bool.elim (norg,yesrf,same (pwd pi,1))) nil
+                                    (bool.elim (norg,yesrf,core.same (pwd pi,1))) nil
                                 nord u:unit =
                                     contrb nil
                                 (bool.elim (nord,yesrc,pi > 0)) nil
                             noqy u:unit =
                                 contoj pi
-                            (bool.elim (noqy,yesqx,same (ck,2))) nil
+                            (bool.elim (noqy,yesqx,core.same (ck,2))) nil
                         (bool.elim (nooa,yesnz,i > cnum r)) nil
                     donenx u:unit =
                         0
@@ -1730,7 +1730,7 @@ vfalls root:i64 :: i64 =
         -1
     norm u:unit =
         contnp nil
-    (bool.elim (norm,yesrl,or (root < 1) (root > (rkind:len)))) nil
+    (bool.elim (norm,yesrl,(bool.elim ((u:unit = root > (rkind:len)),(u:unit = true),root < 1)) nil)) nil
 
 falls r:i64 :: i64 =
     contrn u:unit =
@@ -1740,7 +1740,7 @@ falls r:i64 :: i64 =
         0
     norp u:unit =
         contrn nil
-    (bool.elim (norp,yesro,same (vfalls r,1))) nil
+    (bool.elim (norp,yesro,core.same (vfalls r,1))) nil
 
 standing r:i64 :: i64 =
     vfalls r
@@ -1773,12 +1773,12 @@ premstate x:str :: i64 =
             0
         nort u:unit =
             contrr nil
-        (bool.elim (nort,yesrs,same (pwd pi,1))) nil
+        (bool.elim (nort,yesrs,core.same (pwd pi,1))) nil
     yesru u:unit =
         -1
     norv u:unit =
         contrq nil
-    (bool.elim (norv,yesru,same (pi,0))) nil
+    (bool.elim (norv,yesru,core.same (pi,0))) nil
 
 same (a:i64,b:i64) :: i64 =
     contrw u:unit =
@@ -1788,12 +1788,12 @@ same (a:i64,b:i64) :: i64 =
             1
         norz u:unit =
             contrx nil
-        (bool.elim (norz,yesry,same (a,b))) nil
+        (bool.elim (norz,yesry,core.same (a,b))) nil
     yessa u:unit =
         0
     nosb u:unit =
         contrw nil
-    (bool.elim (nosb,yessa,same (a,0))) nil
+    (bool.elim (nosb,yessa,core.same (a,0))) nil
 
 content (a:i64,b:i64) :: i64 =
     contsc u:unit =
@@ -1829,12 +1829,12 @@ content (a:i64,b:i64) :: i64 =
             0
         nosr u:unit =
             contsd nil
-        (bool.elim (nosr,yessq,same (b,0))) nil
+        (bool.elim (nosr,yessq,core.same (b,0))) nil
     yesss u:unit =
         0
     nost u:unit =
         contsc nil
-    (bool.elim (nost,yesss,same (a,0))) nil
+    (bool.elim (nost,yesss,core.same (a,0))) nil
 
 numeric (a:i64,b:i64) :: i64 = content (a,b)
 
@@ -1845,7 +1845,7 @@ stands r:i64 :: i64 =
         0
     nosw u:unit =
         contsu nil
-    (bool.elim (nosw,yessv,same (falls r,1))) nil
+    (bool.elim (nosw,yessv,core.same (falls r,1))) nil
 
 ncalls:i64 =
     n = 0
@@ -1858,7 +1858,7 @@ ncalls:i64 =
                     n
                 notb u:unit =
                     n
-                (bool.elim (notb,yesta,same (cgen i,gen nil))) nil
+                (bool.elim (notb,yesta,core.same (cgen i,gen nil))) nil
             n = branchtc nil
             i = i + 1
             itersx (n,i)
@@ -1878,7 +1878,7 @@ exec name:str :: str =
             res
         note u:unit =
             res
-        (bool.elim (note,yestd,same (name,"read-a"))) nil
+        (bool.elim (note,yestd,core.same (name,"read-a"))) nil
     res = branchtf nil
     branchti u:unit =
         yestg u:unit =
@@ -1886,7 +1886,7 @@ exec name:str :: str =
             res
         noth u:unit =
             res
-        (bool.elim (noth,yestg,same (name,"read-b"))) nil
+        (bool.elim (noth,yestg,core.same (name,"read-b"))) nil
     res = branchti nil
     branchtl u:unit =
         yestj u:unit =
@@ -1894,7 +1894,7 @@ exec name:str :: str =
             res
         notk u:unit =
             res
-        (bool.elim (notk,yestj,same (name,"write-a"))) nil
+        (bool.elim (notk,yestj,core.same (name,"write-a"))) nil
     res = branchtl nil
     branchto u:unit =
         yestm u:unit =
@@ -1902,7 +1902,7 @@ exec name:str :: str =
             res
         notn u:unit =
             res
-        (bool.elim (notn,yestm,same (name,"write-b"))) nil
+        (bool.elim (notn,yestm,core.same (name,"write-b"))) nil
     res = branchto nil
     branchtr u:unit =
         yestp u:unit =
@@ -1910,7 +1910,7 @@ exec name:str :: str =
             res
         notq u:unit =
             res
-        (bool.elim (notq,yestp,same (name,"run-a"))) nil
+        (bool.elim (notq,yestp,core.same (name,"run-a"))) nil
     res = branchtr nil
     branchtu u:unit =
         yests u:unit =
@@ -1918,7 +1918,7 @@ exec name:str :: str =
             res
         nott u:unit =
             res
-        (bool.elim (nott,yests,same (name,"run-b"))) nil
+        (bool.elim (nott,yests,core.same (name,"run-b"))) nil
     res = branchtu nil
     ci = ncalls nil + 1
     clstart ci = blen 8
@@ -1941,7 +1941,7 @@ calls:i64 =
                     n
                 notz u:unit =
                     n
-                (bool.elim (notz,yesty,same (cgen i,gen nil))) nil
+                (bool.elim (notz,yesty,core.same (cgen i,gen nil))) nil
             n = branchua nil
             i = i + 1
             itertv (n,i)
@@ -1967,10 +1967,10 @@ call want:i64 :: str =
                     piece (8,clstart i,cllen i)
                 nouj u:unit =
                     contuh nil
-                (bool.elim (nouj,yesui,same (n,want))) nil
+                (bool.elim (nouj,yesui,core.same (n,want))) nil
             noug u:unit =
                 contue n
-            (bool.elim (noug,yesuf,same (cgen i,gen nil))) nil
+            (bool.elim (noug,yesuf,core.same (cgen i,gen nil))) nil
         doneud u:unit =
             ""
         (bool.elim (doneud,stepuc,le i cgen:len)) nil
@@ -1984,7 +1984,7 @@ halt:str =
         ""
     noum u:unit =
         contuk nil
-    (bool.elim (noum,yesul,same (own.halt,nil))) nil
+    (bool.elim (noum,yesul,core.same (own.halt,nil))) nil
 
 citesfor (r:i64,k:i64) :: i64 =
     ac = act 1
@@ -1996,7 +1996,7 @@ citesfor (r:i64,k:i64) :: i64 =
         citeadd (r,premiseid own.p1,2,0)
     nouo u:unit =
         nil
-    (bool.elim (nouo,yesun,same (k,1))) nil
+    (bool.elim (nouo,yesun,core.same (k,1))) nil
     branchur u:unit =
         yesup u:unit =
             cite own.p1
@@ -2007,14 +2007,14 @@ citesfor (r:i64,k:i64) :: i64 =
             o1
         nouq u:unit =
             o1
-        (bool.elim (nouq,yesup,same (k,2))) nil
+        (bool.elim (nouq,yesup,core.same (k,2))) nil
     o1 = branchur nil
     yesus u:unit =
         cite own.p2
         citeadd (r,premiseid own.p2,2,0)
     nout u:unit =
         nil
-    (bool.elim (nout,yesus,same (k,3))) nil
+    (bool.elim (nout,yesus,core.same (k,3))) nil
     1
 
 stepv (k:i64,rule:str) :: i64 =
@@ -2030,7 +2030,7 @@ stepv (k:i64,rule:str) :: i64 =
                         per
                     nouy u:unit =
                         per
-                    (bool.elim (nouy,yesux,same (per,0))) nil
+                    (bool.elim (nouy,yesux,core.same (per,0))) nil
                 per = branchuz nil
                 chosen = 0
                 best = 0
@@ -2048,7 +2048,7 @@ stepv (k:i64,rule:str) :: i64 =
                                         (chosen,best)
                                     novg u:unit =
                                         (chosen,best)
-                                    (bool.elim (novg,yesvf,or (same (chosen,0)) (sc > best))) nil
+                                    (bool.elim (novg,yesvf,or (core.same (chosen,0)) (sc > best))) nil
                                 chosen,best = branchvh nil
                                 (chosen,best)
                             nove u:unit =
@@ -2089,7 +2089,7 @@ stepv (k:i64,rule:str) :: i64 =
                     r
                 novo u:unit =
                     contvj r
-                (bool.elim (novo,yesvn,same (chosen,0))) nil
+                (bool.elim (novo,yesvn,core.same (chosen,0))) nil
             yesvp u:unit =
                 o1 = resrec 1
                 contvr u:unit =
@@ -2103,25 +2103,25 @@ stepv (k:i64,rule:str) :: i64 =
                         r
                     novu u:unit =
                         contvs r
-                    (bool.elim (novu,yesvt,same (falls o1,1))) nil
+                    (bool.elim (novu,yesvt,core.same (falls o1,1))) nil
                 yesvv u:unit =
                     -3
                 novw u:unit =
                     contvr nil
-                (bool.elim (novw,yesvv,same (o1,0))) nil
+                (bool.elim (novw,yesvv,core.same (o1,0))) nil
             novq u:unit =
                 contuw (o1,r)
-            (bool.elim (novq,yesvp,same (k,2))) nil
+            (bool.elim (novq,yesvp,core.same (k,2))) nil
         yesvx u:unit =
             -1
         novy u:unit =
             contuv nil
-        (bool.elim (novy,yesvx,same (au,0))) nil
+        (bool.elim (novy,yesvx,core.same (au,0))) nil
     yesvz u:unit =
         -1
     nowa u:unit =
         contuu nil
-    (bool.elim (nowa,yesvz,same (ac,0))) nil
+    (bool.elim (nowa,yesvz,core.same (ac,0))) nil
 
 step k:i64 :: i64 = stepv (k,"derive-1")
 
@@ -2132,21 +2132,21 @@ result k:i64 :: i64 =
             observe nil
         nowd u:unit =
             nil
-        (bool.elim (nowd,yeswc,same (k,1))) nil
+        (bool.elim (nowd,yeswc,core.same (k,1))) nil
         r = begin (2,k,0,0)
         citeadd (r,recid sr,3,0)
         yeswe u:unit =
             citeadd (r,premiseid own.q1,2,0)
         nowf u:unit =
             nil
-        (bool.elim (nowf,yeswe,same (k,1))) nil
+        (bool.elim (nowf,yeswe,core.same (k,1))) nil
         seal (r,"derive-1",compiler.digest.sha256 (resof sr))
         r
     yeswg u:unit =
         -1
     nowh u:unit =
         contwb nil
-    (bool.elim (nowh,yeswg,same (sr,0))) nil
+    (bool.elim (nowh,yeswg,core.same (sr,0))) nil
 
 learn:i64 =
     ac = cur 1
@@ -2168,7 +2168,7 @@ learn:i64 =
                                 -1
                             nowr u:unit =
                                 contwp nil
-                            (bool.elim (nowr,yeswq,same (sr,0))) nil
+                            (bool.elim (nowr,yeswq,core.same (sr,0))) nil
                         donewo u:unit =
                             nv = items nil
                             i = 0
@@ -2190,7 +2190,7 @@ learn:i64 =
                                             v
                                         noww u:unit =
                                             v
-                                        (bool.elim (noww,yeswv,same (chs kk,(i % 2) + 1))) nil
+                                        (bool.elim (noww,yeswv,core.same (chs kk,(i % 2) + 1))) nil
                                     v = branchxa nil
                                     nv (i + 1) = v
                                     i = i + 1
@@ -2223,7 +2223,7 @@ learn:i64 =
                                     -1
                                 noxe u:unit =
                                     contxc nil
-                                (bool.elim (noxe,yesxd,same (d,""))) nil
+                                (bool.elim (noxe,yesxd,core.same (d,""))) nil
                             yesxf u:unit =
                                 -1
                             noxg u:unit =
@@ -2235,22 +2235,22 @@ learn:i64 =
                     -1
                 noxi u:unit =
                     contwl nil
-                (bool.elim (noxi,yesxh,same (resrec 3,0))) nil
+                (bool.elim (noxi,yesxh,core.same (resrec 3,0))) nil
             yesxj u:unit =
                 -1
             noxk u:unit =
                 contwk nil
-            (bool.elim (noxk,yesxj,same (resrec 2,0))) nil
+            (bool.elim (noxk,yesxj,core.same (resrec 2,0))) nil
         yesxl u:unit =
             -1
         noxm u:unit =
             contwj nil
-        (bool.elim (noxm,yesxl,same (resrec 1,0))) nil
+        (bool.elim (noxm,yesxl,core.same (resrec 1,0))) nil
     yesxn u:unit =
         -1
     noxo u:unit =
         contwi nil
-    (bool.elim (noxo,yesxn,same (ac,0))) nil
+    (bool.elim (noxo,yesxn,core.same (ac,0))) nil
 
 activate h:i64 :: i64 =
     actt (srole h) = h
@@ -2269,12 +2269,12 @@ learnedseating:i64 =
                             hit
                         noxv u:unit =
                             hit
-                        (bool.elim (noxv,yesxu,same (slrn h,1))) nil
+                        (bool.elim (noxv,yesxu,core.same (slrn h,1))) nil
                     hit = branchxw nil
                     hit
                 noxt u:unit =
                     hit
-                (bool.elim (noxt,yesxs,same (sgen h,gen nil))) nil
+                (bool.elim (noxt,yesxs,core.same (sgen h,gen nil))) nil
             hit = branchxx nil
             h = h + 1
             iterxp (hit,h)
@@ -2297,7 +2297,7 @@ task:i64 =
         -1
     noya u:unit =
         contxy nil
-    (bool.elim (noya,yesxz,same (o3,0))) nil
+    (bool.elim (noya,yesxz,core.same (o3,0))) nil
 
 derive k:i64 :: i64 =
     ac = act 1
@@ -2309,7 +2309,7 @@ derive k:i64 :: i64 =
             per
         noyc u:unit =
             per
-        (bool.elim (noyc,yesyb,same (per,0))) nil
+        (bool.elim (noyc,yesyb,core.same (per,0))) nil
     per = branchyd nil
     chosen = 0
     best = 0
@@ -2327,7 +2327,7 @@ derive k:i64 :: i64 =
                             (chosen,best)
                         noyk u:unit =
                             (chosen,best)
-                        (bool.elim (noyk,yesyj,or (same (chosen,0)) (sc > best))) nil
+                        (bool.elim (noyk,yesyj,or (core.same (chosen,0)) (sc > best))) nil
                     chosen,best = branchyl nil
                     (chosen,best)
                 noyi u:unit =
@@ -2355,12 +2355,12 @@ slenof h:i64 :: i64 =
             0
         noyq u:unit =
             contyo nil
-        (bool.elim (noyq,yesyp,same (slen h,nil))) nil
+        (bool.elim (noyq,yesyp,core.same (slen h,nil))) nil
     yesyr u:unit =
         0
     noys u:unit =
         contyn nil
-    (bool.elim (noys,yesyr,same (h,0))) nil
+    (bool.elim (noys,yesyr,core.same (h,0))) nil
 
 params:i64 = (slenof (act 1) + slenof (act 2)) + slenof (act 3)
 
@@ -2374,12 +2374,12 @@ wireof role:i64 :: i64 =
             0
         noyw u:unit =
             contyu nil
-        (bool.elim (noyw,yesyv,same (n,0))) nil
+        (bool.elim (noyw,yesyv,core.same (n,0))) nil
     yesyx u:unit =
         0
     noyy u:unit =
         contyt nil
-    (bool.elim (noyy,yesyx,same (h,0))) nil
+    (bool.elim (noyy,yesyx,core.same (h,0))) nil
 
 payload:i64 = 32
 
@@ -2412,7 +2412,7 @@ store:str =
         stepza u:unit =
             branchzj u:unit =
                 yeszc u:unit =
-                    bapp ((((((((("S|" .. digits (srole h)) .. "|") .. sdigest h) .. "|") .. digits (swd h) .. "|") .. digits (slrn h) .. "|") .. digits (sflen h) .. "|") .. digits (sdim h // 100) .. "|") .. digits (sdim h % 100) .. "|")
+                    bapp (((((((((((((("S|" .. digits (srole h)) .. "|") .. sdigest h) .. "|") .. digits (swd h)) .. "|") .. digits (slrn h)) .. "|") .. digits (sflen h)) .. "|") .. digits (sdim h // 100)) .. "|") .. digits (sdim h % 100)) .. "|")
                     j = 1
                     iterze j =
                         stepzf u:unit =
@@ -2432,7 +2432,7 @@ store:str =
                     j
                 nozd u:unit =
                     j
-                (bool.elim (nozd,yeszc,same (sgen h,gen nil))) nil
+                (bool.elim (nozd,yeszc,core.same (sgen h,gen nil))) nil
             j = branchzj nil
             h = h + 1
             iteryz (j,h)
@@ -2444,10 +2444,10 @@ store:str =
     iterzk i =
         stepzl u:unit =
             yeszn u:unit =
-                bapp (((("P|" .. pdigest i) .. "|") .. digits (pkind i) .. "|") .. digits (pwd i) .. nl nil)
+                bapp (((((("P|" .. pdigest i) .. "|") .. digits (pkind i)) .. "|") .. digits (pwd i)) .. nl nil)
             nozo u:unit =
                 nil
-            (bool.elim (nozo,yeszn,same (pgen i,gen nil))) nil
+            (bool.elim (nozo,yeszn,core.same (pgen i,gen nil))) nil
             i = i + 1
             iterzk i
         donezm u:unit =
@@ -2459,7 +2459,7 @@ store:str =
         stepzq u:unit =
             branchzz u:unit =
                 yeszs u:unit =
-                    bapp ((((((((((("R|" .. digits (rkind r)) .. "|") .. digits (rstep r) .. "|") .. digits (rch r) .. "|") .. digits (rscore r) .. "|") .. rtext r) .. "|") .. odig r) .. "|") .. resof r) .. "|")
+                    bapp (((((((((((((("R|" .. digits (rkind r)) .. "|") .. digits (rstep r)) .. "|") .. digits (rch r)) .. "|") .. digits (rscore r)) .. "|") .. rtext r) .. "|") .. odig r) .. "|") .. resof r) .. "|")
                     q = 1
                     iterzu q =
                         stepzv u:unit =
@@ -2468,7 +2468,7 @@ store:str =
                             nozy u:unit =
                                 nil
                             (bool.elim (nozy,yeszx,q > 1)) nil
-                            bapp (((digits (citekind (r,q)) .. ":") .. digits (crow (coff r + q)) .. ":") .. citeof (r,q))
+                            bapp ((((digits (citekind (r,q)) .. ":") .. digits (crow (coff r + q))) .. ":") .. citeof (r,q))
                             q = q + 1
                             iterzu q
                         donezw u:unit =
@@ -2479,7 +2479,7 @@ store:str =
                     q
                 nozt u:unit =
                     q
-                (bool.elim (nozt,yeszs,same (rgen r,gen nil))) nil
+                (bool.elim (nozt,yeszs,core.same (rgen r,gen nil))) nil
             q = branchzz nil
             r = r + 1
             iterzp (q,r)
@@ -2491,10 +2491,10 @@ store:str =
     iteraaa ci =
         stepaab u:unit =
             yesaad u:unit =
-                bapp ((("C|" .. piece (8,clstart ci,cllen ci)) .. "|") .. piece (9,crstart ci,crlen ci) .. nl nil)
+                bapp (((("C|" .. piece (8,clstart ci,cllen ci)) .. "|") .. piece (9,crstart ci,crlen ci)) .. nl nil)
             noaae u:unit =
                 nil
-            (bool.elim (noaae,yesaad,same (cgen ci,gen nil))) nil
+            (bool.elim (noaae,yesaad,core.same (cgen ci,gen nil))) nil
             ci = ci + 1
             iteraaa ci
         doneaac u:unit =
@@ -2545,12 +2545,12 @@ split (s:str,sep:i64,out:i64) :: i64 =
                     noaau u:unit =
                         parts ((parts:len) + 1) = s:sub (mark,i - 1)
                         parts
-                    (bool.elim (noaau,yesaat,same (i,mark))) nil
+                    (bool.elim (noaau,yesaat,core.same (i,mark))) nil
                     mark = i + 1
                     mark
                 noaas u:unit =
                     mark
-                (bool.elim (noaas,yesaar,same (s:byte i,sep))) nil
+                (bool.elim (noaas,yesaar,core.same (s:byte i,sep))) nil
             mark = branchaav nil
             i = i + 1
             iteraao (mark,i)
@@ -2579,7 +2579,7 @@ split (s:str,sep:i64,out:i64) :: i64 =
             j
         noaaz u:unit =
             j
-        (bool.elim (noaaz,yesaay,same (out,0))) nil
+        (bool.elim (noaaz,yesaay,core.same (out,0))) nil
     j = branchabd nil
     branchabj u:unit =
         yesabe u:unit =
@@ -2596,7 +2596,7 @@ split (s:str,sep:i64,out:i64) :: i64 =
             j
         noabf u:unit =
             j
-        (bool.elim (noabf,yesabe,same (out,1))) nil
+        (bool.elim (noabf,yesabe,core.same (out,1))) nil
     j = branchabj nil
     branchabp u:unit =
         yesabk u:unit =
@@ -2613,7 +2613,7 @@ split (s:str,sep:i64,out:i64) :: i64 =
             j
         noabl u:unit =
             j
-        (bool.elim (noabl,yesabk,same (out,2))) nil
+        (bool.elim (noabl,yesabk,core.same (out,2))) nil
     j = branchabp nil
     branchabv u:unit =
         yesabq u:unit =
@@ -2630,7 +2630,7 @@ split (s:str,sep:i64,out:i64) :: i64 =
             j
         noabr u:unit =
             j
-        (bool.elim (noabr,yesabq,same (out,3))) nil
+        (bool.elim (noabr,yesabq,core.same (out,3))) nil
     j = branchabv nil
     pln (out + 1) = parts:len
     parts:len
@@ -2662,7 +2662,7 @@ slotof (t:i64,j:i64) :: i64 =
         0
     noace u:unit =
         contabz nil
-    (bool.elim (noace,yesacd,same (pln (t + 1),nil))) nil
+    (bool.elim (noace,yesacd,core.same (pln (t + 1),nil))) nil
 
 vat (t:i64,j:i64) :: i64 =
     contacf u:unit =
@@ -2671,7 +2671,7 @@ vat (t:i64,j:i64) :: i64 =
         0
     noach u:unit =
         contacf nil
-    (bool.elim (noach,yesacg,same (slotof (t,j),0))) nil
+    (bool.elim (noach,yesacg,core.same (slotof (t,j),0))) nil
 
 sat (t:i64,j:i64) :: str =
     contaci u:unit =
@@ -2683,22 +2683,22 @@ sat (t:i64,j:i64) :: str =
                     f2 j
                 noacn u:unit =
                     contacl nil
-                (bool.elim (noacn,yesacm,same (t,2))) nil
+                (bool.elim (noacn,yesacm,core.same (t,2))) nil
             yesaco u:unit =
                 f1 j
             noacp u:unit =
                 contack nil
-            (bool.elim (noacp,yesaco,same (t,1))) nil
+            (bool.elim (noacp,yesaco,core.same (t,1))) nil
         yesacq u:unit =
             f0 j
         noacr u:unit =
             contacj nil
-        (bool.elim (noacr,yesacq,same (t,0))) nil
+        (bool.elim (noacr,yesacq,core.same (t,0))) nil
     yesacs u:unit =
         ""
     noact u:unit =
         contaci nil
-    (bool.elim (noact,yesacs,same (slotof (t,j),0))) nil
+    (bool.elim (noact,yesacs,core.same (slotof (t,j),0))) nil
 
 reset:i64 =
     own.gen = gen nil + 1
@@ -2754,10 +2754,10 @@ bundlefind (d:str,role:i64,nlines:i64) :: i64 =
                         (bool.elim (noado,yesadn,hit > 0)) nil
                     noadf u:unit =
                         contadd hit
-                    (bool.elim (noadf,yesade,or (same (d,idtext ("s",seat))) (same (d,sat (3,3))))) nil
+                    (bool.elim (noadf,yesade,(bool.elim ((u:unit = core.same (d,sat (3,3))),(u:unit = true),core.same (d,idtext ("s",seat)))) nil)) nil
                 noadc u:unit =
                     contada (seat,hit)
-                (bool.elim (noadc,yesadb,same (line:sub (1,1),"S"))) nil
+                (bool.elim (noadc,yesadb,core.same (line:sub (1,1),"S"))) nil
             noacz u:unit =
                 contacx (seat,hit)
             (bool.elim (noacz,yesacy,(line:len) > 0)) nil
@@ -2814,7 +2814,7 @@ loadrefs nlines:i64 :: i64 =
                         (bool.elim (noaek,yesaej,or (role < 1) (role > 3))) nil
                     noady u:unit =
                         contadw (role,j,d)
-                    (bool.elim (noady,yesadx,same (tag,"A"))) nil
+                    (bool.elim (noady,yesadx,core.same (tag,"A"))) nil
                 yesael u:unit =
                     nc = split (sat (2,9),44,1)
                     q = 1
@@ -2837,14 +2837,14 @@ loadrefs nlines:i64 :: i64 =
                                 (bool.elim (noaev,yesaeu,bundlefind (d,0,nlines) < 0)) nil
                             noaes u:unit =
                                 contaeq nil
-                            (bool.elim (noaes,yesaer,or (same (ck,1)) (same (ck,4)))) nil
+                            (bool.elim (noaes,yesaer,or (core.same (ck,1)) (core.same (ck,4)))) nil
                         doneaep u:unit =
                             contadv (nc,q,ck,d)
                         (bool.elim (doneaep,stepaeo,le q nc)) nil
                     iteraen (ck,d,q)
                 noaem u:unit =
                     contadv (nc,q,ck,d)
-                (bool.elim (noaem,yesael,same (tag,"R"))) nil
+                (bool.elim (noaem,yesael,core.same (tag,"R"))) nil
             noadu u:unit =
                 contads (tag,nc,q,ck,d,role,j)
             (bool.elim (noadu,yesadt,(line:len) > 0)) nil
@@ -2888,16 +2888,16 @@ loadcheck nlines:i64 :: i64 =
                                             -10
                                         noafq u:unit =
                                             contafo nil
-                                        (bool.elim (noafq,yesafp,or (differ (piece (8,clstart nc,cllen nc),sat (2,2))) (differ (piece (9,crstart nc,crlen nc),sat (2,3))))) nil
+                                        (bool.elim (noafq,yesafp,(bool.elim ((u:unit = differ (piece (9,crstart nc,crlen nc),sat (2,3))),(u:unit = true),differ (piece (8,clstart nc,cllen nc),sat (2,2)))) nil)) nil
                                     noafn u:unit =
                                         contafl nil
-                                    (bool.elim (noafn,yesafm,same (cgen nc,gen nil))) nil
+                                    (bool.elim (noafn,yesafm,core.same (cgen nc,gen nil))) nil
                                 noafk u:unit =
                                     contafi nil
                                 (bool.elim (noafk,yesafj,le nc cgen:len)) nil
                             noafh u:unit =
                                 contaff nc
-                            (bool.elim (noafh,yesafg,same (tag,"C"))) nil
+                            (bool.elim (noafh,yesafg,core.same (tag,"C"))) nil
                         yesafr u:unit =
                             nr = nr + 1
                             contaft (ne,q) =
@@ -2922,7 +2922,7 @@ loadcheck nlines:i64 :: i64 =
                                                             -10
                                                         noagh u:unit =
                                                             contagf nil
-                                                        (bool.elim (noagh,yesagg,or (or (differ (citekind (nr,q),atoi (sat (3,1)))) (differ (crow (coff nr + q),atoi (sat (3,2))))) (differ (citeof (nr,q),sat (3,3))))) nil
+                                                        (bool.elim (noagh,yesagg,(bool.elim ((u:unit = differ (citeof (nr,q),sat (3,3))),(u:unit = true),(bool.elim ((u:unit = differ (crow (coff nr + q),atoi (sat (3,2)))),(u:unit = true),differ (citekind (nr,q),atoi (sat (3,1))))) nil)) nil)) nil
                                                     doneage u:unit =
                                                         contafw (ne,q)
                                                     (bool.elim (doneage,stepagd,le q ne)) nil
@@ -2938,7 +2938,7 @@ loadcheck nlines:i64 :: i64 =
                                             -10
                                         noagl u:unit =
                                             contaga nil
-                                        (bool.elim (noagl,yesagk,or (or (or (or (or (or (differ (rkind nr,atoi (sat (2,2)))) (differ (rstep nr,atoi (sat (2,3))))) (differ (rch nr,atoi (sat (2,4))))) (differ (rscore nr,atoi (sat (2,5))))) (differ (rtext nr,sat (2,6)))) (differ (odig nr,sat (2,7)))) (differ (resof nr,sat (2,8))))) nil
+                                        (bool.elim (noagl,yesagk,(bool.elim ((u:unit = differ (resof nr,sat (2,8))),(u:unit = true),(bool.elim ((u:unit = differ (odig nr,sat (2,7))),(u:unit = true),(bool.elim ((u:unit = differ (rtext nr,sat (2,6))),(u:unit = true),(bool.elim ((u:unit = differ (rscore nr,atoi (sat (2,5)))),(u:unit = true),(bool.elim ((u:unit = differ (rch nr,atoi (sat (2,4)))),(u:unit = true),(bool.elim ((u:unit = differ (rstep nr,atoi (sat (2,3)))),(u:unit = true),differ (rkind nr,atoi (sat (2,2))))) nil)) nil)) nil)) nil)) nil)) nil)) nil
                                     yesagm u:unit =
                                         own.why = "record not sealed"
                                         -10
@@ -2947,13 +2947,13 @@ loadcheck nlines:i64 :: i64 =
                                     (bool.elim (noagn,yesagm,differ (sealed nr,gen nil))) nil
                                 noafy u:unit =
                                     contafw (ne,q)
-                                (bool.elim (noafy,yesafx,same (rgen nr,gen nil))) nil
+                                (bool.elim (noafy,yesafx,core.same (rgen nr,gen nil))) nil
                             noafv u:unit =
                                 contaft (ne,q)
                             (bool.elim (noafv,yesafu,le nr rkind:len)) nil
                         noafs u:unit =
                             contafe (nr,ne,q)
-                        (bool.elim (noafs,yesafr,same (tag,"R"))) nil
+                        (bool.elim (noafs,yesafr,core.same (tag,"R"))) nil
                     yesago u:unit =
                         np = np + 1
                         wd = atoi (sat (2,4))
@@ -2972,16 +2972,16 @@ loadcheck nlines:i64 :: i64 =
                                             -10
                                         noaha u:unit =
                                             contagy nil
-                                        (bool.elim (noaha,yesagz,and (same (pwd np,1)) (differ (wd,1)))) nil
+                                        (bool.elim (noaha,yesagz,and (core.same (pwd np,1)) (differ (wd,1)))) nil
                                     yesahb u:unit =
                                         own.why = "premise identity conflict"
                                         -10
                                     noahc u:unit =
                                         contagx nil
-                                    (bool.elim (noahc,yesahb,or (differ (pdigest np,sat (2,2))) (differ (pkind np,atoi (sat (2,3)))))) nil
+                                    (bool.elim (noahc,yesahb,(bool.elim ((u:unit = differ (pkind np,atoi (sat (2,3)))),(u:unit = true),differ (pdigest np,sat (2,2)))) nil)) nil
                                 noagw u:unit =
                                     contagu nil
-                                (bool.elim (noagw,yesagv,same (pgen np,gen nil))) nil
+                                (bool.elim (noagw,yesagv,core.same (pgen np,gen nil))) nil
                             noagt u:unit =
                                 contagr nil
                             (bool.elim (noagt,yesags,le np pkind:len)) nil
@@ -2993,7 +2993,7 @@ loadcheck nlines:i64 :: i64 =
                         (bool.elim (noahe,yesahd,or (wd < 0) (wd > 1))) nil
                     noagp u:unit =
                         contafd (np,wd)
-                    (bool.elim (noagp,yesago,same (tag,"P"))) nil
+                    (bool.elim (noagp,yesago,core.same (tag,"P"))) nil
                 yesahf u:unit =
                     ns = ns + 1
                     role = atoi (sat (2,2))
@@ -3012,7 +3012,7 @@ loadcheck nlines:i64 :: i64 =
                                 lf
                             noahj u:unit =
                                 lf
-                            (bool.elim (noahj,yesahi,same (role,2))) nil
+                            (bool.elim (noahj,yesahi,core.same (role,2))) nil
                         lf = branchahk nil
                         branchahn u:unit =
                             yesahl u:unit =
@@ -3020,7 +3020,7 @@ loadcheck nlines:i64 :: i64 =
                                 lf
                             noahm u:unit =
                                 lf
-                            (bool.elim (noahm,yesahl,same (role,3))) nil
+                            (bool.elim (noahm,yesahl,core.same (role,3))) nil
                         lf = branchahn nil
                         s = ml.space.seat lf
                         contaho u:unit =
@@ -3033,7 +3033,7 @@ loadcheck nlines:i64 :: i64 =
                                             shapeok
                                         noahs u:unit =
                                             shapeok
-                                        (bool.elim (noahs,yesahr,same (nv,d1))) nil
+                                        (bool.elim (noahs,yesahr,core.same (nv,d1))) nil
                                     shapeok = branchaht nil
                                     shapeok
                                 noahq u:unit =
@@ -3043,10 +3043,10 @@ loadcheck nlines:i64 :: i64 =
                                             shapeok
                                         noahv u:unit =
                                             shapeok
-                                        (bool.elim (noahv,yesahu,and (same (nv % d2,0)) (same (nv // d2,d1)))) nil
+                                        (bool.elim (noahv,yesahu,and (core.same (nv % d2,0)) (core.same (nv // d2,d1)))) nil
                                     shapeok = branchahw nil
                                     shapeok
-                                (bool.elim (noahq,yesahp,same (d2,0))) nil
+                                (bool.elim (noahq,yesahp,core.same (d2,0))) nil
                             shapeok = branchahx nil
                             contahy u:unit =
                                 contahz u:unit =
@@ -3077,7 +3077,7 @@ loadcheck nlines:i64 :: i64 =
                                                             -10
                                                         noaip u:unit =
                                                             contain nil
-                                                        (bool.elim (noaip,yesaio,and (same (swd ns,2)) (differ (wd,2)))) nil
+                                                        (bool.elim (noaip,yesaio,and (core.same (swd ns,2)) (differ (wd,2)))) nil
                                                     (bool.elim (doneaij,stepaii,le j nv)) nil
                                                 iteraih j
                                             yesaiq u:unit =
@@ -3085,10 +3085,10 @@ loadcheck nlines:i64 :: i64 =
                                                 -10
                                             noair u:unit =
                                                 contaig nil
-                                            (bool.elim (noair,yesaiq,or (or (or (or (or (differ (srole ns,role)) (differ (sdigest ns,d))) (differ (slrn ns,lr))) (differ (sflen ns,fl))) (differ (sdim ns,(d1 * 100) + d2))) (differ (slen ns,nv)))) nil
+                                            (bool.elim (noair,yesaiq,or (or (or (or ((bool.elim ((u:unit = differ (sdigest ns,d)),(u:unit = true),differ (srole ns,role))) nil) (differ (slrn ns,lr))) (differ (sflen ns,fl))) (differ (sdim ns,(d1 * 100) + d2))) (differ (slen ns,nv)))) nil
                                         noaif u:unit =
                                             contaid j
-                                        (bool.elim (noaif,yesaie,same (sgen ns,gen nil))) nil
+                                        (bool.elim (noaif,yesaie,core.same (sgen ns,gen nil))) nil
                                     noaic u:unit =
                                         contaia j
                                     (bool.elim (noaic,yesaib,le ns srole:len)) nil
@@ -3103,7 +3103,7 @@ loadcheck nlines:i64 :: i64 =
                                 -1
                             noaiv u:unit =
                                 contahy nil
-                            (bool.elim (noaiv,yesaiu,same (shapeok,0))) nil
+                            (bool.elim (noaiv,yesaiu,core.same (shapeok,0))) nil
                         yesaiw u:unit =
                             own.why = "seat refused"
                             -1
@@ -3118,7 +3118,7 @@ loadcheck nlines:i64 :: i64 =
                     (bool.elim (noaiz,yesaiy,or (or (or (or (or (role < 1) (role > 3)) (wd < 0)) (wd > 2)) (lr < 0)) (lr > 1))) nil
                 noahg u:unit =
                     contafc (ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j)
-                (bool.elim (noahg,yesahf,same (tag,"S"))) nil
+                (bool.elim (noahg,yesahf,core.same (tag,"S"))) nil
             noafb u:unit =
                 contaez (tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc)
             (bool.elim (noafb,yesafa,(line:len) > 0)) nil
@@ -3131,13 +3131,13 @@ loadcheck nlines:i64 :: i64 =
                     -10
                 noajd u:unit =
                     contajb nil
-                (bool.elim (noajd,yesajc,or (nr < nrecords nil) (nc < ncalls nil))) nil
+                (bool.elim (noajd,yesajc,(bool.elim ((u:unit = nc < ncalls nil),(u:unit = true),nr < nrecords nil)) nil)) nil
             yesaje u:unit =
                 own.why = "identity inventory truncated"
                 -10
             noajf u:unit =
                 contaja nil
-            (bool.elim (noajf,yesaje,or (ns < nseatings nil) (np < npremises nil))) nil
+            (bool.elim (noajf,yesaje,(bool.elim ((u:unit = np < npremises nil),(u:unit = true),ns < nseatings nil)) nil)) nil
         (bool.elim (doneaey,stepaex,le li nlines)) nil
     iteraew (line,tag,ns,role,d,wd,lr,fl,d1,d2,nv,lf,s,shapeok,j,np,nr,ne,q,nc,li)
 
@@ -3173,13 +3173,13 @@ load text:str :: i64 =
                                     (role,d,nv,h)
                                 noajo u:unit =
                                     (role,d,nv,h)
-                                (bool.elim (noajo,yesajn,same (tag,"S"))) nil
+                                (bool.elim (noajo,yesajn,core.same (tag,"S"))) nil
                             role,d,nv,h = branchajp nil
                             yesajq u:unit =
                                 regprem (sat (2,2),atoi (sat (2,3)),atoi (sat (2,4)))
                             noajr u:unit =
                                 nil
-                            (bool.elim (noajr,yesajq,same (tag,"P"))) nil
+                            (bool.elim (noajr,yesajq,core.same (tag,"P"))) nil
                             branchajx u:unit =
                                 yesajs u:unit =
                                     r = begin (atoi (sat (2,2)),atoi (sat (2,3)),atoi (sat (2,4)),atoi (sat (2,5)))
@@ -3200,7 +3200,7 @@ load text:str :: i64 =
                                     (r,nc,q,ne)
                                 noajt u:unit =
                                     (r,nc,q,ne)
-                                (bool.elim (noajt,yesajs,same (tag,"R"))) nil
+                                (bool.elim (noajt,yesajs,core.same (tag,"R"))) nil
                             r,nc,q,ne = branchajx nil
                             branchaka u:unit =
                                 yesajy u:unit =
@@ -3217,7 +3217,7 @@ load text:str :: i64 =
                                     (ci,nm,rs)
                                 noajz u:unit =
                                     (ci,nm,rs)
-                                (bool.elim (noajz,yesajy,same (tag,"C"))) nil
+                                (bool.elim (noajz,yesajy,core.same (tag,"C"))) nil
                             ci,nm,rs = branchaka nil
                             branchakn u:unit =
                                 yesakb u:unit =
@@ -3253,7 +3253,7 @@ load text:str :: i64 =
                                     (role,h)
                                 noakc u:unit =
                                     (role,h)
-                                (bool.elim (noakc,yesakb,same (tag,"A"))) nil
+                                (bool.elim (noakc,yesakb,core.same (tag,"A"))) nil
                             role,h = branchakn nil
                             (tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs)
                         noajm u:unit =
@@ -3276,7 +3276,7 @@ load text:str :: i64 =
         -10
     noaks u:unit =
         contajg nil
-    (bool.elim (noaks,yesakr,same (loadrefs nlines,0))) nil
+    (bool.elim (noaks,yesakr,core.same (loadrefs nlines,0))) nil
 
 m = items nil
 m.file = file

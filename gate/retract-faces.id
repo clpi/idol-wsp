@@ -128,8 +128,8 @@ fpack:str =
             iters idxw
         doneu u:unit =
             nil
-        (bool.elim (doneu,stept,idxw < (seqv:len))) nil
-    iters 0
+        (bool.elim (doneu,stept,le idxw seqv:len)) nil
+    iters 1
     s = out:concat
     fb.bytes = items nil
     s

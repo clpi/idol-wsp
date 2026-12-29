@@ -195,7 +195,7 @@ main:i64 =
                         identical
                     nobe u:unit =
                         identical
-                    (bool.elim (nobe,yesbd,or (differ (wsp.agent.seating role,active role)) (differ (wsp.agent.current role,current role)))) nil
+                    (bool.elim (nobe,yesbd,(bool.elim ((u:unit = differ (wsp.agent.current role,current role)),(u:unit = true),differ (wsp.agent.seating role,active role))) nil)) nil
                 identical = branchbf nil
                 role = role + 1
                 iterba (identical,role)
