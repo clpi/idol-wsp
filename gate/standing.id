@@ -4,79 +4,61 @@
 # the original battery keeps the two-tier row/existence contract.
 # No new product face is exported for these fixtures.
 state = entries (("fails",0),("lastlen",0))
-lastbytes = items nil
+last.bytes = items nil
 set.last s:str :: i64 =
-    state.lastlen = s:len
-    i = 1
+    state.last.len = s:len
     step i =
-        lastbytes i = s:byte i
-        i = i + 1
-        i
-    i = i :: iterate (i = le i s:len) step
+        last.bytes i = s:byte i
+        last.bytes
+    range 1 s:len :: each step
     0
 
 last:str =
     s = ""
-    i = 1
-    keep state =
-        s,i = state
-        le i state.lastlen
-    step state =
-        s,i = state
-        b = lastbytes i
+    step s i =
+        b = last.bytes i
         s = s .. (b:char)
-        i = i + 1
-        (s,i)
-    s,i = (s,i) :: iterate keep step
+        s
+    s = range 1 state.last.len :: fold s step
     s
 
 expect ok:bool label:str :: i64 =
-    decide u:unit =
-        accept u:unit =
-            print ("ok: " .. label)
-        reject u:unit =
-            print ("FAIL: " .. label)
-            state.fails = state.fails + 1
-            state
-        (bool.elim (reject,accept,ok)) nil
-    decide nil
+    branch u:unit =
+        print ("FAIL: " .. label)
+        state.fails = state.fails + 1
+        state
+    if ok (print ("ok: " .. label)) (branch nil)
     0
 
-nl:str =
+newline:str =
     b = 10
     b:char
 
 record cites:str inputs:str output:str :: str =
     set.last (compiler.digest.sha.full ((output .. "standing-1") .. inputs))
-    ((("R|4|0|0|0|standing-1|" .. output) .. "||") .. cites) .. nl nil
+    ((("R|4|0|0|0|standing-1|" .. output) .. "||") .. cites) .. newline nil
     # One leaf plus n derivation edges. At n = 12 the old implementation
     # skips the leaf. Every digest is built by the actual record law.
 
 chain n:i64 kind:str premise:str :: str =
     output = compiler.digest.sha.full "standing chain"
     bundle = record ((kind .. ":0:") .. premise) premise output
-    i = 0
-    keep state =
-        bundle,i = state
-        i < n
-    step state =
-        bundle,i = state
+    step bundle i =
         d = last nil
         bundle = bundle .. record ("3:0:" .. d) d output
-        i = i + 1
-        (bundle,i)
-    bundle,i = (bundle,i) :: iterate keep step
+        bundle
+    bundle = range 0 (n - 1) :: fold bundle step
     bundle
 
 run:i64 =
     wsp.agent.init nil
     p = compiler.digest.sha.full "deep supporting premise"
     q = compiler.digest.sha.full "unrelated premise"
-    facts = (((((("P|" .. p) .. "|1|0") .. nl nil) .. "P|") .. q) .. "|1|0") .. nl nil
+    facts = (((((("P|" .. p) .. "|1|0") .. newline nil) .. "P|") .. q) .. "|1|0") .. newline nil
     cone = chain 12 "2" p
     wsp.agent.reset nil
     expect (same (wsp.agent.load (facts .. cone)) 1) "depth 12 bundle loads"
-    expect (same (wsp.agent.nrecords nil) 13) "depth 12 fixture has thirteen records"
+    expect (same (wsp.agent.node.records nil) 13) "depth 12 fixture has thirteen records"
     expect (same (wsp.agent.stands 13) 1) "deep live cone stands"
     expect (same (wsp.agent.withdraw q) 1) "unrelated premise withdraws"
     expect (same (wsp.agent.stands 13) 1) "unrelated withdrawal does not retract cone"
@@ -123,14 +105,12 @@ run:i64 =
     expect (same (wsp.agent.stands 129) 0) "stale generation does not stand"
     expect (same (wsp.agent.stands 0) 0) "absent zero handle does not stand"
     expect (same (wsp.agent.stands 10000) 0) "out-of-range handle does not stand"
-    after u:unit =
-        print "standing: OK"
-        0
-    accept u:unit =
+    branch u:unit =
         print "standing: FAIL"
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,state.fails > 0)) nil
+    then u:unit =
+        print "standing: OK"
+        0
+    if (state.fails > 0) (branch nil) (then nil)
 
 os.exit (run nil)

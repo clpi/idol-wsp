@@ -6,35 +6,23 @@
 # verdict. Run by gate/grad.sh.
 bc = items nil
 chk label:str cond:bool :: i64 =
-    after u:unit =
-        bc.bad = bc.bad + 1
-        print ("FAIL: " .. label)
-        0
-    accept u:unit =
+    branch u:unit =
         bc.ok = bc.ok + 1
         print ("ok: " .. label)
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,cond)) nil
+    then u:unit =
+        bc.bad = bc.bad + 1
+        print ("FAIL: " .. label)
+        0
+    if cond (branch nil) (then nil)
 
-streq a:str b:str :: i64 =
-    after u:unit =
-        i = 1
-        walk i =
-            step u:unit =
-                after u:unit =
-                    i = i + 1
-                    walk i
-                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
-            done u:unit =
-                1
-            (bool.elim (done,step,le i a:len)) nil
-        walk i
-    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
+str.eq a:str b:str :: i64 =
+    branch u:unit =
+        range 1 a:len :: find (i = differ (a:byte i) (b:byte i)) :: map (i = 0) :: unwrap 1
+    if (differ a:len b:len) 0 (branch nil)
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n = v
         keep state =
@@ -47,23 +35,21 @@ digits v:i64 :: str =
             (out,n)
         out,n = (out,n) :: iterate keep step
         out
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
-itext v:i64 :: str =
-    after u:unit =
-        digits v
-    (bool.elim ((u:unit = after nil),(u:unit = "-" .. digits (0 - v)),v < 0)) nil
+int.text v:i64 :: str =
+    if (v < 0) ("-" .. digits (0 - v)) (digits v)
 
 appv a:str v:str :: str = a .. v
 
-eqrat w:i64 i:i64 n:i64 d:i64 :: i64 =
-    after u:unit =
+eq.rat w:i64 i:i64 n:i64 d:i64 :: i64 =
+    branch u:unit =
         r = wsp.numeric.at w i
-        after u:unit =
+        then u:unit =
             q = wsp.numeric.rat n d
             wsp.numeric.req r q
-        (bool.elim ((u:unit = after nil),(u:unit = 0),r < 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),w < 1)) nil
+        if (r < 0) 0 (then nil)
+    if (w < 1) 0 (branch nil)
 
 run:i64 =
     bc.ok = 0
@@ -79,67 +65,67 @@ run:i64 =
     f = wsp.grad.add (wsp.grad.mul zero zero) (wsp.grad.scale one three)
     p = wsp.grad.primal f w
     chk "e09 primal constructs" (ge p 1)
-    chk "e09 primal is scalar" (same (wsp.numeric.rankof p) 0)
-    chk "e09 primal is 13" (same (eqrat p 0 13 1) 1)
+    chk "e09 primal is scalar" (same (wsp.numeric.rank.of p) 0)
+    chk "e09 primal is 13" (same (eq.rat p 0 13 1) 1)
     g = wsp.grad.grad f w
     chk "e09 gradient constructs" (ge g 1)
-    chk "e09 gradient dtype is q" (same (wsp.numeric.dtypeof g) 0)
-    chk "e09 gradient rank" (same (wsp.numeric.rankof g) 1)
-    chk "e09 gradient extent" (same (wsp.numeric.dimof g 0) 2)
-    chk "e09 gradient cell 0 is 4" (same (eqrat g 0 4 1) 1)
-    chk "e09 gradient cell 1 is 3" (same (eqrat g 1 3 1) 1)
-    neta = wsp.numeric.lit 0 0 "" "-0.1"
-    delta = wsp.numeric.mul g (wsp.numeric.broadcast neta "2" "")
-    chk "e09 delta cell 0" (same (eqrat delta 0 -2 5) 1)
-    chk "e09 delta cell 1" (same (eqrat delta 1 -3 10) 1)
+    chk "e09 gradient dtype is q" (same (wsp.numeric.data.type.of g) 0)
+    chk "e09 gradient rank" (same (wsp.numeric.rank.of g) 1)
+    chk "e09 gradient extent" (same (wsp.numeric.dim.of g 0) 2)
+    chk "e09 gradient cell 0 is 4" (same (eq.rat g 0 4 1) 1)
+    chk "e09 gradient cell 1 is 3" (same (eq.rat g 1 3 1) 1)
+    eta = wsp.numeric.lit 0 0 "" "-0.1"
+    delta = wsp.numeric.mul g (wsp.numeric.broadcast eta "2" "")
+    chk "e09 delta cell 0" (same (eq.rat delta 0 -2 5) 1)
+    chk "e09 delta cell 1" (same (eq.rat delta 1 -3 10) 1)
     anchor = wsp.numeric.lit 0 0 "2" "2,3"
-    dq = wsp.numeric.premiseover "wsconf3 e09 training premise" delta
+    dq = wsp.numeric.premise.over "wsconf3 e09 training premise" delta
     ev = wsp.numeric.event anchor delta dq
     chk "e09 event constructs" (ge ev 1)
-    rev = wsp.numeric.revision anchor (itext ev) ""
+    rev = wsp.numeric.revision anchor (int.text ev) ""
     ob = wsp.numeric.observe rev
-    chk "e09 observed cell 0" (same (eqrat ob 0 8 5) 1)
-    chk "e09 observed cell 1" (same (eqrat ob 1 27 10) 1)
+    chk "e09 observed cell 0" (same (eq.rat ob 0 8 5) 1)
+    chk "e09 observed cell 1" (same (eq.rat ob 1 27 10) 1)
     # E09 support arm: the gradient carries the model
     # it was taken of, and a learned event falls with
     # that model even under a fresh training premise.
     anc = wsp.numeric.lit 0 0 "2" "0,0"
     dpw = wsp.numeric.lit 0 0 "2" "2,3"
-    dp = wsp.numeric.premiseover "wsconf3 e09 model premise" dpw
+    dp = wsp.numeric.premise.over "wsconf3 e09 model premise" dpw
     e = wsp.numeric.event anc dpw dp
-    first = wsp.numeric.revision anc (itext e) ""
+    first = wsp.numeric.revision anc (int.text e) ""
     model = wsp.numeric.total first
     chk "e09 support model constructs" (ge model 1)
-    chk "e09 model carries the premise" (same (wsp.numeric.supporthas model dp) 1)
+    chk "e09 model carries the premise" (same (wsp.numeric.support.has model dp) 1)
     two = wsp.grad.grad f model
     chk "e09 gradient at the model constructs" (ge two 1)
-    chk "e09 gradient carries the model premise" (same (wsp.numeric.supporthas two dp) 1)
+    chk "e09 gradient carries the model premise" (same (wsp.numeric.support.has two dp) 1)
     second = wsp.grad.input nil
     fz = wsp.grad.read (wsp.grad.sub second second) "0"
     gz = wsp.grad.grad fz model
-    chk "e09 zero gradient cell 0" (same (eqrat gz 0 0 1) 1)
-    chk "e09 zero gradient cell 1" (same (eqrat gz 1 0 1) 1)
-    chk "e09 zero gradient keeps the support" (same (wsp.numeric.supporthas gz dp) 1)
-    third = wsp.numeric.mul two (wsp.numeric.broadcast neta "2" "")
-    fourth = wsp.numeric.premiseover "wsconf3 e09 second training premise" third
+    chk "e09 zero gradient cell 0" (same (eq.rat gz 0 0 1) 1)
+    chk "e09 zero gradient cell 1" (same (eq.rat gz 1 0 1) 1)
+    chk "e09 zero gradient keeps the support" (same (wsp.numeric.support.has gz dp) 1)
+    third = wsp.numeric.mul two (wsp.numeric.broadcast eta "2" "")
+    fourth = wsp.numeric.premise.over "wsconf3 e09 second training premise" third
     fifth = wsp.numeric.event anchor third fourth
-    sixth = wsp.numeric.revision anchor (itext fifth) ""
-    chk "e09 learned event live" (same (wsp.numeric.livecount sixth) 1)
+    sixth = wsp.numeric.revision anchor (int.text fifth) ""
+    chk "e09 learned event live" (same (wsp.numeric.live.count sixth) 1)
     chk "e09 withdraw lands" (same (wsp.agent.withdraw dp) 1)
-    chk "e09 event falls with the model" (same (wsp.numeric.livecount sixth) 0)
+    chk "e09 event falls with the model" (same (wsp.numeric.live.count sixth) 0)
     # E10: unsupported differentiation refuses (chapter 6)
     wi = wsp.numeric.lit 1 8 "" "5"
     gi = wsp.grad.input nil
     fi = wsp.grad.mul gi gi
     chk "e10 integer gradient refuses" (same (wsp.grad.grad fi wi) -18)
-    chk "e10 refusal named integer" (same (streq (wsp.grad.refusal nil) "integer") 1)
+    chk "e10 refusal named integer" (same (str.eq (wsp.grad.refusal nil) "integer") 1)
     chk "e10 integer ideal refuses" (same (wsp.grad.ideal fi wi) -18)
     fb = wsp.grad.branch (wsp.grad.input nil)
     chk "e10 branch refuses away from zero" (same (wsp.grad.grad fb w) -19)
-    chk "e10 refusal named branch" (same (streq (wsp.grad.refusal nil) "branch") 1)
+    chk "e10 refusal named branch" (same (str.eq (wsp.grad.refusal nil) "branch") 1)
     fd = wsp.grad.draw nil
     chk "e10 draw refuses" (same (wsp.grad.grad fd w) -20)
-    chk "e10 refusal named effect" (same (streq (wsp.grad.refusal nil) "effect") 1)
+    chk "e10 refusal named effect" (same (str.eq (wsp.grad.refusal nil) "effect") 1)
     fe = wsp.grad.add (wsp.grad.draw nil) (wsp.grad.constant (wsp.numeric.lit 0 0 "" "1"))
     chk "e10 nested draw refuses" (same (wsp.grad.grad fe w) -20)
     # E11: floating primal and ideal gradient (chapter 6)
@@ -149,141 +135,139 @@ run:i64 =
     eleven = wsp.grad.sub (wsp.grad.add gx cn) cn
     seventh = wsp.grad.primal eleven x
     chk "e11 primal constructs" (ge seventh 1)
-    chk "e11 primal is zero" (same (eqrat seventh 0 0 1) 1)
-    chk "e11 primal word is zero" (same (wsp.numeric.wordof seventh 0) 0)
+    chk "e11 primal is zero" (same (eq.rat seventh 0 0 1) 1)
+    chk "e11 primal word is zero" (same (wsp.numeric.word.of seventh 0) 0)
     i = wsp.grad.ideal eleven x
-    chk "e11 ideal is one" (same (eqrat i 0 1 1) 1)
+    chk "e11 ideal is one" (same (eq.rat i 0 1 1) 1)
     eighth = wsp.grad.grad eleven x
-    chk "e11 gradient dtype is q" (same (wsp.numeric.dtypeof eighth) 0)
-    chk "e11 gradient is one" (same (eqrat eighth 0 1 1) 1)
+    chk "e11 gradient dtype is q" (same (wsp.numeric.data.type.of eighth) 0)
+    chk "e11 gradient is one" (same (eq.rat eighth 0 1 1) 1)
     wide = wsp.numeric.lit 4 0 "" "1"
     ninth = wsp.grad.constant (wsp.numeric.lit 4 0 "" "16777216")
     f64 = wsp.grad.sub (wsp.grad.add (wsp.grad.input nil) ninth) ninth
     prior = wsp.grad.primal f64 wide
-    chk "e11 f64 primal is one" (same (eqrat prior 0 1 1) 1)
+    chk "e11 f64 primal is one" (same (eq.rat prior 0 1 1) 1)
     next = wsp.grad.grad f64 wide
-    chk "e11 f64 gradient is one" (same (eqrat next 0 1 1) 1)
+    chk "e11 f64 gradient is one" (same (eq.rat next 0 1 1) 1)
     # E12: differentiation requires both domains (chapter 6)
     other = wsp.grad.constant (wsp.numeric.lit 3 0 "" "1")
     extra = wsp.grad.div other eleven
     chk "e12 primal zero denominator refuses" (same (wsp.grad.primal extra x) -5)
-    chk "e12 refusal named zero" (same (streq (wsp.grad.refusal nil) "zero") 1)
+    chk "e12 refusal named zero" (same (str.eq (wsp.grad.refusal nil) "zero") 1)
     chk "e12 gradient refuses primal direction" (same (wsp.grad.grad extra x) -5)
     inner = wsp.grad.div other (wsp.grad.sub eleven (wsp.grad.input nil))
     outer = wsp.grad.primal inner x
-    chk "e12 second primal is minus one" (same (eqrat outer 0 -1 1) 1)
+    chk "e12 second primal is minus one" (same (eq.rat outer 0 -1 1) 1)
     chk "e12 gradient refuses ideal direction" (same (wsp.grad.grad inner x) -5)
-    chk "e12 refusal named zero again" (same (streq (wsp.grad.refusal nil) "zero") 1)
+    chk "e12 refusal named zero again" (same (str.eq (wsp.grad.refusal nil) "zero") 1)
     # E30 gradient arm: a constant function on an empty
     # input has an empty gradient of that shape
     upper = wsp.numeric.lit 0 0 "0,3" ""
     fc = wsp.grad.constant (wsp.numeric.lit 0 0 "" "5")
     kappa = wsp.grad.primal fc upper
-    chk "e30 primal is five" (same (eqrat kappa 0 5 1) 1)
+    chk "e30 primal is five" (same (eq.rat kappa 0 5 1) 1)
     lower = wsp.grad.grad fc upper
     chk "e30 gradient constructs" (ge lower 1)
-    chk "e30 gradient dtype is q" (same (wsp.numeric.dtypeof lower) 0)
-    chk "e30 gradient rank" (same (wsp.numeric.rankof lower) 2)
-    chk "e30 gradient extent zero" (same (wsp.numeric.dimof lower 0) 0)
-    chk "e30 gradient extent three" (same (wsp.numeric.dimof lower 1) 3)
-    chk "e30 gradient is empty" (same (wsp.numeric.cardof lower) 0)
+    chk "e30 gradient dtype is q" (same (wsp.numeric.data.type.of lower) 0)
+    chk "e30 gradient rank" (same (wsp.numeric.rank.of lower) 2)
+    chk "e30 gradient extent zero" (same (wsp.numeric.dim.of lower 0) 0)
+    chk "e30 gradient extent three" (same (wsp.numeric.dim.of lower 1) 3)
+    chk "e30 gradient is empty" (same (wsp.numeric.card.of lower) 0)
     # Adjoint spot checks: the distribution rules at
     # the faces (spec section 8)
     gd = wsp.grad.input nil
     fdv = wsp.grad.div (wsp.grad.read gd "0") (wsp.grad.read gd "1")
     gv = wsp.grad.grad fdv w
-    chk "spot div gradient cell 0" (same (eqrat gv 0 1 3) 1)
-    chk "spot div gradient cell 1" (same (eqrat gv 1 -2 9) 1)
+    chk "spot div gradient cell 0" (same (eq.rat gv 0 1 3) 1)
+    chk "spot div gradient cell 1" (same (eq.rat gv 1 -2 9) 1)
     frp = wsp.grad.read (wsp.grad.replace (wsp.grad.input nil) "0" (wsp.grad.constant (wsp.numeric.lit 0 0 "" "5"))) "1"
     grp = wsp.grad.grad frp w
-    chk "spot replace gradient cell 0" (same (eqrat grp 0 0 1) 1)
-    chk "spot replace gradient cell 1" (same (eqrat grp 1 1 1) 1)
+    chk "spot replace gradient cell 0" (same (eq.rat grp 0 0 1) 1)
+    chk "spot replace gradient cell 1" (same (eq.rat grp 1 1 1) 1)
     wm = wsp.numeric.lit 0 0 "2,2" "1,2,3,4"
     fk = wsp.grad.read (wsp.grad.contract (wsp.grad.input nil) (wsp.grad.constant (wsp.numeric.lit 0 0 "2" "5,6")) "1" "0") "0"
     gk = wsp.grad.grad fk wm
-    chk "spot contract gradient cell 0" (same (eqrat gk 0 5 1) 1)
-    chk "spot contract gradient cell 1" (same (eqrat gk 1 6 1) 1)
-    chk "spot contract gradient cell 2" (same (eqrat gk 2 0 1) 1)
-    chk "spot contract gradient cell 3" (same (eqrat gk 3 0 1) 1)
+    chk "spot contract gradient cell 0" (same (eq.rat gk 0 5 1) 1)
+    chk "spot contract gradient cell 1" (same (eq.rat gk 1 6 1) 1)
+    chk "spot contract gradient cell 2" (same (eq.rat gk 2 0 1) 1)
+    chk "spot contract gradient cell 3" (same (eq.rat gk 3 0 1) 1)
     fbc = wsp.grad.contract (wsp.grad.broadcast (wsp.grad.input nil) "2,2" "0") (wsp.grad.constant (wsp.numeric.lit 0 0 "2,2" "1,1,1,1")) "0,1" "0,1"
     gbc = wsp.grad.grad fbc w
-    chk "spot broadcast gradient cell 0" (same (eqrat gbc 0 2 1) 1)
-    chk "spot broadcast gradient cell 1" (same (eqrat gbc 1 2 1) 1)
+    chk "spot broadcast gradient cell 0" (same (eq.rat gbc 0 2 1) 1)
+    chk "spot broadcast gradient cell 1" (same (eq.rat gbc 1 2 1) 1)
     fsc = wsp.grad.read (wsp.grad.scale (wsp.grad.constant (wsp.numeric.lit 0 0 "2" "4,5")) (wsp.grad.input nil)) "0"
     s = wsp.numeric.lit 0 0 "" "3"
     psc = wsp.grad.primal fsc s
-    chk "spot scale primal is twelve" (same (eqrat psc 0 12 1) 1)
+    chk "spot scale primal is twelve" (same (eq.rat psc 0 12 1) 1)
     gsc = wsp.grad.grad fsc s
-    chk "spot scale gradient is four" (same (eqrat gsc 0 4 1) 1)
+    chk "spot scale gradient is four" (same (eq.rat gsc 0 4 1) 1)
     fn = wsp.grad.input nil
     chk "spot nonscalar gradient refuses" (same (wsp.grad.grad fn w) -21)
-    chk "spot refusal named scalar" (same (streq (wsp.grad.refusal nil) "scalar") 1)
+    chk "spot refusal named scalar" (same (str.eq (wsp.grad.refusal nil) "scalar") 1)
     za = wsp.numeric.lit 0 0 "2" "0,0"
     wd = wsp.numeric.lit 0 0 "2" "2,3"
-    wp = wsp.numeric.premiseover "wsconf3 constant input premise" wd
+    wp = wsp.numeric.premise.over "wsconf3 constant input premise" wd
     we = wsp.numeric.event za wd wp
-    wr = wsp.numeric.revision za (itext we) ""
+    wr = wsp.numeric.revision za (int.text we) ""
     supplied = wsp.numeric.total wr
     literal = wsp.grad.constant (wsp.numeric.lit 0 0 "" "5")
     gz = wsp.grad.grad literal supplied
     chk "constant gradient constructs" (ge gz 1)
-    chk "constant gradient first coordinate is zero" (same (eqrat gz 0 0 1) 1)
-    chk "constant gradient second coordinate is zero" (same (eqrat gz 1 0 1) 1)
-    chk "constant gradient retains supplied input support" (same (wsp.numeric.supporthas gz wp) 1)
-    chk "constant gradient has exactly the supplied support" (same (wsp.numeric.supportcount gz) 1)
+    chk "constant gradient first coordinate is zero" (same (eq.rat gz 0 0 1) 1)
+    chk "constant gradient second coordinate is zero" (same (eq.rat gz 1 0 1) 1)
+    chk "constant gradient retains supplied input support" (same (wsp.numeric.support.has gz wp) 1)
+    chk "constant gradient has exactly the supplied support" (same (wsp.numeric.support.count gz) 1)
     sf = wsp.numeric.cast 3 0 supplied
     gf = wsp.grad.grad literal sf
-    chk "constant gradient of floating input remains rational" (same (wsp.numeric.dtypeof gf) 0)
-    chk "constant floating gradient retains supplied input support" (same (wsp.numeric.supporthas gf wp) 1)
+    chk "constant gradient of floating input remains rational" (same (wsp.numeric.data.type.of gf) 0)
+    chk "constant floating gradient retains supplied input support" (same (wsp.numeric.support.has gf wp) 1)
     ca = wsp.numeric.lit 0 0 "" "0"
     cd = wsp.numeric.lit 0 0 "" "7"
-    cp = wsp.numeric.premiseover "wsconf3 captured constant premise" cd
+    cp = wsp.numeric.premise.over "wsconf3 captured constant premise" cd
     ce = wsp.numeric.event ca cd cp
-    cr = wsp.numeric.revision ca (itext ce) ""
+    cr = wsp.numeric.revision ca (int.text ce) ""
     capture = wsp.numeric.total cr
     constant = wsp.grad.constant capture
     gc = wsp.grad.grad constant supplied
-    chk "captured constant gradient is zero" (same (eqrat gc 0 0 1) 1)
-    chk "captured constant gradient retains input support" (same (wsp.numeric.supporthas gc wp) 1)
-    chk "captured constant gradient retains captured support" (same (wsp.numeric.supporthas gc cp) 1)
-    chk "captured constant gradient has both supports" (same (wsp.numeric.supportcount gc) 2)
-    training = wsp.numeric.premiseover "wsconf3 constant gradient training premise" za
+    chk "captured constant gradient is zero" (same (eq.rat gc 0 0 1) 1)
+    chk "captured constant gradient retains input support" (same (wsp.numeric.support.has gc wp) 1)
+    chk "captured constant gradient retains captured support" (same (wsp.numeric.support.has gc cp) 1)
+    chk "captured constant gradient has both supports" (same (wsp.numeric.support.count gc) 2)
+    training = wsp.numeric.premise.over "wsconf3 constant gradient training premise" za
     learned = wsp.numeric.event za gc training
-    lr = wsp.numeric.revision za (itext learned) ""
+    lr = wsp.numeric.revision za (int.text learned) ""
     chk "constant gradient can learn while support is live" (ge learned 1)
-    chk "constant gradient learned event begins live" (same (wsp.numeric.livecount lr) 1)
+    chk "constant gradient learned event begins live" (same (wsp.numeric.live.count lr) 1)
     chk "constant supplied input withdrawal commits" (same (wsp.agent.withdraw wp) 1)
-    chk "constant gradient retains historical numeric zero" (same (eqrat gc 1 0 1) 1)
+    chk "constant gradient retains historical numeric zero" (same (eq.rat gc 1 0 1) 1)
     chk "constant gradient is no longer current" (same (wsp.numeric.usable gc) 0)
-    chk "constant gradient learned event retracts with input" (same (wsp.numeric.livecount lr) 0)
+    chk "constant gradient learned event retracts with input" (same (wsp.numeric.live.count lr) 0)
     chk "constant gradient cannot launder withdrawn input into learning" (same (wsp.numeric.event za gc training) -17)
     chk "constant independent zero still learns" (ge (wsp.numeric.event za za training) 1)
     empty = wsp.numeric.lit 0 0 "0,3" ""
-    ep = wsp.numeric.premiseover "wsconf3 empty input premise" empty
+    ep = wsp.numeric.premise.over "wsconf3 empty input premise" empty
     ee = wsp.numeric.event empty empty ep
-    er = wsp.numeric.revision empty (itext ee) ""
+    er = wsp.numeric.revision empty (int.text ee) ""
     es = wsp.numeric.total er
     eg = wsp.grad.grad literal es
     chk "empty constant gradient constructs" (ge eg 1)
-    chk "empty constant gradient preserves rank" (same (wsp.numeric.rankof eg) 2)
-    chk "empty constant gradient preserves empty shape" (same (wsp.numeric.cardof eg) 0)
-    chk "empty constant gradient retains input support" (same (wsp.numeric.supporthas eg ep) 1)
+    chk "empty constant gradient preserves rank" (same (wsp.numeric.rank.of eg) 2)
+    chk "empty constant gradient preserves empty shape" (same (wsp.numeric.card.of eg) 0)
+    chk "empty constant gradient retains input support" (same (wsp.numeric.support.has eg ep) 1)
     chk "empty input withdrawal commits" (same (wsp.agent.withdraw ep) 1)
     chk "empty constant gradient is no longer current" (same (wsp.numeric.usable eg) 0)
     line = "grad vector: "
-    line = appv line (itext bc.ok)
+    line = appv line (int.text bc.ok)
     line = appv line " ok / "
-    line = appv line (itext bc.bad)
+    line = appv line (int.text bc.bad)
     line = appv line " FAIL"
     print line
-    after u:unit =
-        print "FAIL"
-        1
-    accept u:unit =
+    branch u:unit =
         print "PASS"
         0
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,same bc.bad 0)) nil
+    then u:unit =
+        print "FAIL"
+        1
+    if (same bc.bad 0) (branch nil) (then nil)
 
 os.exit (run nil)

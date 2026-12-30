@@ -34,14 +34,14 @@ state = entries (("fails",0),("seq",0),("off",0))
 cur = items nil
 pay = items nil
 expect cond:bool label:str :: i64 =
-    after u:unit =
+    branch u:unit =
         state.fails = state.fails + 1
         print ("FAIL " .. label)
         1
-    (bool.elim ((u:unit = after nil),(u:unit = 1),cond)) nil
+    if cond 1 (branch nil)
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         s = ""
         n = v
         keep state =
@@ -55,8 +55,7 @@ digits v:i64 :: str =
             (s,n)
         s,n = (s,n) :: iterate keep step
         s
-        # A fresh case: an empty event list.
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
 fresh:i64 =
     state.off = cur:len
@@ -84,28 +83,22 @@ publish r:i64 outd:str :: i64 =
 
 resolve:i64 =
     s = 0
-    i = state.off + 1
-    keep state =
-        s,i = state
-        le i cur:len
-    step state =
-        s,i = state
+    step s i =
         r = cur i
-        s = bool.elim (s,s + pay r,same (wsp.agent.stands r) 1)
-        i = i + 1
-        (s,i)
-    s,i = (s,i) :: iterate keep step
+        s = if (same (wsp.agent.stands r) 1) (s + pay r) s
+        s
+    s = range (state.off + 1) cur:len :: fold s step
     s
     # ── A one-tensor binary32 model file (for R16) ────────────────
 
 fb = entries ("bytes",items nil)
-fput v:i64 :: i64 =
+field.put v:i64 :: i64 =
     fb.bytes ((fb.bytes:len) + 1) = v & 255
     1
 
 fw.hex v:i64 :: i64 =
-    fput v
-    fput (v >> 8)
+    field.put v
+    field.put (v >> 8)
     1
 
 fw.half v:i64 :: i64 =
@@ -118,17 +111,12 @@ fw.wide v:i64 :: i64 =
     fw.half ((v >> 32) & 4294967295)
     1
 
-fwtext s:str :: i64 =
+field.wt.ext s:str :: i64 =
     fw.wide s:len
-    i = 1
-    step i =
-        fput (s:byte i)
-        i = i + 1
-        i
-    i = i :: iterate (i = le i s:len) step
+    range 1 s:len :: each (i = field.put (s:byte i))
     1
 
-fpack:str =
+field.pack:str =
     out = items nil
     step b =
         out ((out:len) + 1) = b:char
@@ -138,15 +126,15 @@ fpack:str =
     fb.bytes = items nil
     s
 
-fpad:i64 =
-    nil :: iterate (u:unit = differ ((fb.bytes:len) % 32) 0) (u:unit = fput 0)
+field.pad:i64 =
+    nil :: iterate (u:unit = differ ((fb.bytes:len) % 32) 0) (u:unit = field.put 0)
     1
 
-fmeta:i64 =
-    fwtext "general.architecture"
+field.meta:i64 =
+    field.wt.ext "general.architecture"
     fw.half 8
-    fwtext "retract"
-    fwtext "tokenizer.ggml.tokens"
+    field.wt.ext "retract"
+    field.wt.ext "tokenizer.ggml.tokens"
     fw.half 9
     fw.half 8
     fw.wide 0
@@ -159,15 +147,15 @@ file.one word:i64 :: str =
     fw.half 3
     fw.wide 1
     fw.wide 2
-    fmeta nil
-    fwtext "w"
+    field.meta nil
+    field.wt.ext "w"
     fw.half 1
     fw.wide 1
     fw.half 0
     fw.wide 0
-    fpad nil
+    field.pad nil
     fw.half word
-    fpack nil
+    field.pack nil
 
 run:i64 =
     wsp.agent.init nil
@@ -179,10 +167,10 @@ run:i64 =
     fourteen = wsp.agent.premise "retract battery fourteen first" 1
     q = wsp.agent.premise "retract battery fourteen second" 1
     a = mk 1
-    wsp.agent.citeadd a fourteen 2 0
+    wsp.agent.cite.add a fourteen 2 0
     fin a
     b = mk 10
-    wsp.agent.citeadd b q 2 0
+    wsp.agent.cite.add b q 2 0
     fin b
     expect (same (resolve nil) 11) "r14 both updates apply"
     expect (same (wsp.agent.withdraw fourteen) 1) "r14 withdraw first"
@@ -201,11 +189,11 @@ run:i64 =
     fifteen = wsp.agent.premise "retract battery fifteen basis" 1
     first = wsp.agent.premise "retract battery fifteen second" 1
     e = mk -2
-    wsp.agent.citeadd e fifteen 2 0
+    wsp.agent.cite.add e fifteen 2 0
     fin e
     second = mk -1
-    wsp.agent.citeadd second first 2 0
-    wsp.agent.citeadd second (wsp.agent.recid e) 3 0
+    wsp.agent.cite.add second first 2 0
+    wsp.agent.cite.add second (wsp.agent.rec.id e) 3 0
     fin second
     expect (same (4 + resolve nil) 1) "r15 resolved value is one half"
     expect (same (wsp.agent.withdraw fifteen) 1) "r15 withdraw basis"
@@ -218,13 +206,13 @@ run:i64 =
     fresh nil
     seventeen = wsp.agent.premise "retract battery seventeen shared" 1
     third = mk 1
-    wsp.agent.citeadd third seventeen 2 0
+    wsp.agent.cite.add third seventeen 2 0
     fin third
     c = mk 0
-    wsp.agent.citeadd c (wsp.agent.recid third) 3 0
+    wsp.agent.cite.add c (wsp.agent.rec.id third) 3 0
     fin c
     fourth = mk 0
-    wsp.agent.citeadd fourth (wsp.agent.recid third) 3 0
+    wsp.agent.cite.add fourth (wsp.agent.rec.id third) 3 0
     fin fourth
     expect (same (wsp.agent.stands c) 1) "r17 first consumer stands"
     expect (same (wsp.agent.stands fourth) 1) "r17 second consumer stands"
@@ -241,12 +229,12 @@ run:i64 =
     eighteen = wsp.agent.premise "retract battery eighteen first" 1
     fifth = wsp.agent.premise "retract battery eighteen second" 1
     sixth = mk 1
-    wsp.agent.citeadd sixth eighteen 2 0
+    wsp.agent.cite.add sixth eighteen 2 0
     fin sixth
     seventh = mk 1
-    wsp.agent.citeadd seventh fifth 2 0
+    wsp.agent.cite.add seventh fifth 2 0
     fin seventh
-    expect (differ (wsp.agent.recid sixth) (wsp.agent.recid seventh)) "r18 equal payloads are distinct events"
+    expect (differ (wsp.agent.rec.id sixth) (wsp.agent.rec.id seventh)) "r18 equal payloads are distinct events"
     expect (same (resolve nil) 2) "r18 both events apply"
     expect (same (wsp.agent.withdraw eighteen) 1) "r18 withdraw first"
     expect (same (wsp.agent.stands seventh) 1) "r18 other event stands"
@@ -256,14 +244,14 @@ run:i64 =
     # still read (the historical view), current use rejects it
     # (a record citing it does not stand).
     nineteen = wsp.agent.file 9 8 0 0 0 0 2 2 0 "spare"
-    h = wsp.agent.seatfile 3 nineteen "" 2 0
+    h = wsp.agent.seat.file 3 nineteen "" 2 0
     expect (h > 0) "r19 seating admitted"
-    wsp.agent.setvals h 9 8 0 0 0 0 2
+    wsp.agent.set.vals h 9 8 0 0 0 0 2
     fresh nil
     p = wsp.agent.premise "retract battery nineteen version" 1
     v = mk 0
-    wsp.agent.citeadd v p 2 0
-    wsp.agent.citeadd v (wsp.agent.sdigest h) 4 0
+    wsp.agent.cite.add v p 2 0
+    wsp.agent.cite.add v (wsp.agent.state.digest h) 4 0
     fin v
     expect (same (wsp.agent.stands v) 1) "r19 version stands"
     expect (same (wsp.agent.withdraw p) 1) "r19 withdraw premise"
@@ -271,7 +259,7 @@ run:i64 =
     expect (same (wsp.agent.get h 0) 9) "r19 history reads first"
     expect (same (wsp.agent.get h 1) 8) "r19 history reads second"
     u = mk 0
-    wsp.agent.citeadd u (wsp.agent.recid v) 3 0
+    wsp.agent.cite.add u (wsp.agent.rec.id v) 3 0
     fin u
     expect (same (wsp.agent.stands u) 0) "r19 current use of the stale version rejects"
     # ── R20: a zero-valued event changes the trace ───────────
@@ -282,13 +270,13 @@ run:i64 =
     twenty = wsp.agent.premise "retract battery twenty zero" 1
     eighth = wsp.agent.premise "retract battery twenty control" 1
     z = mk 0
-    wsp.agent.citeadd z twenty 2 0
+    wsp.agent.cite.add z twenty 2 0
     fin z
     ninth = mk 5
-    wsp.agent.citeadd ninth (wsp.agent.recid z) 3 0
+    wsp.agent.cite.add ninth (wsp.agent.rec.id z) 3 0
     fin ninth
     tenth = mk 5
-    wsp.agent.citeadd tenth eighth 2 0
+    wsp.agent.cite.add tenth eighth 2 0
     fin tenth
     expect (same (resolve nil) 10) "r20 resolution before withdrawal"
     expect (same (wsp.agent.withdraw twenty) 1) "r20 withdraw zero event"
@@ -303,7 +291,7 @@ run:i64 =
     fresh nil
     alpha = wsp.agent.premise "retract battery twentyone condition" 2
     prior = mk 7
-    wsp.agent.citeadd prior alpha 2 0
+    wsp.agent.cite.add prior alpha 2 0
     fin prior
     expect (same (resolve nil) 7) "r21 event applies under its condition"
     expect (same (wsp.agent.withdraw alpha) 1) "r21 withdraw condition"
@@ -317,21 +305,15 @@ run:i64 =
     fresh nil
     eleven = wsp.agent.premise "retract battery eleven root" 1
     prev = mk 0
-    wsp.agent.citeadd prev eleven 2 0
+    wsp.agent.cite.add prev eleven 2 0
     fin prev
-    k = 2
-    keep state =
-        prev,k = state
-        le k 12
-    step state =
-        prev,k = state
+    step prev k =
         nx = mk 0
-        wsp.agent.citeadd nx (wsp.agent.recid prev) 3 0
+        wsp.agent.cite.add nx (wsp.agent.rec.id prev) 3 0
         fin nx
         prev = nx
-        k = k + 1
-        (prev,k)
-    prev,k = (prev,k) :: iterate keep step
+        prev
+    prev = range 2 12 :: fold prev step
     expect (same (wsp.agent.stands prev) 1) "r11 chain stands whole"
     expect (same (wsp.agent.withdraw eleven) 1) "r11 withdraw root"
     expect (same (wsp.agent.stands prev) 0) "r11 the twelfth record falls with the root"
@@ -344,16 +326,16 @@ run:i64 =
     gamma = wsp.agent.premise "retract battery twentythree premise" 1
     out = compiler.digest.sha.full "retract battery twentythree payload"
     next = mk 0
-    wsp.agent.citeadd next gamma 2 0
+    wsp.agent.cite.add next gamma 2 0
     publish next out
     other = mk 0
-    wsp.agent.citeadd other gamma 2 0
+    wsp.agent.cite.add other gamma 2 0
     publish other out
-    expect (same (wsp.agent.recid next) (wsp.agent.recid other)) "r23 identical form is the same event"
+    expect (same (wsp.agent.rec.id next) (wsp.agent.rec.id other)) "r23 identical form is the same event"
     d = mk 0
-    wsp.agent.citeadd d gamma 2 0
+    wsp.agent.cite.add d gamma 2 0
     publish d (compiler.digest.sha.full "retract battery twentythree other payload")
-    expect (differ (wsp.agent.recid d) (wsp.agent.recid next)) "r23 a different output is a different event"
+    expect (differ (wsp.agent.rec.id d) (wsp.agent.rec.id next)) "r23 a different output is a different event"
     # ── R24: an old bundle in a world that withdrew ──────────
     # The bundle was recorded while both premises stood. It
     # loads whole in the receiving world (historical validity:
@@ -365,10 +347,10 @@ run:i64 =
     delta = wsp.agent.premise "retract battery twentyfour fallen" 1
     extra = wsp.agent.premise "retract battery twentyfour standing" 1
     x = mk 3
-    wsp.agent.citeadd x delta 2 0
+    wsp.agent.cite.add x delta 2 0
     fin x
     y = mk 4
-    wsp.agent.citeadd y extra 2 0
+    wsp.agent.cite.add y extra 2 0
     fin y
     expect (same (resolve nil) 7) "r24 resolution before the bundle"
     bundle = wsp.agent.store nil
@@ -380,7 +362,7 @@ run:i64 =
     expect (same (wsp.agent.stands x) 0) "r24 current use rejects the dependent record"
     expect (same (wsp.agent.stands y) 1) "r24 the independent record stands"
     inner = mk 3
-    wsp.agent.citeadd inner extra 2 0
+    wsp.agent.cite.add inner extra 2 0
     fin inner
     expect (same (wsp.agent.stands inner) 1) "r24 repair stands"
     expect (same (resolve nil) 7) "r24 repaired resolution"
@@ -399,13 +381,13 @@ run:i64 =
     fresh nil
     hex = wsp.agent.premise "retract battery sixteen premise" 1
     outer = mk 0
-    wsp.agent.citeadd outer hex 2 0
+    wsp.agent.cite.add outer hex 2 0
     fin outer
     expect (same (ml.space.seat fb) 1) "r16 seat the learned table"
     vb = ml.space.derive 1 "sixteen learned"
     expect (same vb 9007199254740992.0) "r16 learned value is 2^53"
     got = va
-    got = bool.elim (got,vb,same (wsp.agent.stands outer) 1)
+    got = if (same (wsp.agent.stands outer) 1) vb got
     expect (same got 9007199254740992.0) "r16 standing resolution is the learned value"
     sub = (va + vb) - vb
     expect (same sub 0.0) "r16 subtraction loses the one"
@@ -413,16 +395,14 @@ run:i64 =
     expect (same (wsp.agent.withdraw hex) 1) "r16 withdraw premise"
     expect (same (wsp.agent.stands outer) 0) "r16 event falls"
     got = va
-    got = bool.elim (got,vb,same (wsp.agent.stands outer) 1)
+    got = if (same (wsp.agent.stands outer) 1) vb got
     expect (same got 1.0) "r16 reconstruction returns exactly one"
-    after u:unit =
-        print "retract battery: PASS"
-        0
-    accept u:unit =
+    branch u:unit =
         print ("retract battery: FAIL " .. digits state.fails)
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,state.fails > 0)) nil
+    then u:unit =
+        print "retract battery: PASS"
+        0
+    if (state.fails > 0) (branch nil) (then nil)
 
 os.exit (run nil)

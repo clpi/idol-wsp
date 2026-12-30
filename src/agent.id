@@ -40,61 +40,61 @@
 # output statement.
 own = items nil
 bld = entries ("bytes",items nil)
-srole = items nil
-sdig = items nil
+state.role = items nil
+state.dig = items nil
 swd = items nil
 slrn = items nil
 sflen = items nil
-soff = items nil
-slen = items nil
-sdim = items nil
-sgen = items nil
+state.off = items nil
+state.len = items nil
+state.dim = items nil
+state.gen = items nil
 doff = items nil
-sval = items nil
-pdig = items nil
-pkind = items nil
+state.val = items nil
+pack.dig = items nil
+pack.kind = items nil
 pwd = items nil
-pgen = items nil
-poff = items nil
-rkind = items nil
-rstep = items nil
+pack.gen = items nil
+pack.off = items nil
+rat.kind = items nil
+rat.step = items nil
 rch = items nil
-rscore = items nil
+rat.score = items nil
 rrstart = items nil
 rrlen = items nil
 rrbytes = items nil
 rout = items nil
-ridbytes = items nil
-rgen = items nil
-roff = items nil
+rid.bytes = items nil
+rat.gen = items nil
+rat.off = items nil
 ooff = items nil
 sealed = items nil
-vmark = items nil
-vpath = items nil
-vedge = items nil
-vacc = items nil
+val.mark = items nil
+val.path = items nil
+val.edge = items nil
+val.acc = items nil
 vverd = items nil
 coff = items nil
-cnum = items nil
-cbytes = items nil
-ckind = items nil
+char.num = items nil
+char.bytes = items nil
+char.kind = items nil
 crow = items nil
-resstart = items nil
+res.start = items nil
 res.len = items nil
-resbytes = items nil
+res.bytes = items nil
 cnstart = items nil
 cnlen = items nil
 cnbytes = items nil
-ctstart = items nil
-ctlen = items nil
-ctbytes = items nil
+ct.start = items nil
+ct.len = items nil
+ct.bytes = items nil
 clstart = items nil
 cllen = items nil
 clbytes = items nil
-crstart = items nil
-crlen = items nil
-crbytes = items nil
-cgen = items nil
+cr.start = items nil
+cr.len = items nil
+cr.bytes = items nil
+char.gen = items nil
 actt = items nil
 curt = items nil
 f.zero = items nil
@@ -106,305 +106,191 @@ pln = items nil
 # table per book, integer offset tables beside it; the book
 # selector keeps one pair of faces for all ten books)
 putb book:i64 b:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    after u:unit =
-                        after u:unit =
-                            after u:unit =
-                                after u:unit =
-                                    after u:unit =
-                                        after u:unit =
-                                            pdig ((pdig:len) + 1) = b
-                                            pdig:len
-                                        accept u:unit =
-                                            ridbytes ((ridbytes:len) + 1) = b
-                                            ridbytes:len
-                                        reject u:unit =
-                                            after nil
-                                        (bool.elim (reject,accept,core.same book 10)) nil
-                                    accept u:unit =
-                                        crbytes ((crbytes:len) + 1) = b
-                                        crbytes:len
-                                    reject u:unit =
-                                        after nil
-                                    (bool.elim (reject,accept,core.same book 9)) nil
-                                accept u:unit =
-                                    clbytes ((clbytes:len) + 1) = b
-                                    clbytes:len
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,core.same book 8)) nil
-                            accept u:unit =
-                                ctbytes ((ctbytes:len) + 1) = b
-                                ctbytes:len
-                            reject u:unit =
-                                after nil
-                            (bool.elim (reject,accept,core.same book 7)) nil
-                        accept u:unit =
-                            cnbytes ((cnbytes:len) + 1) = b
-                            cnbytes:len
-                        reject u:unit =
-                            after nil
-                        (bool.elim (reject,accept,core.same book 6)) nil
-                    accept u:unit =
-                        resbytes ((resbytes:len) + 1) = b
-                        resbytes:len
-                    reject u:unit =
-                        after nil
-                    (bool.elim (reject,accept,core.same book 5)) nil
-                accept u:unit =
-                    rout ((rout:len) + 1) = b
-                    rout:len
-                reject u:unit =
-                    after nil
-                (bool.elim (reject,accept,core.same book 4)) nil
-            accept u:unit =
-                cbytes ((cbytes:len) + 1) = b
-                cbytes:len
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,core.same book 3)) nil
-        accept u:unit =
-            rrbytes ((rrbytes:len) + 1) = b
-            rrbytes:len
-        reject u:unit =
-            after nil
-        (bool.elim (reject,accept,core.same book 2)) nil
-    accept u:unit =
-        sdig ((sdig:len) + 1) = b
-        sdig:len
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,core.same book 1)) nil
+    branch u:unit =
+        state.dig ((state.dig:len) + 1) = b
+        state.dig:len
+    then u:unit =
+        rrbytes ((rrbytes:len) + 1) = b
+        rrbytes:len
+    other u:unit =
+        char.bytes ((char.bytes:len) + 1) = b
+        char.bytes:len
+    rest u:unit =
+        rout ((rout:len) + 1) = b
+        rout:len
+    follow u:unit =
+        res.bytes ((res.bytes:len) + 1) = b
+        res.bytes:len
+    tail u:unit =
+        cnbytes ((cnbytes:len) + 1) = b
+        cnbytes:len
+    handle u:unit =
+        ct.bytes ((ct.bytes:len) + 1) = b
+        ct.bytes:len
+    resolve u:unit =
+        clbytes ((clbytes:len) + 1) = b
+        clbytes:len
+    decide u:unit =
+        cr.bytes ((cr.bytes:len) + 1) = b
+        cr.bytes:len
+    pick u:unit =
+        rid.bytes ((rid.bytes:len) + 1) = b
+        rid.bytes:len
+    select u:unit =
+        pack.dig ((pack.dig:len) + 1) = b
+        pack.dig:len
+    if (core.same book 1) (branch nil) (if (core.same book 2) (then nil) (if (core.same book 3) (other nil) (if (core.same book 4) (rest nil) (if (core.same book 5) (follow nil) (if (core.same book 6) (tail nil) (if (core.same book 7) (handle nil) (if (core.same book 8) (resolve nil) (if (core.same book 9) (decide nil) (if (core.same book 10) (pick nil) (select nil))))))))))
 
 getb book:i64 at:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    after u:unit =
-                        after u:unit =
-                            after u:unit =
-                                after u:unit =
-                                    after u:unit =
-                                        after u:unit =
-                                            pdig at
-                                        (bool.elim ((u:unit = after nil),(u:unit = ridbytes at),core.same book 10)) nil
-                                    (bool.elim ((u:unit = after nil),(u:unit = crbytes at),core.same book 9)) nil
-                                (bool.elim ((u:unit = after nil),(u:unit = clbytes at),core.same book 8)) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = ctbytes at),core.same book 7)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = cnbytes at),core.same book 6)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = resbytes at),core.same book 5)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = rout at),core.same book 4)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = cbytes at),core.same book 3)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = rrbytes at),core.same book 2)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = sdig at),core.same book 1)) nil
+    if (core.same book 1) (state.dig at) (if (core.same book 2) (rrbytes at) (if (core.same book 3) (char.bytes at) (if (core.same book 4) (rout at) (if (core.same book 5) (res.bytes at) (if (core.same book 6) (cnbytes at) (if (core.same book 7) (ct.bytes at) (if (core.same book 8) (clbytes at) (if (core.same book 9) (cr.bytes at) (if (core.same book 10) (rid.bytes at) (pack.dig at))))))))))
 
-wtext book:i64 s:str :: i64 =
-    j = 1
-    step j =
-        putb book (s:byte j)
-        j = j + 1
-        j
-    j = j :: iterate (j = le j s:len) step
+word.text book:i64 s:str :: i64 =
+    range 1 s:len :: each (j = putb book (s:byte j))
     s:len
 
 piece book:i64 off:i64 len:i64 :: str =
     out = ""
-    j = 0
-    keep state =
-        out,j = state
-        j < len
-    step state =
-        out,j = state
+    advance out j =
         b = getb book ((off + j) + 1)
         out = out .. (b:char)
-        j = j + 1
-        (out,j)
-    out,j = (out,j) :: iterate keep step
+        out
+    out = range 0 (len - 1) :: fold out advance
     out
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n:i64 = v
-        keep state =
-            out,n = state
+        keep tuple =
+            out,n = tuple
             n > 0
-        step state =
-            out,n = state
+        advance tuple =
+            out,n = tuple
             out = ("0123456789":sub ((n % 10) + 1) ((n % 10) + 1)) .. out
             n = n // 10
             (out,n)
-        out,n = (out,n) :: iterate keep step
+        out,n = (out,n) :: iterate keep advance
         out
-        # ---- the seating builder: one tensor per file, through the
-        # substrate admission route (the fixture contract's shape)
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),core.same v 0)) nil
+    if (core.same v 0) "0" (branch nil)
 
-bput b:i64 :: i64 =
+byte.put b:i64 :: i64 =
     bld.bytes ((bld.bytes:len) + 1) = b
     bld.bytes:len
 
 bw.hex n:i64 :: i64 =
-    bput (n & 255)
-    bput ((n >> 8) & 255)
+    byte.put (n & 255)
+    byte.put ((n >> 8) & 255)
     0
 
 bw.half n:i64 :: i64 =
     v = n
-    i = 1
-    keep state =
-        v,i = state
-        le i 4
-    step state =
-        v,i = state
-        bput (v & 255)
+    advance v i =
+        byte.put (v & 255)
         v = v >> 8
-        i = i + 1
-        (v,i)
-    v,i = (v,i) :: iterate keep step
+        v
+    v = range 1 4 :: fold v advance
     0
 
 bw.wide n:i64 :: i64 =
     v = n
-    i = 1
-    keep state =
-        v,i = state
-        le i 8
-    step state =
-        v,i = state
-        bput (v & 255)
+    advance v i =
+        byte.put (v & 255)
         v = v >> 8
-        i = i + 1
-        (v,i)
-    v,i = (v,i) :: iterate keep step
+        v
+    v = range 1 8 :: fold v advance
     0
 
-bwtext s:str :: i64 =
+byte.wt.ext s:str :: i64 =
     bw.wide s:len
-    i = 1
-    step i =
-        bput (s:byte i)
-        i = i + 1
-        i
-    i = i :: iterate (i = le i s:len) step
+    range 1 s:len :: each (i = byte.put (s:byte i))
     0
 
-bpack:str =
+byte.pack:str =
     chars = items nil
-    step b =
+    advance b =
         chars ((chars:len) + 1) = b:char
         chars
-    bld.bytes :: each step
+    bld.bytes :: each advance
     chars:concat
 
-bpad:i64 =
-    nil :: iterate (u:unit = differ ((bld.bytes:len) % 32) 0) (u:unit = bput 0)
+byte.pad:i64 =
+    nil :: iterate (u:unit = differ ((bld.bytes:len) % 32) 0) (u:unit = byte.put 0)
     0
 
-bmeta:i64 =
-    bwtext "general.architecture"
+byte.meta:i64 =
+    byte.wt.ext "general.architecture"
     bw.half 4
     bw.half 7
-    bwtext "tokenizer.ggml.tokens"
+    byte.wt.ext "tokenizer.ggml.tokens"
     bw.half 9
     bw.half 8
     bw.wide 3
-    bwtext "a"
-    bwtext "b"
-    bwtext "c"
+    byte.wt.ext "a"
+    byte.wt.ext "b"
+    byte.wt.ext "c"
     0
 
 f.wide.of v:i64 :: f64 =
     r:f64 = 0.0
     i = 0
-    decide u:unit =
-        accept u:unit =
-            keep state =
-                r,i = state
-                i < v
-            step state =
-                r,i = state
-                r = r + 1.0
-                i = i + 1
-                (r,i)
-            r,i = (r,i) :: iterate keep step
-            (r,i)
-        reject u:unit =
-            keep state =
-                r,i = state
-                i > v
-            step state =
-                r,i = state
-                r = r - 1.0
-                i = i - 1
-                (r,i)
-            r,i = (r,i) :: iterate keep step
-            (r,i)
-        (bool.elim (reject,accept,ge v 0)) nil
-    r,i = decide nil
+    branch u:unit =
+        r = range i (v - 1) :: fold r (r i = r + 1.0)
+        r
+    then u:unit =
+        r = range i (v + 1) -1 :: fold r (r i = r - 1.0)
+        r
+    r = if (ge v 0) (branch nil) (then nil)
     r
 
 word v:i64 :: i64 =
     fv:f64 = f.wide.of v
-    after u:unit =
+    branch u:unit =
         sign = 0
         m:f64 = fv
-        decide u:unit =
-            accept u:unit =
-                sign = 1
-                m = 0.0 - m
-                (sign,m)
-            reject u:unit =
-                (sign,m)
-            (bool.elim (reject,accept,m < 0.0)) nil
-        sign,m = decide nil
+        then u:unit =
+            sign = 1
+            m = 0.0 - m
+            (sign,m)
+        sign,m = if (m < 0.0) (then nil) (sign,m)
         e = 0
-        keep state =
-            m,e = state
+        keep tuple =
+            m,e = tuple
             ge m 2.0
-        step state =
-            m,e = state
+        advance tuple =
+            m,e = tuple
             m = m / 2.0
             e = e + 1
             (m,e)
-        m,e = (m,e) :: iterate keep step
-        more tuple =
-            m,e = tuple
+        m,e = (m,e) :: iterate keep advance
+        more carry =
+            m,e = carry
             m < 1.0
-        advance tuple =
-            m,e = tuple
+        update carry =
+            m,e = carry
             m = m * 2.0
             e = e - 1
             (m,e)
-        m,e = (m,e) :: iterate more advance
+        m,e = (m,e) :: iterate more update
         frac:f64 = (m - 1.0) * 8388608.0
         fi = 0
         bit:f64 = 4194304.0
         rem:f64 = frac
-        live pack =
-            fi,rem,bit = pack
+        live first =
+            fi,rem,bit = first
             ge bit 1.0
-        update pack =
-            fi,rem,bit = pack
+        apply first =
+            fi,rem,bit = first
             fi = fi * 2
-            decide u:unit =
-                accept u:unit =
-                    rem = rem - bit
-                    fi = fi + 1
-                    (rem,fi)
-                reject u:unit =
-                    (rem,fi)
-                (bool.elim (reject,accept,ge rem bit)) nil
-            rem,fi = decide nil
+            other u:unit =
+                rem = rem - bit
+                fi = fi + 1
+                (rem,fi)
+            rem,fi = if (ge rem bit) (other nil) (rem,fi)
             bit = bit / 2.0
             (fi,rem,bit)
-        fi,rem,bit = (fi,rem,bit) :: iterate live update
+        fi,rem,bit = (fi,rem,bit) :: iterate live apply
         ((sign * 2147483648) + ((e + 127) * 8388608)) + fi
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same fv 0.0)) nil
+    if (core.same fv 0.0) 0 (branch nil)
 
 file a:i64 b:i64 c:i64 d:i64 e:i64 first:i64 n:i64 one:i64 two:i64 name:str :: str =
     vals = items nil
@@ -419,28 +305,21 @@ file a:i64 b:i64 c:i64 d:i64 e:i64 first:i64 n:i64 one:i64 two:i64 name:str :: s
     bw.half 3
     bw.wide 1
     bw.wide 2
-    bmeta nil
-    bwtext name
-    decide u:unit =
-        accept u:unit =
-            bw.half 1
-            bw.wide one
-        reject u:unit =
-            bw.half 2
-            bw.wide one
-            bw.wide two
-        (bool.elim (reject,accept,core.same two 0)) nil
-    decide nil
+    byte.meta nil
+    byte.wt.ext name
+    branch u:unit =
+        bw.half 1
+        bw.wide one
+    then u:unit =
+        bw.half 2
+        bw.wide one
+        bw.wide two
+    if (core.same two 0) (branch nil) (then nil)
     bw.half 0
     bw.wide 0
-    bpad nil
-    j = 1
-    step j =
-        bw.half (word (vals j))
-        j = j + 1
-        j
-    j = j :: iterate (j = le j n) step
-    bpack nil
+    byte.pad nil
+    range 1 n :: each (j = bw.half (word (vals j)))
+    byte.pack nil
 
 filecsv csv:str n:i64 one:i64 two:i64 name:str :: str =
     split csv 44 1
@@ -449,130 +328,100 @@ filecsv csv:str n:i64 one:i64 two:i64 name:str :: str =
     bw.half 3
     bw.wide 1
     bw.wide 2
-    bmeta nil
-    bwtext name
-    decide u:unit =
-        accept u:unit =
-            bw.half 1
-            bw.wide one
-        reject u:unit =
-            bw.half 2
-            bw.wide one
-            bw.wide two
-        (bool.elim (reject,accept,core.same two 0)) nil
-    decide nil
+    byte.meta nil
+    byte.wt.ext name
+    branch u:unit =
+        bw.half 1
+        bw.wide one
+    then u:unit =
+        bw.half 2
+        bw.wide one
+        bw.wide two
+    if (core.same two 0) (branch nil) (then nil)
     bw.half 0
     bw.wide 0
-    bpad nil
-    j = 1
-    step j =
-        bw.half (word (vat 1 j))
-        j = j + 1
-        j
-    j = j :: iterate (j = le j n) step
-    bpack nil
+    byte.pad nil
+    range 1 n :: each (j = bw.half (word (vat 1 j)))
+    byte.pack nil
 
 setcsv h:i64 csv:str n:i64 :: i64 =
     split csv 44 1
-    slen h = n
-    j = 1
-    step j =
-        sval ((sval:len) + 1) = vat 1 j
-        j = j + 1
-        j
-    j = j :: iterate (j = le j n) step
+    state.len h = n
+    advance j =
+        state.val ((state.val:len) + 1) = vat 1 j
+        state.val
+    range 1 n :: each advance
     n
     # ---- generations: reset starts a fresh instance by
     # advancing the generation; older entries stay in the
     # tables but no lookup sees them
 
 gen:i64 =
-    after u:unit =
-        own.gen
-    (bool.elim ((u:unit = after nil),(u:unit = 1),core.same own.gen nil)) nil
+    if (core.same own.gen nil) 1 own.gen
 
 looks.zero:i64 =
-    decide u:unit =
-        accept u:unit =
-            own.looks = 0
-            own
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,core.same own.looks nil)) nil
-    decide nil
+    branch u:unit =
+        own.looks = 0
+        own
+    then u:unit =
+        nil
+    if (core.same own.looks nil) (branch nil) (then nil)
     own.looks
 
 act role:i64 :: i64 =
     v = actt role
-    after u:unit =
-        v
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same v nil)) nil
+    if (core.same v nil) 0 v
 
 cur role:i64 :: i64 =
     v = curt role
-    after u:unit =
-        v
-        # ---- seatings
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same v nil)) nil
+    if (core.same v nil) 0 v
 
-sdigest h:i64 :: str = piece 1 (doff h) 64
+state.digest h:i64 :: str = piece 1 (doff h) 64
 
-findseat d:str :: i64 =
+find.seat d:str :: i64 =
     hit = 0
     h = 1
-    walk hit h =
+    scan hit h =
         step u:unit =
             after hit =
                 h = h + 1
-                walk hit h
-            accept u:unit =
-                after hit =
+                scan hit h
+            branch u:unit =
+                rest hit =
                     after hit
-                accept u:unit =
-                    after u:unit =
+                then u:unit =
+                    other u:unit =
                         hit = h
-                        after hit
-                    (bool.elim ((u:unit = after nil),(u:unit = 0),hit > 0)) nil
-                reject u:unit =
-                    after hit
-                (bool.elim (reject,accept,core.same (sdigest h) d)) nil
-            reject u:unit =
-                after hit
-            (bool.elim (reject,accept,core.same (sgen h) (gen nil))) nil
-        done u:unit =
-            hit
-        (bool.elim (done,step,le h srole:len)) nil
-    walk hit h
+                        rest hit
+                    if (hit > 0) 0 (other nil)
+                if (core.same (state.digest h) d) (then nil) (rest hit)
+            if (core.same (state.gen h) (gen nil)) (branch nil) (after hit)
+        if (le h state.role:len) (step nil) hit
+    scan hit h
 
 nseatings:i64 =
     n = 0
-    h = 1
-    keep state =
-        n,h = state
-        le h srole:len
-    step state =
-        n,h = state
-        n = bool.elim (n,n + 1,core.same (sgen h) (gen nil))
-        h = h + 1
-        (n,h)
-    n,h = (n,h) :: iterate keep step
+    advance n h =
+        n = if (core.same (state.gen h) (gen nil)) (n + 1) n
+        n
+    n = range 1 state.role:len :: fold n advance
     n
 
-regseat role:i64 d:str wdv:i64 lrn:i64 flen:i64 one:i64 two:i64 :: i64 =
+reg.seat role:i64 d:str wdv:i64 lrn:i64 len:i64 one:i64 two:i64 :: i64 =
     h = nseatings nil + 1
-    srole h = role
-    doff h = blen 1
-    wtext 1 d
+    state.role h = role
+    doff h = byte.len 1
+    word.text 1 d
     swd h = wdv
     slrn h = lrn
-    sflen h = flen
-    sgen h = gen nil
-    soff h = sval:len
-    slen h = 0
-    sdim h = (one * 100) + two
+    sflen h = len
+    state.gen h = gen nil
+    state.off h = state.val:len
+    state.len h = 0
+    state.dim h = (one * 100) + two
     h
 
-setvals h:i64 a:i64 b:i64 c:i64 d:i64 e:i64 first:i64 n:i64 :: i64 =
+set.vals h:i64 a:i64 b:i64 c:i64 d:i64 e:i64 first:i64 n:i64 :: i64 =
     vals = items nil
     vals 1 = a
     vals 2 = b
@@ -580,101 +429,69 @@ setvals h:i64 a:i64 b:i64 c:i64 d:i64 e:i64 first:i64 n:i64 :: i64 =
     vals 4 = d
     vals 5 = e
     vals 6 = first
-    slen h = n
-    j = 1
-    step j =
-        sval ((sval:len) + 1) = vals j
-        j = j + 1
-        j
-    j = j :: iterate (j = le j n) step
+    state.len h = n
+    advance j =
+        state.val ((state.val:len) + 1) = vals j
+        state.val
+    range 1 n :: each advance
     n
 
-seatfile role:i64 data:str expected:str one:i64 two:i64 :: i64 =
+seat.file role:i64 data:str expected:str one:i64 two:i64 :: i64 =
     r = ml.space.seat data
-    after u:unit =
-        dg = ml.space.digest 1
-        after u:unit =
-            after u:unit =
-                old = cur role
-                h = regseat role dg 0 0 data:len one two
-                decide u:unit =
-                    accept u:unit =
-                        accept u:unit =
-                            accept u:unit =
-                                swd old = 1
-                                swd
-                            reject u:unit =
-                                nil
-                            (bool.elim (reject,accept,core.same (swd old) 0)) nil
-                        reject u:unit =
-                            nil
-                        (bool.elim (reject,accept,differ old h)) nil
-                    reject u:unit =
-                        nil
-                    (bool.elim (reject,accept,old > 0)) nil
-                decide nil
-                curt role = h
-                actt role = h
-                h
-            accept u:unit =
-                after u:unit =
-                    after nil
-                accept u:unit =
-                    own.why = "readback digest"
-                    -2
-                reject u:unit =
-                    after nil
-                (bool.elim (reject,accept,differ dg expected)) nil
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,differ expected "")) nil
-        accept u:unit =
-            own.why = "digest refused"
-            -1
-        reject u:unit =
-            after nil
-        (bool.elim (reject,accept,core.same dg "")) nil
-    accept u:unit =
+    branch u:unit =
         own.why = "seat refused"
         -1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,differ r 1)) nil
+    then u:unit =
+        dg = ml.space.digest 1
+        after u:unit =
+            old = cur role
+            h = reg.seat role dg 0 0 data:len one two
+            other u:unit =
+                rest u:unit =
+                    follow u:unit =
+                        swd old = 1
+                        swd
+                    tail u:unit =
+                        nil
+                    if (core.same (swd old) 0) (follow nil) (tail nil)
+                follow u:unit =
+                    nil
+                if (differ old h) (rest nil) (follow nil)
+            rest u:unit =
+                nil
+            if (old > 0) (other nil) (rest nil)
+            curt role = h
+            actt role = h
+            h
+        other u:unit =
+            own.why = "digest refused"
+            -1
+        rest u:unit =
+            follow u:unit =
+                own.why = "readback digest"
+                -2
+            if (differ dg expected) (follow nil) (after nil)
+        if (core.same dg "") (other nil) (if (differ expected "") (rest nil) (after nil))
+    if (differ r 1) (branch nil) (then nil)
 
 refusal:str =
-    after u:unit =
-        own.why
-        # ---- premises: facts and observations. Identity is the
-        # registration occurrence, not the statement digest: the
-        # digest is the index that finds a statement's occurrences,
-        # and a statement face names the current occurrence through
-        # it. (The machinery ruling, recorded in
-        # research/weight-semantics-conformance-2026-11-08.md: a
-        # digest is an index over canonically compared content,
-        # never the identity; identity is provenance identity.)
-    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same own.why nil)) nil
+    if (core.same own.why nil) "" own.why
 
-npremises:i64 =
+node.premises:i64 =
     n = 0
-    i = 1
-    keep state =
-        n,i = state
-        le i pkind:len
-    step state =
-        n,i = state
-        n = bool.elim (n,n + 1,core.same (pgen i) (gen nil))
-        i = i + 1
-        (n,i)
-    n,i = (n,i) :: iterate keep step
+    advance n i =
+        n = if (core.same (pack.gen i) (gen nil)) (n + 1) n
+        n
+    n = range 1 pack.kind:len :: fold n advance
     n
 
 regprem d:str kind:i64 wdv:i64 :: i64 =
-    i = npremises nil + 1
-    poff i = blen 0
-    wtext 0 d
-    pkind i = kind
+    i = node.premises nil + 1
+    pack.off i = byte.len 0
+    word.text 0 d
+    pack.kind i = kind
     pwd i = wdv
-    pgen i = gen nil
+    pack.gen i = gen nil
     i
 
 premise text:str kind:i64 :: str =
@@ -682,27 +499,17 @@ premise text:str kind:i64 :: str =
     regprem d kind 0
     d
 
-pdigest i:i64 :: str = piece 0 (poff i) 64
+pack.digest i:i64 :: str = piece 0 (pack.off i) 64
 
 findprem d:str :: i64 =
     hit = 0
-    i = 1
-    keep state =
-        hit,i = state
-        le i pkind:len
-    step state =
-        hit,i = state
-        decide u:unit =
-            accept u:unit =
-                hit = bool.elim (hit,i,core.same (pdigest i) d)
-                hit
-            reject u:unit =
-                hit
-            (bool.elim (reject,accept,core.same (pgen i) (gen nil))) nil
-        hit = decide nil
-        i = i + 1
-        (hit,i)
-    hit,i = (hit,i) :: iterate keep step
+    advance hit i =
+        branch u:unit =
+            hit = if (core.same (pack.digest i) d) i hit
+            hit
+        hit = if (core.same (pack.gen i) (gen nil)) (branch nil) hit
+        hit
+    hit = range 1 pack.kind:len :: fold hit advance
     hit
     # ---- occurrence identities: a premise's identity is its
     # registration row in this generation; a seating's identity
@@ -715,180 +522,110 @@ findprem d:str :: i64 =
     # so the identities resolve identically after a load.
 
 num.text v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         s = ""
         n = v
-        keep state =
-            s,n = state
+        keep tuple =
+            s,n = tuple
             n > 0
-        step state =
-            s,n = state
+        advance tuple =
+            s,n = tuple
             d = n % 10
             s = ("0123456789":sub (d + 1) (d + 1)) .. s
             n = n / 10
             (s,n)
-        s,n = (s,n) :: iterate keep step
+        s,n = (s,n) :: iterate keep advance
         s
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),core.same v 0)) nil
+    if (core.same v 0) "0" (branch nil)
 
-idtext tag:str n:i64 :: str =
+id.text tag:str n:i64 :: str =
     s = num.text n
     pad = ""
     pad = pad :: iterate (pad = ((1 + (pad:len)) + (s:len)) < 64) (pad = pad .. "0")
     (tag .. pad) .. s
 
-idnum s:str :: i64 =
+id.num s:str :: i64 =
     n = 0
     i = 2
-    walk n i =
+    scan n i =
         step u:unit =
             b = s:byte i
-            after u:unit =
-                after u:unit =
-                    n = (n * 10) + (b - 48)
-                    i = i + 1
-                    walk n i
-                (bool.elim ((u:unit = after nil),(u:unit = n),b > 57)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = n),b < 48)) nil
-        done u:unit =
-            n
-            # Resolve a citation or a face argument to a premise row:
-            # an occurrence identity names its row; anything else is a
-            # statement digest, resolved through the index to the
-            # statement's current occurrence (the findprem face).
-        (bool.elim (done,step,le i s:len)) nil
-    walk n i
+            branch u:unit =
+                n = (n * 10) + (b - 48)
+                i = i + 1
+                scan n i
+            if (b < 48) n (if (b > 57) n (branch nil))
+        if (le i s:len) (step nil) n
+    scan n i
 
 premrow x:str :: i64 =
-    after k =
-        findprem x
-        # The same resolution for seatings.
-    accept u:unit =
-        after k =
-            after k
-        accept u:unit =
-            k = idnum x
-            after u:unit =
-                0
-            accept u:unit =
-                after u:unit =
-                    after nil
-                accept u:unit =
-                    after u:unit =
-                        after nil
-                    accept u:unit =
-                        after u:unit =
-                            after nil
-                        (bool.elim ((u:unit = after nil),(u:unit = k),core.same (idtext "p" k) x)) nil
-                    reject u:unit =
-                        after nil
-                    (bool.elim (reject,accept,core.same (pgen k) (gen nil))) nil
-                reject u:unit =
-                    after nil
-                (bool.elim (reject,accept,le k pkind:len)) nil
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,ge k 1)) nil
-        reject u:unit =
-            after k
-        (bool.elim (reject,accept,core.same (x:byte 1) 112)) nil
-    reject u:unit =
-        after k
-    (bool.elim (reject,accept,core.same x:len 64)) nil
+    branch u:unit =
+        then u:unit =
+            k = id.num x
+            other u:unit =
+                rest u:unit =
+                    follow u:unit =
+                        if (core.same (id.text "p" k) x) k 0
+                    if (core.same (pack.gen k) (gen nil)) (follow nil) 0
+                if (le k pack.kind:len) (rest nil) 0
+            if (ge k 1) (other nil) 0
+        if (core.same (x:byte 1) 112) (then nil) (findprem x)
+    if (core.same x:len 64) (branch nil) (findprem x)
 
-seatrow x:str :: i64 =
-    after k =
-        findseat x
-        # The identity of a statement's current occurrence (""
-        # when the statement is not registered in this generation).
-    accept u:unit =
-        after k =
-            after k
-        accept u:unit =
-            k = idnum x
-            after u:unit =
-                0
-            accept u:unit =
-                after u:unit =
-                    after nil
-                accept u:unit =
-                    after u:unit =
-                        after nil
-                    accept u:unit =
-                        after u:unit =
-                            after nil
-                        (bool.elim ((u:unit = after nil),(u:unit = k),core.same (idtext "s" k) x)) nil
-                    reject u:unit =
-                        after nil
-                    (bool.elim (reject,accept,core.same (sgen k) (gen nil))) nil
-                reject u:unit =
-                    after nil
-                (bool.elim (reject,accept,le k srole:len)) nil
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,ge k 1)) nil
-        reject u:unit =
-            after k
-        (bool.elim (reject,accept,core.same (x:byte 1) 115)) nil
-    reject u:unit =
-        after k
-    (bool.elim (reject,accept,core.same x:len 64)) nil
+seat.row x:str :: i64 =
+    branch u:unit =
+        then u:unit =
+            k = id.num x
+            other u:unit =
+                rest u:unit =
+                    follow u:unit =
+                        if (core.same (id.text "s" k) x) k 0
+                    if (core.same (state.gen k) (gen nil)) (follow nil) 0
+                if (le k state.role:len) (rest nil) 0
+            if (ge k 1) (other nil) 0
+        if (core.same (x:byte 1) 115) (then nil) (find.seat x)
+    if (core.same x:len 64) (branch nil) (find.seat x)
 
-premiseid d:str :: str =
+premise.id d:str :: str =
     pi = findprem d
-    after u:unit =
-        idtext "p" pi
-        # The identity of a seating occurrence.
-    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same pi 0)) nil
+    if (core.same pi 0) "" (id.text "p" pi)
 
-seatid h:i64 :: str =
-    after u:unit =
-        idtext "s" h
-    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same h 0)) nil
+sea.tid h:i64 :: str =
+    if (core.same h 0) "" (id.text "s" h)
 
 withdraw d:str :: i64 =
     pi = premrow d
-    after u:unit =
-        h = seatrow d
-        after u:unit =
-            0
-            # ---- the fixture's candidates and facts (spec section 4
-            # and 5: the candidate order is fixed)
-        accept u:unit =
-            swd h = 2
-            1
-        reject u:unit =
-            after nil
-        (bool.elim (reject,accept,h > 0)) nil
-    accept u:unit =
+    branch u:unit =
         pwd pi = 1
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,pi > 0)) nil
+    then u:unit =
+        h = seat.row d
+        other u:unit =
+            swd h = 2
+            1
+        if (h > 0) (other nil) 0
+    if (pi > 0) (branch nil) (then nil)
 
-ctools = items nil
-putcand idx:i64 name:str tool:str :: i64 =
-    cnstart idx = blen 6
+char.tools = items nil
+put.cand idx:i64 name:str tool:str :: i64 =
+    cnstart idx = byte.len 6
     cnlen idx = name:len
-    wtext 6 name
-    ctools ((ctools:len) + 1) = tool
+    word.text 6 name
+    char.tools ((char.tools:len) + 1) = tool
     idx
 
 retool k:i64 j:i64 tool:str :: i64 =
     idx = ((k - 1) * 2) + j
-    ctools idx = tool
+    char.tools idx = tool
     1
 
 init:i64 =
-    decide u:unit =
-        accept u:unit =
-            own.gen = 1
-            own
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,core.same own.gen nil)) nil
-    decide nil
+    branch u:unit =
+        own.gen = 1
+        own
+    then u:unit =
+        nil
+    if (core.same own.gen nil) (branch nil) (then nil)
     own.looks = 0
     actt 1 = 0
     actt 2 = 0
@@ -900,74 +637,52 @@ init:i64 =
     pln 2 = 0
     pln 3 = 0
     pln 4 = 0
-    putcand 1 "read-a" "read"
-    putcand 2 "read-b" "read"
-    putcand 3 "write-a" "write"
-    putcand 4 "write-b" "write"
-    putcand 5 "run-a" "run"
-    putcand 6 "run-b" "run"
+    put.cand 1 "read-a" "read"
+    put.cand 2 "read-b" "read"
+    put.cand 3 "write-a" "write"
+    put.cand 4 "write-b" "write"
+    put.cand 5 "run-a" "run"
+    put.cand 6 "run-b" "run"
     own.p.one = premise "the target file is f" 1
     own.p.two = premise "the check command is c" 1
     own.p.three = premise "the tree has one file" 1
     1
 
 fact w:i64 :: str =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    after u:unit =
-                        premiseid own.q.two
-                    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same own.q.two nil)) nil
-                accept u:unit =
-                    after u:unit =
-                        premiseid own.q.one
-                    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same own.q.one nil)) nil
-                reject u:unit =
-                    after nil
-                (bool.elim (reject,accept,core.same w 4)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = premiseid own.p.three),core.same w 3)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = premiseid own.p.two),core.same w 2)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = premiseid own.p.one),core.same w 1)) nil
+    branch u:unit =
+        if (core.same own.q.one nil) "" (premise.id own.q.one)
+    if (core.same w 1) (premise.id own.p.one) (if (core.same w 2) (premise.id own.p.two) (if (core.same w 3) (premise.id own.p.three) (if (core.same w 4) (branch nil) (if (core.same own.q.two nil) "" (premise.id own.q.two)))))
 
 observe:str =
-    decide u:unit =
-        accept u:unit =
-            own.q.one = premise "the read of f returned the expected digest" 2
-            own
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,core.same own.q.one nil)) nil
-    decide nil
-    pick u:unit =
-        accept u:unit =
-            own.q.one = premise "the read of f returned the expected digest" 2
-            own
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,core.same own.q.one "")) nil
-    pick nil
+    branch u:unit =
+        own.q.one = premise "the read of f returned the expected digest" 2
+        own
+    then u:unit =
+        nil
+    if (core.same own.q.one nil) (branch nil) (then nil)
+    other u:unit =
+        own.q.one = premise "the read of f returned the expected digest" 2
+        own
+    rest u:unit =
+        nil
+    if (core.same own.q.one "") (other nil) (rest nil)
     own.q.one
 
 contradict:i64 =
     own.q.two = premise "the read of f returned a different digest" 2
-    (bool.elim ((u:unit = nil),(u:unit = withdraw (premiseid own.q.one)),differ own.q.one nil)) nil
+    branch u:unit =
+        nil
+    if (differ own.q.one nil) (withdraw (premise.id own.q.one)) (branch nil)
     1
     # ---- counted reads: the lookup counter of spec section 8
 
 get h:i64 idx:i64 :: i64 =
     own.looks = looks.zero nil + 1
-    sval ((soff h + idx) + 1)
+    state.val ((state.off h + idx) + 1)
 
 cite d:str :: i64 =
     own.looks = looks.zero nil + 1
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                0
-            (bool.elim ((u:unit = after nil),(u:unit = 1),findrout d > 0)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = 1),findseat d > 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 1),findprem d > 0)) nil
+    if (findprem d > 0) 1 (if (find.seat d > 0) 1 (if (find.rout d > 0) 1 0))
 
 count:i64 = looks.zero nil
 
@@ -975,212 +690,124 @@ seating role:i64 :: i64 = act role
 
 current role:i64 :: i64 = cur role
 
-blen book:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    after u:unit =
-                        after u:unit =
-                            after u:unit =
-                                after u:unit =
-                                    after u:unit =
-                                        after u:unit =
-                                            pdig:len
-                                            # ---- premise records: a derivation publishes its kind, its
-                                            # choice, its rule version, its output digest, and its
-                                            # citation set — digests with a citation kind (1 table row,
-                                            # 2 premise, 3 derivation, 4 seating) and, for table
-                                            # citations, the row read
-                                        (bool.elim ((u:unit = after nil),(u:unit = ridbytes:len),core.same book 10)) nil
-                                    (bool.elim ((u:unit = after nil),(u:unit = crbytes:len),core.same book 9)) nil
-                                (bool.elim ((u:unit = after nil),(u:unit = clbytes:len),core.same book 8)) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = ctbytes:len),core.same book 7)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = cnbytes:len),core.same book 6)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = resbytes:len),core.same book 5)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = rout:len),core.same book 4)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = cbytes:len),core.same book 3)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = rrbytes:len),core.same book 2)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = sdig:len),core.same book 1)) nil
+byte.len book:i64 :: i64 =
+    if (core.same book 1) state.dig:len (if (core.same book 2) rrbytes:len (if (core.same book 3) char.bytes:len (if (core.same book 4) rout:len (if (core.same book 5) res.bytes:len (if (core.same book 6) cnbytes:len (if (core.same book 7) ct.bytes:len (if (core.same book 8) clbytes:len (if (core.same book 9) cr.bytes:len (if (core.same book 10) rid.bytes:len pack.dig:len)))))))))
 
-begin kind:i64 stepk:i64 ch:i64 score:i64 :: i64 =
-    r = nrecords nil + 1
-    rkind r = kind
-    rstep r = stepk
+begin kind:i64 stepk:i64 ch:i64 first:i64 :: i64 =
+    r = node.records nil + 1
+    rat.kind r = kind
+    rat.step r = stepk
     rch r = ch
-    rscore r = score
-    coff r = (cbytes:len) // 64
-    cnum r = 0
-    rgen r = gen nil
+    rat.score r = first
+    coff r = (char.bytes:len) // 64
+    char.num r = 0
+    rat.gen r = gen nil
     sealed r = 0
-    resstart r = 0
+    res.start r = 0
     res.len r = 0
     r
 
-citeadd r:i64 d:str ck:i64 row:i64 :: i64 =
-    wtext 3 d
-    e = (coff r + cnum r) + 1
-    ckind e = ck
+cite.add r:i64 d:str ck:i64 row:i64 :: i64 =
+    word.text 3 d
+    e = (coff r + char.num r) + 1
+    char.kind e = ck
     crow e = row
-    cnum r = cnum r + 1
+    char.num r = char.num r + 1
     1
 
 seal r:i64 rule:str outd:str :: i64 =
-    rrstart r = blen 2
+    rrstart r = byte.len 2
     rrlen r = rule:len
-    wtext 2 rule
-    ooff r = blen 4
-    wtext 4 outd
+    word.text 2 rule
+    ooff r = byte.len 4
+    word.text 4 outd
     form = outd .. rule
-    i = 1
-    keep state =
-        form,i = state
-        le i (cnum r)
-    step state =
-        form,i = state
-        form = form .. citeof r i
-        i = i + 1
-        (form,i)
-    form,i = (form,i) :: iterate keep step
-    roff r = blen 10
-    wtext 10 (compiler.digest.sha.full form)
+    form = range 1 (char.num r) :: fold form (form i = form .. cite.of r i)
+    rat.off r = byte.len 10
+    word.text 10 (compiler.digest.sha.full form)
     sealed r = gen nil
     r
 
-recid r:i64 :: str = piece 10 (roff r) 64
+rec.id r:i64 :: str = piece 10 (rat.off r) 64
 
-setres r:i64 s:str :: i64 =
-    resstart r = blen 5
+set.res r:i64 s:str :: i64 =
+    res.start r = byte.len 5
     res.len r = s:len
-    wtext 5 s
+    word.text 5 s
     1
 
-kind r:i64 :: i64 = rkind r
+kind r:i64 :: i64 = rat.kind r
 
-stepk r:i64 :: i64 = rstep r
+stepk r:i64 :: i64 = rat.step r
 
-choiceof r:i64 :: i64 = rch r
+choice.of r:i64 :: i64 = rch r
 
-scoreof r:i64 :: i64 = rscore r
+score.of r:i64 :: i64 = rat.score r
 
 odig r:i64 :: str = piece 4 (ooff r) 64
 
-rtext r:i64 :: str = piece 2 (rrstart r) (rrlen r)
+rat.text r:i64 :: str = piece 2 (rrstart r) (rrlen r)
 
-resof r:i64 :: str =
-    after u:unit =
-        piece 5 (resstart r) (res.len r)
-    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same (res.len r) 0)) nil
+res.of r:i64 :: str =
+    if (core.same (res.len r) 0) "" (piece 5 (res.start r) (res.len r))
 
-ncites r:i64 :: i64 = cnum r
+node.cites r:i64 :: i64 = char.num r
 
-citeof r:i64 i:i64 :: str = piece 3 (((coff r + i) - 1) * 64) 64
+cite.of r:i64 i:i64 :: str = piece 3 (((coff r + i) - 1) * 64) 64
 
-citekind r:i64 i:i64 :: i64 = ckind (coff r + i)
+cite.kind r:i64 i:i64 :: i64 = char.kind (coff r + i)
 
-findrout d:str :: i64 =
+find.rout d:str :: i64 =
     hit = 0
-    r = 1
-    keep state =
-        hit,r = state
-        le r rkind:len
-    step state =
-        hit,r = state
-        decide u:unit =
-            accept u:unit =
-                decide u:unit =
-                    accept u:unit =
-                        hit = bool.elim (hit,r,core.same (recid r) d)
-                        hit
-                    reject u:unit =
-                        hit
-                    (bool.elim (reject,accept,core.same (sealed r) (gen nil))) nil
-                hit = decide nil
+    advance hit r =
+        branch u:unit =
+            then u:unit =
+                hit = if (core.same (rec.id r) d) r hit
                 hit
-            reject u:unit =
-                hit
-            (bool.elim (reject,accept,core.same (rgen r) (gen nil))) nil
-        hit = decide nil
-        r = r + 1
-        (hit,r)
-    hit,r = (hit,r) :: iterate keep step
+            hit = if (core.same (sealed r) (gen nil)) (then nil) hit
+            hit
+        hit = if (core.same (rat.gen r) (gen nil)) (branch nil) hit
+        hit
+    hit = range 1 rat.kind:len :: fold hit advance
     hit
 
-steprec k:i64 rule:str :: i64 =
+step.rec k:i64 rule:str :: i64 =
     hit = 0
-    r = 1
-    keep state =
-        hit,r = state
-        le r rkind:len
-    step state =
-        hit,r = state
-        decide u:unit =
-            accept u:unit =
-                decide u:unit =
-                    accept u:unit =
-                        decide u:unit =
-                            accept u:unit =
-                                hit = bool.elim (hit,r,core.same (rtext r) rule)
-                                hit
-                            reject u:unit =
-                                hit
-                            (bool.elim (reject,accept,core.same (rstep r) k)) nil
-                        hit = decide nil
-                        hit
-                    reject u:unit =
-                        hit
-                    (bool.elim (reject,accept,core.same (rkind r) 1)) nil
-                hit = decide nil
+    advance hit r =
+        branch u:unit =
+            then u:unit =
+                other u:unit =
+                    hit = if (core.same (rat.text r) rule) r hit
+                    hit
+                hit = if (core.same (rat.step r) k) (other nil) hit
                 hit
-            reject u:unit =
-                hit
-            (bool.elim (reject,accept,core.same (rgen r) (gen nil))) nil
-        hit = decide nil
-        r = r + 1
-        (hit,r)
-    hit,r = (hit,r) :: iterate keep step
+            hit = if (core.same (rat.kind r) 1) (then nil) hit
+            hit
+        hit = if (core.same (rat.gen r) (gen nil)) (branch nil) hit
+        hit
+    hit = range 1 rat.kind:len :: fold hit advance
     hit
 
 res.rec k:i64 :: i64 =
     hit = 0
-    r = 1
-    keep state =
-        hit,r = state
-        le r rkind:len
-    step state =
-        hit,r = state
-        decide u:unit =
-            accept u:unit =
-                decide u:unit =
-                    accept u:unit =
-                        hit = bool.elim (hit,r,core.same (rstep r) k)
-                        hit
-                    reject u:unit =
-                        hit
-                    (bool.elim (reject,accept,core.same (rkind r) 2)) nil
-                hit = decide nil
+    advance hit r =
+        branch u:unit =
+            then u:unit =
+                hit = if (core.same (rat.step r) k) r hit
                 hit
-            reject u:unit =
-                hit
-            (bool.elim (reject,accept,core.same (rgen r) (gen nil))) nil
-        hit = decide nil
-        r = r + 1
-        (hit,r)
-    hit,r = (hit,r) :: iterate keep step
+            hit = if (core.same (rat.kind r) 2) (then nil) hit
+            hit
+        hit = if (core.same (rat.gen r) (gen nil)) (branch nil) hit
+        hit
+    hit = range 1 rat.kind:len :: fold hit advance
     hit
 
-nrecords:i64 =
+node.records:i64 =
     n = 0
-    r = 1
-    keep state =
-        n,r = state
-        le r rkind:len
-    step state =
-        n,r = state
-        n = bool.elim (n,n + 1,core.same (rgen r) (gen nil))
-        r = r + 1
-        (n,r)
-    n,r = (n,r) :: iterate keep step
+    advance n r =
+        n = if (core.same (rat.gen r) (gen nil)) (n + 1) n
+        n
+    n = range 1 rat.kind:len :: fold n advance
     n
     # ---- standing, read by recomputation over the citations.
     # Two tiers. A record's own standing (falls) reads its table
@@ -1218,221 +845,140 @@ nrecords:i64 =
     # kept in vverd for the rest of the read, and a frame that
     # met an unknown citation but no known fall completes at -1.
 
-vfalls root:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                r = 1
-                step r =
-                    vmark r = 0
-                    vverd r = 0
-                    r = r + 1
-                    r
-                r = r :: iterate (r = le r rkind:len) step
-                top = 1
-                vpath top = root
-                vedge top = 1
-                vacc top = 1
-                vmark root = 1
-                walk v top d o h role c row rl j =
-                    step u:unit =
-                        r = vpath top
-                        i = vedge top
-                        after v top d ck pi o h role c row rl j a b =
-                            walk v top d o h role c row rl j
-                        accept u:unit =
-                            v = vacc top
-                            vmark r = 2
-                            vverd r = v
-                            top = top - 1
-                            after u:unit =
-                                after u:unit =
+val.falls root:i64 :: i64 =
+    branch u:unit =
+        r = 1
+        advance r =
+            val.mark r = 0
+            vverd r = 0
+            r = r + 1
+            r
+        r = r :: iterate (r = le r rat.kind:len) advance
+        top = 1
+        val.path top = root
+        val.edge top = 1
+        val.acc top = 1
+        val.mark root = 1
+        scan top a b =
+            step u:unit =
+                r = val.path top
+                i = val.edge top
+                after top a b =
+                    scan top a b
+                then u:unit =
+                    v = val.acc top
+                    val.mark r = 2
+                    vverd r = v
+                    top = top - 1
+                    other u:unit =
+                        val.acc top = -1
+                        after top a b
+                    if (core.same top 0) v (if (core.same v 0) 0 (if (core.same v -1) (other nil) (after top a b)))
+                other u:unit =
+                    val.edge top = i + 1
+                    d = cite.of r i
+                    ck = cite.kind r i
+                    rest u:unit =
+                        follow top =
+                            tail h =
+                                resume a b =
+                                    after top a b
+                                handle u:unit =
+                                    h = seat.row d
+                                    resolve u:unit =
+                                        val.acc top = -1
+                                        val.acc
                                     decide u:unit =
-                                        accept u:unit =
-                                            vacc top = -1
-                                            vacc
-                                        reject u:unit =
-                                            nil
-                                        (bool.elim (reject,accept,core.same v -1)) nil
-                                    decide nil
-                                    after v top d ck pi o h role c row rl j a b
-                                (bool.elim ((u:unit = after nil),(u:unit = 0),core.same v 0)) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = v),core.same top 0)) nil
-                        reject u:unit =
-                            vedge top = i + 1
-                            d = citeof r i
-                            ck = citekind r i
-                            after pi =
-                                after o top =
-                                    after h =
-                                        after h role c row rl j a b =
-                                            after v top d ck pi o h role c row rl j a b
-                                        accept u:unit =
-                                            h = seatrow d
-                                            decide u:unit =
-                                                accept u:unit =
-                                                    vacc top = -1
-                                                    vacc
-                                                reject u:unit =
-                                                    nil
-                                                (bool.elim (reject,accept,core.same h 0)) nil
-                                            decide nil
-                                            after role c row rl j a b =
-                                                after h role c row rl j a b
-                                            accept u:unit =
-                                                after u:unit =
-                                                    after role c row rl j a b =
-                                                        after role c row rl j a b
-                                                    accept u:unit =
-                                                        role = srole h
-                                                        c = cur role
-                                                        after u:unit =
-                                                            after row rl j a b =
-                                                                after role c row rl j a b
-                                                            accept u:unit =
-                                                                after u:unit =
-                                                                    row = crow (coff r + i)
-                                                                    rl = sdim h % 100
-                                                                    rl = bool.elim (rl,slen h,core.same rl 0)
-                                                                    j = 0
-                                                                    walk j =
-                                                                        step u:unit =
-                                                                            a = sval (((soff h + (row * rl)) + j) + 1)
-                                                                            b = sval (((soff c + (row * rl)) + j) + 1)
-                                                                            after u:unit =
-                                                                                j = j + 1
-                                                                                walk j
-                                                                            (bool.elim ((u:unit = after nil),(u:unit = 0),differ a b)) nil
-                                                                        done u:unit =
-                                                                            after row rl j a b
-                                                                        (bool.elim (done,step,j < rl)) nil
-                                                                    walk j
-                                                                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (sdim c) (sdim h))) nil
-                                                            reject u:unit =
-                                                                after row rl j a b
-                                                            (bool.elim (reject,accept,differ c h)) nil
-                                                        (bool.elim ((u:unit = after nil),(u:unit = 0),core.same c 0)) nil
-                                                    reject u:unit =
-                                                        after role c row rl j a b
-                                                    (bool.elim (reject,accept,core.same r root)) nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (swd h) 2)) nil
-                                            reject u:unit =
-                                                after role c row rl j a b
-                                            (bool.elim (reject,accept,h > 0)) nil
-                                        reject u:unit =
-                                            after h role c row rl j a b
-                                        (bool.elim (reject,accept,core.same ck 1)) nil
-                                    accept u:unit =
-                                        h = seatrow d
-                                        decide u:unit =
-                                            accept u:unit =
-                                                vacc top = -1
-                                                vacc
-                                            reject u:unit =
-                                                nil
-                                            (bool.elim (reject,accept,core.same h 0)) nil
-                                        decide nil
-                                        after u:unit =
-                                            after h
-                                        accept u:unit =
-                                            after u:unit =
-                                                after nil
-                                            (bool.elim ((u:unit = after nil),(u:unit = 0),swd h > 0)) nil
-                                        reject u:unit =
-                                            after nil
-                                        (bool.elim (reject,accept,h > 0)) nil
-                                    reject u:unit =
-                                        after h
-                                    (bool.elim (reject,accept,core.same ck 4)) nil
-                                accept u:unit =
-                                    o = findrout d
-                                    decide u:unit =
-                                        accept u:unit =
-                                            vacc top = -1
-                                            vacc
-                                        reject u:unit =
-                                            nil
-                                        (bool.elim (reject,accept,core.same o 0)) nil
-                                    decide nil
-                                    after top =
-                                        after o top
-                                    accept u:unit =
-                                        after u:unit =
-                                            after u:unit =
-                                                decide u:unit =
-                                                    accept u:unit =
-                                                        top = top + 1
-                                                        vpath top = o
-                                                        vedge top = 1
-                                                        vacc top = 1
-                                                        vmark o = 1
-                                                        top
-                                                    reject u:unit =
-                                                        top
-                                                    (bool.elim (reject,accept,core.same (vmark o) 0)) nil
-                                                top = decide nil
-                                                after top
-                                            accept u:unit =
-                                                after u:unit =
-                                                    decide u:unit =
-                                                        accept u:unit =
-                                                            vacc top = -1
-                                                            vacc
-                                                        reject u:unit =
-                                                            nil
-                                                        (bool.elim (reject,accept,core.same (vverd o) -1)) nil
-                                                    decide nil
-                                                    after nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (vverd o) 0)) nil
-                                            reject u:unit =
-                                                after nil
-                                            (bool.elim (reject,accept,core.same (vmark o) 2)) nil
-                                        (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (vmark o) 1)) nil
-                                    reject u:unit =
-                                        after top
-                                    (bool.elim (reject,accept,o > 0)) nil
-                                reject u:unit =
-                                    after o top
-                                (bool.elim (reject,accept,core.same ck 3)) nil
-                            accept u:unit =
-                                pi = premrow d
-                                decide u:unit =
-                                    accept u:unit =
-                                        vacc top = -1
-                                        vacc
-                                    reject u:unit =
                                         nil
-                                    (bool.elim (reject,accept,core.same pi 0)) nil
-                                decide nil
-                                after u:unit =
-                                    after pi
-                                accept u:unit =
-                                    after u:unit =
-                                        after nil
-                                    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (pwd pi) 1)) nil
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,pi > 0)) nil
-                            reject u:unit =
-                                after pi
-                            (bool.elim (reject,accept,core.same ck 2)) nil
-                        (bool.elim (reject,accept,i > cnum r)) nil
-                    done u:unit =
-                        0
-                    (bool.elim (done,step,top > 0)) nil
-                walk v top d o h role c row rl j
-            (bool.elim ((u:unit = after nil),(u:unit = -1),differ (sealed root) (gen nil))) nil
-        (bool.elim ((u:unit = after nil),(u:unit = -1),differ (rgen root) (gen nil))) nil
-    (bool.elim ((u:unit = after nil),(u:unit = -1),(bool.elim ((u:unit = root > (rkind:len)),(u:unit = true),root < 1)) nil)) nil
+                                    if (core.same h 0) (resolve nil) (decide nil)
+                                    proceed a b =
+                                        resume a b
+                                    pick u:unit =
+                                        onward a b =
+                                            proceed a b
+                                        select u:unit =
+                                            role = state.role h
+                                            c = cur role
+                                            later a b =
+                                                onward a b
+                                            route u:unit =
+                                                dispatch u:unit =
+                                                    row = crow (coff r + i)
+                                                    rl = state.dim h % 100
+                                                    rl = if (core.same rl 0) (state.len h) rl
+                                                    found j =
+                                                        a = state.val (((state.off h + (row * rl)) + j) + 1)
+                                                        b = state.val (((state.off c + (row * rl)) + j) + 1)
+                                                        differ a b
+                                                    range 0 (rl - 1) :: find found :: map (j = 0) :: unwrap (later a b)
+                                                if (differ (state.dim c) (state.dim h)) 0 (dispatch nil)
+                                            if (core.same c 0) 0 (if (differ c h) (route nil) (later a b))
+                                        if (core.same (swd h) 2) 0 (if (core.same r root) (select nil) (onward a b))
+                                    if (h > 0) (pick nil) (proceed a b)
+                                if (core.same ck 1) (handle nil) (resume a b)
+                            handle u:unit =
+                                h = seat.row d
+                                resolve u:unit =
+                                    val.acc top = -1
+                                    val.acc
+                                decide u:unit =
+                                    nil
+                                if (core.same h 0) (resolve nil) (decide nil)
+                                pick u:unit =
+                                    if (swd h > 0) 0 (tail h)
+                                if (h > 0) (pick nil) (tail h)
+                            if (core.same ck 4) (handle nil) (tail h)
+                        tail u:unit =
+                            o = find.rout d
+                            handle u:unit =
+                                val.acc top = -1
+                                val.acc
+                            resolve u:unit =
+                                nil
+                            if (core.same o 0) (handle nil) (resolve nil)
+                            resume top =
+                                follow top
+                            decide u:unit =
+                                proceed u:unit =
+                                    pick u:unit =
+                                        top = top + 1
+                                        val.path top = o
+                                        val.edge top = 1
+                                        val.acc top = 1
+                                        val.mark o = 1
+                                        top
+                                    top = if (core.same (val.mark o) 0) (pick nil) top
+                                    resume top
+                                pick u:unit =
+                                    select u:unit =
+                                        val.acc top = -1
+                                        proceed nil
+                                    if (core.same (vverd o) 0) 0 (if (core.same (vverd o) -1) (select nil) (proceed nil))
+                                if (core.same (val.mark o) 1) 0 (if (core.same (val.mark o) 2) (pick nil) (proceed nil))
+                            if (o > 0) (decide nil) (resume top)
+                        if (core.same ck 3) (tail nil) (follow top)
+                    follow u:unit =
+                        pi = premrow d
+                        tail u:unit =
+                            val.acc top = -1
+                            val.acc
+                        handle u:unit =
+                            nil
+                        if (core.same pi 0) (tail nil) (handle nil)
+                        resolve u:unit =
+                            if (core.same (pwd pi) 1) 0 (rest nil)
+                        if (pi > 0) (resolve nil) (rest nil)
+                    if (core.same ck 2) (follow nil) (rest nil)
+                if (i > char.num r) (then nil) (other nil)
+            if (top > 0) (step nil) 0
+        scan top a b
+    if (or.other (root < 1) (u:unit = root > (rat.kind:len))) -1 (if (differ (rat.gen root) (gen nil)) -1 (if (differ (sealed root) (gen nil)) -1 (branch nil)))
 
 falls r:i64 :: i64 =
-    after u:unit =
-        1
-        # The three-state face: 1 stands, 0 falls, -1 unavailable.
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (vfalls r) 1)) nil
+    if (core.same (val.falls r) 1) 0 1
 
 standing r:i64 :: i64 =
-    vfalls r
+    val.falls r
     # The per-premise state face (WS-CONF-2, spec-numeric-faces.md
     # section 8): resolves its argument exactly as a citation
     # resolves (premrow) and answers the premise's state in this
@@ -1444,403 +990,278 @@ standing r:i64 :: i64 =
 
 premstate x:str :: i64 =
     pi = premrow x
-    after u:unit =
-        after u:unit =
-            1
-            # The chapter's named comparisons over seatings (completed
-            # chapter, core profile 1, section 7 — named comparisons,
-            # no default): same is Same, provenance identity — the same
-            # seat occurrence. content compares the shape descriptor
-            # and every coefficient exactly as seated; numeric is
-            # Numeric, canonical numeric equality. On this slice's
-            # integer payloads the two coincide; under the finite
-            # profiles they coincide on every representable value,
-            # there being a single canonical zero. Re-pinned
-            # 2026-11-08: the candidate chapter's same-as-default
-            # ruling is superseded and struck.
-        (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (pwd pi) 1)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = -1),core.same pi 0)) nil
+    if (core.same pi 0) -1 (if (core.same (pwd pi) 1) 0 1)
 
 same a:i64 b:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            0
-        (bool.elim ((u:unit = after nil),(u:unit = 1),core.same a b)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same a 0)) nil
+    if (core.same a 0) 0 (if (core.same a b) 1 0)
 
 content a:i64 b:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    j = 0
-                    walk j =
-                        step u:unit =
-                            after u:unit =
-                                j = j + 1
-                                walk j
-                            (bool.elim ((u:unit = after nil),(u:unit = 0),differ (sval ((soff a + j) + 1)) (sval ((soff b + j) + 1)))) nil
-                        done u:unit =
-                            1
-                        (bool.elim (done,step,j < slen a)) nil
-                    walk j
-                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (slen a) (slen b))) nil
-            (bool.elim ((u:unit = after nil),(u:unit = 0),differ (sdim a) (sdim b))) nil
-        (bool.elim ((u:unit = after nil),(u:unit = 0),core.same b 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same a 0)) nil
+    branch u:unit =
+        range 0 (state.len a - 1) :: find (j = differ (state.val ((state.off a + j) + 1)) (state.val ((state.off b + j) + 1))) :: map (j = 0) :: unwrap 1
+    if (core.same a 0) 0 (if (core.same b 0) 0 (if (differ (state.dim a) (state.dim b)) 0 (if (differ (state.len a) (state.len b)) 0 (branch nil))))
 
 numeric a:i64 b:i64 :: i64 = content a b
 
 stands r:i64 :: i64 =
-    after u:unit =
-        1
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (falls r) 1)) nil
+    if (core.same (falls r) 1) 0 1
 
-ncalls:i64 =
+node.calls:i64 =
     n = 0
-    i = 1
-    keep state =
-        n,i = state
-        le i cgen:len
-    step state =
-        n,i = state
-        n = bool.elim (n,n + 1,core.same (cgen i) (gen nil))
-        i = i + 1
-        (n,i)
-    n,i = (n,i) :: iterate keep step
+    advance n i =
+        n = if (core.same (char.gen i) (gen nil)) (n + 1) n
+        n
+    n = range 1 char.gen:len :: fold n advance
     n
     # ---- the fixture tool surface: deterministic execution;
     # an executed call is logged with its result statement
 
 exec name:str :: str =
     first = ""
-    first = bool.elim (first,"the contents of f",core.same name "read-a")
-    first = bool.elim (first,"the contents of the tree",core.same name "read-b")
-    first = bool.elim (first,"f written",core.same name "write-a")
-    first = bool.elim (first,"g written",core.same name "write-b")
-    first = bool.elim (first,"check c passed",core.same name "run-a")
-    first = bool.elim (first,"check c passed for the tree",core.same name "run-b")
-    ci = ncalls nil + 1
-    clstart ci = blen 8
+    first = if (core.same name "read-a") "the contents of f" first
+    first = if (core.same name "read-b") "the contents of the tree" first
+    first = if (core.same name "write-a") "f written" first
+    first = if (core.same name "write-b") "g written" first
+    first = if (core.same name "run-a") "check c passed" first
+    first = if (core.same name "run-b") "check c passed for the tree" first
+    ci = node.calls nil + 1
+    clstart ci = byte.len 8
     cllen ci = name:len
-    wtext 8 name
-    crstart ci = blen 9
-    crlen ci = first:len
-    wtext 9 first
-    cgen ci = gen nil
+    word.text 8 name
+    cr.start ci = byte.len 9
+    cr.len ci = first:len
+    word.text 9 first
+    char.gen ci = gen nil
     first
 
 calls:i64 =
     n = 0
-    i = 1
-    keep state =
-        n,i = state
-        le i cgen:len
-    step state =
-        n,i = state
-        n = bool.elim (n,n + 1,core.same (cgen i) (gen nil))
-        i = i + 1
-        (n,i)
-    n,i = (n,i) :: iterate keep step
+    advance n i =
+        n = if (core.same (char.gen i) (gen nil)) (n + 1) n
+        n
+    n = range 1 char.gen:len :: fold n advance
     n
 
 call want:i64 :: str =
     n = 0
     i = 1
-    walk n i =
+    scan n i =
         step u:unit =
             after n =
                 i = i + 1
-                walk n i
-            accept u:unit =
+                scan n i
+            branch u:unit =
                 n = n + 1
-                after u:unit =
-                    after n
-                (bool.elim ((u:unit = after nil),(u:unit = piece 8 (clstart i) (cllen i)),core.same n want)) nil
-            reject u:unit =
-                after n
-            (bool.elim (reject,accept,core.same (cgen i) (gen nil))) nil
-        done u:unit =
-            ""
-        (bool.elim (done,step,le i cgen:len)) nil
-    walk n i
+                if (core.same n want) (piece 8 (clstart i) (cllen i)) (after n)
+            if (core.same (char.gen i) (gen nil)) (branch nil) (after n)
+        if (le i char.gen:len) (step nil) ""
+    scan n i
 
 halt:str =
-    after u:unit =
-        own.halt
-        # ---- the step derivation (spec section 5)
-    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same own.halt nil)) nil
+    if (core.same own.halt nil) "" own.halt
 
-citesfor r:i64 k:i64 :: i64 =
+cites.each r:i64 k:i64 :: i64 =
     ac = act 1
     au = act 2
-    citeadd r (seatid ac) 1 (k - 1)
-    citeadd r (seatid au) 1 (k - 1)
-    decide u:unit =
-        accept u:unit =
-            cite own.p.one
-            citeadd r (premiseid own.p.one) 2 0
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,core.same k 1)) nil
-    decide nil
-    pick u:unit =
-        accept u:unit =
-            cite own.p.one
-            citeadd r (premiseid own.p.one) 2 0
-            one = res.rec 1
-            cite (recid one)
-            citeadd r (recid one) 3 0
-            one
-        reject u:unit =
-            one
-        (bool.elim (reject,accept,core.same k 2)) nil
-    one = pick nil
-    select u:unit =
-        accept u:unit =
-            cite own.p.two
-            citeadd r (premiseid own.p.two) 2 0
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,core.same k 3)) nil
-    select nil
+    cite.add r (sea.tid ac) 1 (k - 1)
+    cite.add r (sea.tid au) 1 (k - 1)
+    branch u:unit =
+        cite own.p.one
+        cite.add r (premise.id own.p.one) 2 0
+    then u:unit =
+        nil
+    if (core.same k 1) (branch nil) (then nil)
+    other u:unit =
+        cite own.p.one
+        cite.add r (premise.id own.p.one) 2 0
+        one = res.rec 1
+        cite (rec.id one)
+        cite.add r (rec.id one) 3 0
+    rest u:unit =
+        nil
+    if (core.same k 2) (other nil) (rest nil)
+    follow u:unit =
+        cite own.p.two
+        cite.add r (premise.id own.p.two) 2 0
+    tail u:unit =
+        nil
+    if (core.same k 3) (follow nil) (tail nil)
     1
 
 stepv k:i64 rule:str :: i64 =
     ac = act 1
     au = act 2
-    after u:unit =
-        after u:unit =
-            after one r =
-                per = sdim ac % 100
-                per = bool.elim (per,slen ac,core.same per 0)
-                chosen = 0
-                best = 0
-                j = 0
-                keep state =
-                    chosen,best,j = state
-                    j < per
-                step state =
-                    chosen,best,j = state
-                    sc = get ac (((k - 1) * per) + j)
-                    cu = get au (((k - 1) * per) + j)
-                    decide u:unit =
-                        accept u:unit =
-                            decide u:unit =
-                                accept u:unit =
-                                    chosen = j + 1
-                                    best = sc
-                                    (chosen,best)
-                                reject u:unit =
-                                    (chosen,best)
-                                (bool.elim (reject,accept,or (core.same chosen 0) (sc > best))) nil
-                            chosen,best = decide nil
-                            (chosen,best)
-                        reject u:unit =
-                            (chosen,best)
-                        (bool.elim (reject,accept,le cu 0)) nil
-                    chosen,best = decide nil
-                    j = j + 1
-                    (chosen,best,j)
-                chosen,best,j = (chosen,best,j) :: iterate keep step
-                after r =
-                    cix = ((k - 1) * 2) + chosen
-                    name = piece 6 (cnstart cix) (cnlen cix)
-                    tool = ctools cix
-                    after r =
-                        r = begin 1 k chosen best
-                        citesfor r k
-                        first = exec name
-                        setres r first
-                        seal r rule (compiler.digest.sha.full name)
-                        r
-                    accept u:unit =
-                        r = begin 5 k 0 0
-                        citesfor r k
-                        own.halt = "tool outside the surface"
-                        seal r rule (compiler.digest.sha.full "UNKNOWN")
-                        r
-                    reject u:unit =
-                        after r
-                    (bool.elim (reject,accept,and (and (differ tool "read") (differ tool "write")) (differ tool "run"))) nil
-                accept u:unit =
-                    r = begin 5 k 0 0
-                    citesfor r k
-                    own.halt = "every candidate vetoed"
-                    seal r rule (compiler.digest.sha.full "UNKNOWN")
-                    r
-                reject u:unit =
-                    after r
-                (bool.elim (reject,accept,core.same chosen 0)) nil
-            accept u:unit =
-                one = res.rec 1
-                after u:unit =
-                    after r =
-                        after one r
-                    accept u:unit =
-                        r = begin 5 k 0 0
-                        citesfor r k
-                        own.halt = "result premise fallen"
-                        seal r rule (compiler.digest.sha.full "UNKNOWN")
-                        r
-                    reject u:unit =
-                        after r
-                    (bool.elim (reject,accept,core.same (falls one) 1)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = -3),core.same one 0)) nil
-            reject u:unit =
-                after one r
-            (bool.elim (reject,accept,core.same k 2)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = -1),core.same au 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = -1),core.same ac 0)) nil
+    after r =
+        per = state.dim ac % 100
+        per = if (core.same per 0) (state.len ac) per
+        chosen = 0
+        best = 0
+        advance tuple j =
+            chosen,best = tuple
+            sc = get ac (((k - 1) * per) + j)
+            cu = get au (((k - 1) * per) + j)
+            branch u:unit =
+                then u:unit =
+                    chosen = j + 1
+                    best = sc
+                    (chosen,best)
+                chosen,best = if (or (core.same chosen 0) (sc > best)) (then nil) (chosen,best)
+                (chosen,best)
+            chosen,best = if (le cu 0) (branch nil) (chosen,best)
+            (chosen,best)
+        chosen,best = range 0 (per - 1) :: fold (chosen,best) advance
+        branch u:unit =
+            r = begin 5 k 0 0
+            cites.each r k
+            own.halt = "every candidate vetoed"
+            seal r rule (compiler.digest.sha.full "UNKNOWN")
+            r
+        then u:unit =
+            cix = ((k - 1) * 2) + chosen
+            name = piece 6 (cnstart cix) (cnlen cix)
+            tool = char.tools cix
+            other u:unit =
+                r = begin 5 k 0 0
+                cites.each r k
+                own.halt = "tool outside the surface"
+                seal r rule (compiler.digest.sha.full "UNKNOWN")
+                r
+            rest u:unit =
+                r = begin 1 k chosen best
+                cites.each r k
+                first = exec name
+                set.res r first
+                seal r rule (compiler.digest.sha.full name)
+                r
+            if (and (and (differ tool "read") (differ tool "write")) (differ tool "run")) (other nil) (rest nil)
+        if (core.same chosen 0) (branch nil) (then nil)
+    branch u:unit =
+        one = res.rec 1
+        then u:unit =
+            r = begin 5 k 0 0
+            cites.each r k
+            own.halt = "result premise fallen"
+            seal r rule (compiler.digest.sha.full "UNKNOWN")
+            r
+        if (core.same one 0) -3 (if (core.same (falls one) 1) (then nil) (after r))
+    if (core.same ac 0) -1 (if (core.same au 0) -1 (if (core.same k 2) (branch nil) (after r)))
 
 step k:i64 :: i64 = stepv k "derive-1"
 
 result k:i64 :: i64 =
-    sr = steprec k "derive-1"
+    sr = step.rec k "derive-1"
     after u:unit =
-        (bool.elim ((u:unit = nil),(u:unit = observe nil),core.same k 1)) nil
         r = begin 2 k 0 0
-        citeadd r (recid sr) 3 0
-        (bool.elim ((u:unit = nil),(u:unit = citeadd r (premiseid own.q.one) 2 0),core.same k 1)) nil
-        seal r "derive-1" (compiler.digest.sha.full (resof sr))
+        cite.add r (rec.id sr) 3 0
+        branch u:unit =
+            nil
+        if (core.same k 1) (cite.add r (premise.id own.q.one) 2 0) (branch nil)
+        seal r "derive-1" (compiler.digest.sha.full (res.of sr))
         r
-    (bool.elim ((u:unit = after nil),(u:unit = -1),core.same sr 0)) nil
+    branch u:unit =
+        observe nil
+        after nil
+    if (core.same sr 0) -1 (if (core.same k 1) (branch nil) (after nil))
 
 learn:i64 =
     ac = cur 1
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    chs = items nil
-                    k = 1
-                    walk k =
-                        step u:unit =
-                            sr = steprec k "derive-1"
-                            after u:unit =
-                                row = sr
-                                chs k = rch row
-                                k = k + 1
-                                walk k
-                            (bool.elim ((u:unit = after nil),(u:unit = -1),core.same sr 0)) nil
-                        done u:unit =
-                            nv = items nil
-                            i = 0
-                            step i =
-                                v = get ac i
-                                kk = (i // 2) + 1
-                                decide u:unit =
-                                    accept u:unit =
-                                        v = v + 1
-                                        v = bool.elim (v,9,v > 9)
-                                        v
-                                    reject u:unit =
-                                        v
-                                    (bool.elim (reject,accept,core.same (chs kk) ((i % 2) + 1))) nil
-                                v = decide nil
-                                nv (i + 1) = v
-                                i = i + 1
-                                i
-                            i = i :: iterate (i = i < 6) step
-                            lf = file (nv 1) (nv 2) (nv 3) (nv 4) (nv 5) (nv 6) 6 3 2 "choice"
-                            s = ml.space.seat lf
-                            after u:unit =
-                                d = ml.space.digest 1
-                                after u:unit =
-                                    h = regseat 1 d 0 1 lf:len 3 2
-                                    setvals h (nv 1) (nv 2) (nv 3) (nv 4) (nv 5) (nv 6) 6
-                                    one = recid (res.rec 1)
-                                    two = recid (res.rec 2)
-                                    three = recid (res.rec 3)
-                                    cite one
-                                    cite two
-                                    cite three
-                                    r = begin 3 0 0 0
-                                    citeadd r (seatid ac) 4 0
-                                    citeadd r one 3 0
-                                    citeadd r two 3 0
-                                    citeadd r three 3 0
-                                    seal r "learn-1" d
-                                    r
-                                (bool.elim ((u:unit = after nil),(u:unit = -1),core.same d "")) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = -1),differ s 1)) nil
-                        (bool.elim (done,step,le k 3)) nil
-                    walk k
-                (bool.elim ((u:unit = after nil),(u:unit = -1),core.same (res.rec 3) 0)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = -1),core.same (res.rec 2) 0)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = -1),core.same (res.rec 1) 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = -1),core.same ac 0)) nil
+    branch u:unit =
+        chs = items nil
+        k = 1
+        scan k =
+            then u:unit =
+                nv = items nil
+                advance i =
+                    v = get ac i
+                    kk = (i // 2) + 1
+                    other u:unit =
+                        v = v + 1
+                        v = if (v > 9) 9 v
+                        v
+                    v = if (core.same (chs kk) ((i % 2) + 1)) (other nil) v
+                    nv (i + 1) = v
+                    nv
+                range 0 (6 - 1) :: each advance
+                lf = file (nv 1) (nv 2) (nv 3) (nv 4) (nv 5) (nv 6) 6 3 2 "choice"
+                s = ml.space.seat lf
+                other u:unit =
+                    d = ml.space.digest 1
+                    rest u:unit =
+                        h = reg.seat 1 d 0 1 lf:len 3 2
+                        set.vals h (nv 1) (nv 2) (nv 3) (nv 4) (nv 5) (nv 6) 6
+                        one = rec.id (res.rec 1)
+                        two = rec.id (res.rec 2)
+                        three = rec.id (res.rec 3)
+                        cite one
+                        cite two
+                        cite three
+                        r = begin 3 0 0 0
+                        cite.add r (sea.tid ac) 4 0
+                        cite.add r one 3 0
+                        cite.add r two 3 0
+                        cite.add r three 3 0
+                        seal r "learn-1" d
+                        r
+                    if (core.same d "") -1 (rest nil)
+                if (differ s 1) -1 (other nil)
+            step u:unit =
+                sr = step.rec k "derive-1"
+                other u:unit =
+                    row = sr
+                    chs k = rch row
+                    k = k + 1
+                    scan k
+                if (core.same sr 0) -1 (other nil)
+            if (le k 3) (step nil) (then nil)
+        scan k
+    if (core.same ac 0) -1 (if (core.same (res.rec 1) 0) -1 (if (core.same (res.rec 2) 0) -1 (if (core.same (res.rec 3) 0) -1 (branch nil))))
 
 activate h:i64 :: i64 =
-    actt (srole h) = h
+    actt (state.role h) = h
     1
 
-learnedseating:i64 =
+learned.seating:i64 =
     hit = 0
-    h = 1
-    keep state =
-        hit,h = state
-        le h srole:len
-    step state =
-        hit,h = state
-        decide u:unit =
-            accept u:unit =
-                hit = bool.elim (hit,h,core.same (slrn h) 1)
-                hit
-            reject u:unit =
-                hit
-            (bool.elim (reject,accept,core.same (sgen h) (gen nil))) nil
-        hit = decide nil
-        h = h + 1
-        (hit,h)
-    hit,h = (hit,h) :: iterate keep step
+    advance hit h =
+        branch u:unit =
+            hit = if (core.same (slrn h) 1) h hit
+            hit
+        hit = if (core.same (state.gen h) (gen nil)) (branch nil) hit
+        hit
+    hit = range 1 state.role:len :: fold hit advance
     hit
 
-last:i64 = rkind:len
+last:i64 = rat.kind:len
 
 task:i64 =
     three = res.rec 3
-    after u:unit =
+    branch u:unit =
         r = begin 4 0 0 0
-        citeadd r (recid three) 3 0
+        cite.add r (rec.id three) 3 0
         seal r "derive-1" (compiler.digest.sha.full "the task is complete")
         r
-    (bool.elim ((u:unit = after nil),(u:unit = -1),core.same three 0)) nil
+    if (core.same three 0) -1 (branch nil)
 
 derive k:i64 :: i64 =
     ac = act 1
     au = act 2
-    per = sdim ac % 100
-    per = bool.elim (per,slen ac,core.same per 0)
+    per = state.dim ac % 100
+    per = if (core.same per 0) (state.len ac) per
     chosen = 0
     best = 0
-    j = 0
-    keep state =
-        chosen,j = state
-        j < per
-    step state =
-        chosen,j = state
+    advance tuple j =
+        chosen,best = tuple
         sc = get ac (((k - 1) * per) + j)
         cu = get au (((k - 1) * per) + j)
-        decide u:unit =
-            accept u:unit =
-                decide u:unit =
-                    accept u:unit =
-                        chosen = j + 1
-                        best = sc
-                        (chosen,best)
-                    reject u:unit =
-                        (chosen,best)
-                    (bool.elim (reject,accept,or (core.same chosen 0) (sc > best))) nil
-                chosen,best = decide nil
+        branch u:unit =
+            then u:unit =
+                chosen = j + 1
+                best = sc
                 (chosen,best)
-            reject u:unit =
-                (chosen,best)
-            (bool.elim (reject,accept,le cu 0)) nil
-        chosen,best = decide nil
-        j = j + 1
-        (chosen,j)
-    chosen,j = (chosen,j) :: iterate keep step
+            chosen,best = if (or (core.same chosen 0) (sc > best)) (then nil) (chosen,best)
+            (chosen,best)
+        chosen,best = if (le cu 0) (branch nil) (chosen,best)
+        (chosen,best)
+    chosen,best = range 0 (per - 1) :: fold (chosen,best) advance
     chosen
     # ---- compactness accounting (spec section 9): the three
     # numbers, never mixed. Payload: the seated value's own
@@ -1848,23 +1269,17 @@ derive k:i64 :: i64 =
     # values seated, per table. Carrier: payload — no wider
     # carrier is used anywhere in this slice.
 
-slenof h:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            slen h
-        (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (slen h) nil)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same h 0)) nil
+state.len.of h:i64 :: i64 =
+    if (core.same h 0) 0 (if (core.same (state.len h) nil) 0 (state.len h))
 
-params:i64 = (slenof (act 1) + slenof (act 2)) + slenof (act 3)
+params:i64 = (state.len.of (act 1) + state.len.of (act 2)) + state.len.of (act 3)
 
-wireof role:i64 :: i64 =
+wire.of role:i64 :: i64 =
     h = act role
-    after u:unit =
-        n = slenof h
-        after u:unit =
-            (8 * sflen h) // n
-        (bool.elim ((u:unit = after nil),(u:unit = 0),core.same n 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same h 0)) nil
+    branch u:unit =
+        n = state.len.of h
+        if (core.same n 0) 0 ((8 * sflen h) // n)
+    if (core.same h 0) 0 (branch nil)
 
 payload:i64 = 32
 
@@ -1882,218 +1297,137 @@ carrier:i64 =
     # inside, lines by byte 10. No field carries those bytes.
 
 bundle = ""
-bapp s:str :: i64 =
+byte.app s:str :: i64 =
     bundle = bundle .. s
     0
 
-nl:str =
+newline:str =
     b = 10
     b:char
 
 store:str =
     bundle = ""
-    h = 1
-    keep state =
-        j,h = state
-        le h srole:len
-    step state =
-        j,h = state
-        decide u:unit =
-            accept u:unit =
-                bapp (((((((((((((("S|" .. digits (srole h)) .. "|") .. sdigest h) .. "|") .. digits (swd h)) .. "|") .. digits (slrn h)) .. "|") .. digits (sflen h)) .. "|") .. digits (sdim h // 100)) .. "|") .. digits (sdim h % 100)) .. "|")
-                j = 1
-                step j =
-                    (bool.elim ((u:unit = nil),(u:unit = bapp ","),j > 1)) nil
-                    bapp (digits (sval (soff h + j)))
-                    j = j + 1
-                    j
-                j = j :: iterate (j = le j (slen h)) step
-                bapp (nl nil)
-                j
-            reject u:unit =
-                j
-            (bool.elim (reject,accept,core.same (sgen h) (gen nil))) nil
-        j = decide nil
-        h = h + 1
-        (j,h)
-    j,h = (j,h) :: iterate keep step
-    i = 1
-    advance i =
-        (bool.elim ((u:unit = nil),(u:unit = bapp (((((("P|" .. pdigest i) .. "|") .. digits (pkind i)) .. "|") .. digits (pwd i)) .. nl nil)),core.same (pgen i) (gen nil))) nil
-        i = i + 1
-        i
-    i = i :: iterate (i = le i pkind:len) advance
-    r = 1
-    more tuple =
-        q,r = tuple
-        le r rkind:len
-    update tuple =
-        q,r = tuple
-        decide u:unit =
-            accept u:unit =
-                bapp (((((((((((((("R|" .. digits (rkind r)) .. "|") .. digits (rstep r)) .. "|") .. digits (rch r)) .. "|") .. digits (rscore r)) .. "|") .. rtext r) .. "|") .. odig r) .. "|") .. resof r) .. "|")
-                q = 1
-                step q =
-                    (bool.elim ((u:unit = nil),(u:unit = bapp ","),q > 1)) nil
-                    bapp ((((digits (citekind r q) .. ":") .. digits (crow (coff r + q))) .. ":") .. citeof r q)
-                    q = q + 1
-                    q
-                q = q :: iterate (q = le q (cnum r)) step
-                bapp (nl nil)
-                q
-            reject u:unit =
-                q
-            (bool.elim (reject,accept,core.same (rgen r) (gen nil))) nil
-        q = decide nil
-        r = r + 1
-        (q,r)
-    q,r = (q,r) :: iterate more update
-    ci = 1
-    apply ci =
-        (bool.elim ((u:unit = nil),(u:unit = bapp (((("C|" .. piece 8 (clstart ci) (cllen ci)) .. "|") .. piece 9 (crstart ci) (crlen ci)) .. nl nil)),core.same (cgen ci) (gen nil))) nil
-        ci = ci + 1
-        ci
-    ci = ci :: iterate (ci = le ci cgen:len) apply
-    role = 1
-    walk role =
+    advance h =
+        branch u:unit =
+            byte.app (((((((((((((("S|" .. digits (state.role h)) .. "|") .. state.digest h) .. "|") .. digits (swd h)) .. "|") .. digits (slrn h)) .. "|") .. digits (sflen h)) .. "|") .. digits (state.dim h // 100)) .. "|") .. digits (state.dim h % 100)) .. "|")
+            update j =
+                then u:unit =
+                    nil
+                if (j > 1) (byte.app ",") (then nil)
+                byte.app (digits (state.val (state.off h + j)))
+            range 1 (state.len h) :: each update
+            byte.app (newline nil)
+        then u:unit =
+            nil
+        if (core.same (state.gen h) (gen nil)) (branch nil) (then nil)
+    range 1 state.role:len :: each advance
+    update i =
+        branch u:unit =
+            nil
+        if (core.same (pack.gen i) (gen nil)) (byte.app (((((("P|" .. pack.digest i) .. "|") .. digits (pack.kind i)) .. "|") .. digits (pwd i)) .. newline nil)) (branch nil)
+    range 1 pack.kind:len :: each update
+    apply r =
+        branch u:unit =
+            byte.app (((((((((((((("R|" .. digits (rat.kind r)) .. "|") .. digits (rat.step r)) .. "|") .. digits (rch r)) .. "|") .. digits (rat.score r)) .. "|") .. rat.text r) .. "|") .. odig r) .. "|") .. res.of r) .. "|")
+            walk q =
+                then u:unit =
+                    nil
+                if (q > 1) (byte.app ",") (then nil)
+                byte.app ((((digits (cite.kind r q) .. ":") .. digits (crow (coff r + q))) .. ":") .. cite.of r q)
+            range 1 (char.num r) :: each walk
+            byte.app (newline nil)
+        then u:unit =
+            nil
+        if (core.same (rat.gen r) (gen nil)) (branch nil) (then nil)
+    range 1 rat.kind:len :: each apply
+    walk ci =
+        branch u:unit =
+            nil
+        if (core.same (char.gen ci) (gen nil)) (byte.app (((("C|" .. piece 8 (clstart ci) (cllen ci)) .. "|") .. piece 9 (cr.start ci) (cr.len ci)) .. newline nil)) (branch nil)
+    range 1 char.gen:len :: each walk
+    scan role =
         ad = ""
-        ad = (bool.elim ((u:unit = ad),(u:unit = seatid (act role)),act role > 0)) nil
+        ad = if (act role > 0) (sea.tid (act role)) ad
         cd = ""
-        cd = (bool.elim ((u:unit = cd),(u:unit = seatid (cur role)),cur role > 0)) nil
-        bapp (((((("A|" .. digits role) .. "|") .. ad) .. "|") .. cd) .. nl nil)
-        role = role + 1
-        role
-    role = role :: iterate (role = le role 3) walk
+        cd = if (cur role > 0) (sea.tid (cur role)) cd
+        byte.app (((((("A|" .. digits role) .. "|") .. ad) .. "|") .. cd) .. newline nil)
+    range 1 3 :: each scan
     bundle
 
 split s:str sep:i64 out:i64 :: i64 =
     parts = items nil
     mark = 1
-    i = 1
-    keep state =
-        mark,i = state
-        le i s:len
-    step state =
-        mark,i = state
-        decide u:unit =
-            accept u:unit =
-                decide u:unit =
-                    accept u:unit =
-                        parts ((parts:len) + 1) = ""
-                        parts
-                    reject u:unit =
-                        parts ((parts:len) + 1) = s:sub mark (i - 1)
-                        parts
-                    (bool.elim (reject,accept,core.same i mark)) nil
-                decide nil
-                mark = i + 1
-                mark
-            reject u:unit =
-                mark
-            (bool.elim (reject,accept,core.same (s:byte i) sep)) nil
-        mark = decide nil
-        i = i + 1
-        (mark,i)
-    mark,i = (mark,i) :: iterate keep step
-    decide u:unit =
-        accept u:unit =
-            parts ((parts:len) + 1) = s:sub mark s:len
-            parts
-        reject u:unit =
-            nil
-        (bool.elim (reject,accept,ge s:len mark)) nil
-    decide nil
-    pick u:unit =
-        accept u:unit =
-            j = 1
-            step j =
-                f.zero j = parts j
-                j = j + 1
-                j
-            j = j :: iterate (j = le j parts:len) step
+    advance mark i =
+        branch u:unit =
+            then u:unit =
+                parts ((parts:len) + 1) = ""
+                parts
+            other u:unit =
+                parts ((parts:len) + 1) = s:sub mark (i - 1)
+                parts
+            if (core.same i mark) (then nil) (other nil)
+            mark = i + 1
+            mark
+        mark = if (core.same (s:byte i) sep) (branch nil) mark
+        mark
+    mark = range 1 s:len :: fold mark advance
+    branch u:unit =
+        parts ((parts:len) + 1) = s:sub mark s:len
+        parts
+    then u:unit =
+        nil
+    if (ge s:len mark) (branch nil) (then nil)
+    other u:unit =
+        j = 1
+        update j =
+            f.zero j = parts j
+            j = j + 1
             j
-        reject u:unit =
+        j = j :: iterate (j = le j parts:len) update
+        j
+    j = if (core.same out 0) (other nil) j
+    rest u:unit =
+        j = 1
+        update j =
+            f.one j = parts j
+            j = j + 1
             j
-        (bool.elim (reject,accept,core.same out 0)) nil
-    j = pick nil
-    select u:unit =
-        accept u:unit =
-            j = 1
-            step j =
-                f.one j = parts j
-                j = j + 1
-                j
-            j = j :: iterate (j = le j parts:len) step
+        j = j :: iterate (j = le j parts:len) update
+        j
+    j = if (core.same out 1) (rest nil) j
+    follow u:unit =
+        j = 1
+        update j =
+            f.two j = parts j
+            j = j + 1
             j
-        reject u:unit =
-            j
-        (bool.elim (reject,accept,core.same out 1)) nil
-    j = select nil
-    route u:unit =
-        accept u:unit =
-            j = 1
-            step j =
-                f.two j = parts j
-                j = j + 1
-                j
-            j = j :: iterate (j = le j parts:len) step
-            j
-        reject u:unit =
-            j
-        (bool.elim (reject,accept,core.same out 2)) nil
-    j = route nil
+        j = j :: iterate (j = le j parts:len) update
+        j
+    j = if (core.same out 2) (follow nil) j
+    tail u:unit =
+        update j =
+            f.three j = parts j
+            f.three
+        range 1 parts:len :: each update
     handle u:unit =
-        accept u:unit =
-            j = 1
-            step j =
-                f.three j = parts j
-                j = j + 1
-                j
-            j = j :: iterate (j = le j parts:len) step
-            j
-        reject u:unit =
-            j
-        (bool.elim (reject,accept,core.same out 3)) nil
-    j = handle nil
+        nil
+    if (core.same out 3) (tail nil) (handle nil)
     pln (out + 1) = parts:len
     parts:len
 
 atoi s:str :: i64 =
     v = 0
-    i = 1
-    keep state =
-        v,i = state
-        le i s:len
-    step state =
-        v,i = state
-        v = (v * 10) + ((s:byte i) - 48)
-        i = i + 1
-        (v,i)
-    v,i = (v,i) :: iterate keep step
+    v = range 1 s:len :: fold v (v i = (v * 10) + ((s:byte i) - 48))
     v
 
-slotof t:i64 j:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            1
-        (bool.elim ((u:unit = after nil),(u:unit = 0),j > pln (t + 1))) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (pln (t + 1)) nil)) nil
+slot.of t:i64 j:i64 :: i64 =
+    if (core.same (pln (t + 1)) nil) 0 (if (j > pln (t + 1)) 0 1)
 
 vat t:i64 j:i64 :: i64 =
-    after u:unit =
-        atoi (sat t j)
-    (bool.elim ((u:unit = after nil),(u:unit = 0),core.same (slotof t j) 0)) nil
+    if (core.same (slot.of t j) 0) 0 (atoi (sat t j))
 
 sat t:i64 j:i64 :: str =
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    f.three j
-                (bool.elim ((u:unit = after nil),(u:unit = f.two j),core.same t 2)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = f.one j),core.same t 1)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = f.zero j),core.same t 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = ""),core.same (slotof t j) 0)) nil
+    if (core.same (slot.of t j) 0) "" (if (core.same t 0) (f.zero j) (if (core.same t 1) (f.one j) (if (core.same t 2) (f.two j) (f.three j))))
 
 reset:i64 =
     own.gen = gen nil + 1
@@ -2108,281 +1442,189 @@ reset:i64 =
     own.halt = ""
     own.gen
 
-bundlefind d:str role:i64 nlines:i64 :: i64 =
+bundle.find d:str role:i64 lines:i64 :: i64 =
     hit = 0
-    seat = 0
+    first = 0
     li = 1
-    walk seat hit li =
+    scan first hit li =
         step u:unit =
             line = sat 0 li
-            after seat hit =
+            after first hit =
                 li = li + 1
-                walk seat hit li
-            accept u:unit =
-                after seat hit =
-                    after seat hit
-                accept u:unit =
-                    seat = seat + 1
+                scan first hit li
+            branch u:unit =
+                rest first hit =
+                    after first hit
+                then u:unit =
+                    first = first + 1
                     split line 124 3
-                    after hit =
-                        after seat hit
-                    accept u:unit =
-                        after u:unit =
-                            after u:unit =
-                                hit = seat
-                                after hit
-                            accept u:unit =
-                                after u:unit =
-                                    after nil
-                                (bool.elim ((u:unit = after nil),(u:unit = -1),differ (atoi (sat 3 2)) role)) nil
-                            reject u:unit =
-                                after nil
-                            (bool.elim (reject,accept,role > 0)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = -1),hit > 0)) nil
-                    reject u:unit =
-                        after hit
-                    (bool.elim (reject,accept,(bool.elim ((u:unit = core.same d (sat 3 3)),(u:unit = true),core.same d (idtext "s" seat))) nil)) nil
-                reject u:unit =
-                    after seat hit
-                (bool.elim (reject,accept,core.same (line:sub 1 1) "S")) nil
-            reject u:unit =
-                after seat hit
-            (bool.elim (reject,accept,(line:len) > 0)) nil
-        done u:unit =
-            hit
-        (bool.elim (done,step,le li nlines)) nil
-    walk seat hit li
+                    follow hit =
+                        rest first hit
+                    other u:unit =
+                        tail u:unit =
+                            hit = first
+                            follow hit
+                        handle u:unit =
+                            if (differ (atoi (sat 3 2)) role) -1 (tail nil)
+                        if (hit > 0) -1 (if (role > 0) (handle nil) (tail nil))
+                    if (or.other (core.same d (id.text "s" first)) (u:unit = core.same d (sat 3 3))) (other nil) (follow hit)
+                if (core.same (line:sub 1 1) "S") (then nil) (rest first hit)
+            if ((line:len) > 0) (branch nil) (after first hit)
+        if (le li lines) (step nil) hit
+    scan first hit li
 
-loadrefs nlines:i64 :: i64 =
+load.refs lines:i64 :: i64 =
     li = 1
-    walk nc q j li =
+    scan ck d li =
         step u:unit =
             line = sat 0 li
-            after tag nc q ck d role j =
+            after ck d =
                 li = li + 1
-                walk nc q j li
-            accept u:unit =
+                scan ck d li
+            branch u:unit =
                 tag = line:sub 1 1
                 split line 124 2
-                decide u:unit =
-                    accept u:unit =
-                        nc = split (sat 2 9) 44 1
-                        q = 1
-                        walk q =
-                            step u:unit =
-                                split (sat 1 q) 58 3
-                                ck = atoi (sat 3 1)
-                                d = sat 3 3
-                                after u:unit =
-                                    q = q + 1
-                                    walk q
-                                accept u:unit =
-                                    after u:unit =
-                                        after nil
-                                    accept u:unit =
-                                        own.why = "ambiguous seating reference"
-                                        0
-                                    reject u:unit =
-                                        after nil
-                                    (bool.elim (reject,accept,bundlefind d 0 nlines < 0)) nil
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,or (core.same ck 1) (core.same ck 4))) nil
-                            done u:unit =
-                                (nc,q,ck,d)
-                            (bool.elim (done,step,le q nc)) nil
-                        walk q
-                    reject u:unit =
-                        (nc,q,ck,d)
-                    (bool.elim (reject,accept,core.same tag "R")) nil
-                nc,q,ck,d = decide nil
-                after role j d =
-                    after tag nc q ck d role j
-                accept u:unit =
+                then u:unit =
+                    nc = split (sat 2 9) 44 1
+                    q = 1
+                    walk ck d q =
+                        step u:unit =
+                            split (sat 1 q) 58 3
+                            ck = atoi (sat 3 1)
+                            d = sat 3 3
+                            rest u:unit =
+                                q = q + 1
+                                walk ck d q
+                            other u:unit =
+                                follow u:unit =
+                                    own.why = "ambiguous seating reference"
+                                    0
+                                if (bundle.find d 0 lines < 0) (follow nil) (rest nil)
+                            if (or (core.same ck 1) (core.same ck 4)) (other nil) (rest nil)
+                        if (le q nc) (step nil) (ck,d)
+                    walk ck d q
+                ck,d = if (core.same tag "R") (then nil) (ck,d)
+                rest d =
+                    after ck d
+                other u:unit =
                     role = atoi (sat 2 2)
-                    after u:unit =
-                        j = 3
-                        walk j =
-                            step u:unit =
-                                d = sat 2 j
-                                after u:unit =
-                                    j = j + 1
-                                    walk j
-                                accept u:unit =
-                                    after u:unit =
-                                        after nil
-                                    accept u:unit =
-                                        own.why = "unresolved active seating"
-                                        0
-                                    reject u:unit =
-                                        after nil
-                                    (bool.elim (reject,accept,le (bundlefind d role nlines) 0)) nil
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,differ d "")) nil
-                            done u:unit =
-                                after role j d
-                            (bool.elim (done,step,le j 4)) nil
-                        walk j
-                    accept u:unit =
+                    follow u:unit =
                         own.why = "active seating role"
                         0
-                    reject u:unit =
-                        after nil
-                    (bool.elim (reject,accept,or (role < 1) (role > 3))) nil
-                reject u:unit =
-                    after role j d
-                (bool.elim (reject,accept,core.same tag "A")) nil
-            reject u:unit =
-                after tag nc q ck d role j
-            (bool.elim (reject,accept,(line:len) > 0)) nil
-        done u:unit =
-            1
-        (bool.elim (done,step,le li nlines)) nil
-    walk nc q j li
+                    tail u:unit =
+                        j = 3
+                        walk d j =
+                            step u:unit =
+                                d = sat 2 j
+                                resume u:unit =
+                                    j = j + 1
+                                    walk d j
+                                handle u:unit =
+                                    resolve u:unit =
+                                        own.why = "unresolved active seating"
+                                        0
+                                    if (le (bundle.find d role lines) 0) (resolve nil) (resume nil)
+                                if (differ d "") (handle nil) (resume nil)
+                            if (le j 4) (step nil) (rest d)
+                        walk d j
+                    if (or (role < 1) (role > 3)) (follow nil) (tail nil)
+                if (core.same tag "A") (other nil) (rest d)
+            if ((line:len) > 0) (branch nil) (after ck d)
+        if (le li lines) (step nil) 1
+    scan ck d li
 
-load.check nlines:i64 :: i64 =
+load.check lines:i64 :: i64 =
     ns = 0
     np = 0
     nr = 0
     nc = 0
     li = 1
-    walk ns one two nv lf j np nr ne q nc li =
+    scan ns np nr nc li =
+        branch u:unit =
+            then u:unit =
+                own.why = "identity inventory truncated"
+                -10
+            other u:unit =
+                own.why = "history inventory truncated"
+                -10
+            if (or.other (ns < nseatings nil) (u:unit = np < node.premises nil)) (then nil) (if (or.other (nr < node.records nil) (u:unit = nc < node.calls nil)) (other nil) 1)
         step u:unit =
             line = sat 0 li
-            after tag ns role d wd lr fl one two nv lf s shapeok j np nr ne q nc =
+            after ns np nr nc =
                 li = li + 1
-                walk ns one two nv lf j np nr ne q nc li
-            accept u:unit =
+                scan ns np nr nc li
+            then u:unit =
                 tag = line:sub 1 1
                 split line 124 2
-                after ns role d wd lr fl one two nv lf s shapeok j =
-                    after np wd =
-                        after nr ne q =
-                            after nc =
-                                after tag ns role d wd lr fl one two nv lf s shapeok j np nr ne q nc
-                            accept u:unit =
+                rest ns wd =
+                    follow np =
+                        tail nr =
+                            resume nc =
+                                after ns np nr nc
+                            other u:unit =
                                 nc = nc + 1
-                                after u:unit =
-                                    after nc
-                                accept u:unit =
-                                    after u:unit =
-                                        after nil
-                                    accept u:unit =
-                                        after u:unit =
-                                            after nil
-                                        accept u:unit =
+                                handle u:unit =
+                                    resolve u:unit =
+                                        decide u:unit =
                                             own.why = "call history conflict"
                                             -10
-                                        reject u:unit =
-                                            after nil
-                                        (bool.elim (reject,accept,(bool.elim ((u:unit = differ (piece 9 (crstart nc) (crlen nc)) (sat 2 3)),(u:unit = true),differ (piece 8 (clstart nc) (cllen nc)) (sat 2 2))) nil)) nil
-                                    reject u:unit =
-                                        after nil
-                                    (bool.elim (reject,accept,core.same (cgen nc) (gen nil))) nil
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,le nc cgen:len)) nil
-                            reject u:unit =
-                                after nc
-                            (bool.elim (reject,accept,core.same tag "C")) nil
-                        accept u:unit =
+                                        if (or.other (differ (piece 8 (clstart nc) (cllen nc)) (sat 2 2)) (u:unit = differ (piece 9 (cr.start nc) (cr.len nc)) (sat 2 3))) (decide nil) (resume nc)
+                                    if (core.same (char.gen nc) (gen nil)) (resolve nil) (resume nc)
+                                if (le nc char.gen:len) (handle nil) (resume nc)
+                            if (core.same tag "C") (other nil) (resume nc)
+                        other u:unit =
                             nr = nr + 1
-                            after ne q =
-                                after nr ne q
-                            accept u:unit =
-                                after ne q =
-                                    after ne q
-                                accept u:unit =
-                                    after u:unit =
-                                        after u:unit =
-                                            ne = split (sat 2 9) 44 1
-                                            after u:unit =
-                                                q = 1
-                                                walk q =
-                                                    step u:unit =
-                                                        split (sat 1 q) 58 3
-                                                        after u:unit =
-                                                            q = q + 1
-                                                            walk q
-                                                        accept u:unit =
-                                                            own.why = "record history conflict"
-                                                            -10
-                                                        reject u:unit =
-                                                            after nil
-                                                        (bool.elim (reject,accept,(bool.elim ((u:unit = differ (citeof nr q) (sat 3 3)),(u:unit = true),(bool.elim ((u:unit = differ (crow (coff nr + q)) (atoi (sat 3 2))),(u:unit = true),differ (citekind nr q) (atoi (sat 3 1)))) nil)) nil)) nil
-                                                    done u:unit =
-                                                        after ne q
-                                                    (bool.elim (done,step,le q ne)) nil
-                                                walk q
-                                            accept u:unit =
-                                                own.why = "record history conflict"
-                                                -10
-                                            reject u:unit =
-                                                after nil
-                                            (bool.elim (reject,accept,differ ne (cnum nr))) nil
-                                        accept u:unit =
-                                            own.why = "record history conflict"
-                                            -10
-                                        reject u:unit =
-                                            after nil
-                                        (bool.elim (reject,accept,(bool.elim ((u:unit = differ (resof nr) (sat 2 8)),(u:unit = true),(bool.elim ((u:unit = differ (odig nr) (sat 2 7)),(u:unit = true),(bool.elim ((u:unit = differ (rtext nr) (sat 2 6)),(u:unit = true),(bool.elim ((u:unit = differ (rscore nr) (atoi (sat 2 5))),(u:unit = true),(bool.elim ((u:unit = differ (rch nr) (atoi (sat 2 4))),(u:unit = true),(bool.elim ((u:unit = differ (rstep nr) (atoi (sat 2 3))),(u:unit = true),differ (rkind nr) (atoi (sat 2 2)))) nil)) nil)) nil)) nil)) nil)) nil)) nil
-                                    accept u:unit =
+                            handle u:unit =
+                                resolve u:unit =
+                                    decide u:unit =
                                         own.why = "record not sealed"
                                         -10
-                                    reject u:unit =
-                                        after nil
-                                    (bool.elim (reject,accept,differ (sealed nr) (gen nil))) nil
-                                reject u:unit =
-                                    after ne q
-                                (bool.elim (reject,accept,core.same (rgen nr) (gen nil))) nil
-                            reject u:unit =
-                                after ne q
-                            (bool.elim (reject,accept,le nr rkind:len)) nil
-                        reject u:unit =
-                            after nr ne q
-                        (bool.elim (reject,accept,core.same tag "R")) nil
-                    accept u:unit =
+                                    pick u:unit =
+                                        own.why = "record history conflict"
+                                        -10
+                                    select u:unit =
+                                        ne = split (sat 2 9) 44 1
+                                        route u:unit =
+                                            own.why = "record history conflict"
+                                            -10
+                                        dispatch u:unit =
+                                            q = 1
+                                            walk q =
+                                                step u:unit =
+                                                    split (sat 1 q) 58 3
+                                                    answer u:unit =
+                                                        own.why = "record history conflict"
+                                                        -10
+                                                    reply u:unit =
+                                                        q = q + 1
+                                                        walk q
+                                                    if (or.other (or.other (differ (cite.kind nr q) (atoi (sat 3 1))) (u:unit = differ (crow (coff nr + q)) (atoi (sat 3 2)))) (u:unit = differ (cite.of nr q) (sat 3 3))) (answer nil) (reply nil)
+                                                if (le q ne) (step nil) (tail nr)
+                                            walk q
+                                        if (differ ne (char.num nr)) (route nil) (dispatch nil)
+                                    if (differ (sealed nr) (gen nil)) (decide nil) (if (or.other (or.other (or.other (or.other (or.other (or.other (differ (rat.kind nr) (atoi (sat 2 2))) (u:unit = differ (rat.step nr) (atoi (sat 2 3)))) (u:unit = differ (rch nr) (atoi (sat 2 4)))) (u:unit = differ (rat.score nr) (atoi (sat 2 5)))) (u:unit = differ (rat.text nr) (sat 2 6))) (u:unit = differ (odig nr) (sat 2 7))) (u:unit = differ (res.of nr) (sat 2 8))) (pick nil) (select nil))
+                                if (core.same (rat.gen nr) (gen nil)) (resolve nil) (tail nr)
+                            if (le nr rat.kind:len) (handle nil) (tail nr)
+                        if (core.same tag "R") (other nil) (tail nr)
+                    other u:unit =
                         np = np + 1
                         wd = atoi (sat 2 4)
-                        after u:unit =
-                            after u:unit =
-                                after np wd
-                            accept u:unit =
-                                after u:unit =
-                                    after nil
-                                accept u:unit =
-                                    after u:unit =
-                                        after u:unit =
-                                            after nil
-                                        accept u:unit =
-                                            own.why = "premise withdrawal conflict"
-                                            -10
-                                        reject u:unit =
-                                            after nil
-                                        (bool.elim (reject,accept,and (core.same (pwd np) 1) (differ wd 1))) nil
-                                    accept u:unit =
-                                        own.why = "premise identity conflict"
-                                        -10
-                                    reject u:unit =
-                                        after nil
-                                    (bool.elim (reject,accept,(bool.elim ((u:unit = differ (pkind np) (atoi (sat 2 3))),(u:unit = true),differ (pdigest np) (sat 2 2))) nil)) nil
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,core.same (pgen np) (gen nil))) nil
-                            reject u:unit =
-                                after nil
-                            (bool.elim (reject,accept,le np pkind:len)) nil
-                        accept u:unit =
+                        tail u:unit =
                             own.why = "premise record"
                             -10
-                        reject u:unit =
-                            after nil
-                        (bool.elim (reject,accept,or (wd < 0) (wd > 1))) nil
-                    reject u:unit =
-                        after np wd
-                    (bool.elim (reject,accept,core.same tag "P")) nil
-                accept u:unit =
+                        handle u:unit =
+                            resolve u:unit =
+                                decide u:unit =
+                                    own.why = "premise identity conflict"
+                                    -10
+                                pick u:unit =
+                                    own.why = "premise withdrawal conflict"
+                                    -10
+                                if (or.other (differ (pack.digest np) (sat 2 2)) (u:unit = differ (pack.kind np) (atoi (sat 2 3)))) (decide nil) (if (and (core.same (pwd np) 1) (differ wd 1)) (pick nil) (follow np))
+                            if (core.same (pack.gen np) (gen nil)) (resolve nil) (follow np)
+                        if (or (wd < 0) (wd > 1)) (tail nil) (if (le np pack.kind:len) (handle nil) (follow np))
+                    if (core.same tag "P") (other nil) (follow np)
+                other u:unit =
                     ns = ns + 1
                     role = atoi (sat 2 2)
                     d = sat 2 3
@@ -2391,121 +1633,71 @@ load.check nlines:i64 :: i64 =
                     fl = atoi (sat 2 6)
                     one = atoi (sat 2 7)
                     two = atoi (sat 2 8)
-                    after u:unit =
-                        nv = split (sat 2 9) 44 1
-                        lf = filecsv (sat 2 9) nv one two "choice"
-                        lf = (bool.elim ((u:unit = lf),(u:unit = filecsv (sat 2 9) nv one two "caution"),core.same role 2)) nil
-                        lf = (bool.elim ((u:unit = lf),(u:unit = filecsv (sat 2 9) nv one two "spare"),core.same role 3)) nil
-                        s = ml.space.seat lf
-                        after u:unit =
-                            shapeok = 0
-                            decide u:unit =
-                                accept u:unit =
-                                    shapeok = bool.elim (shapeok,1,core.same nv one)
-                                    shapeok
-                                reject u:unit =
-                                    shapeok = bool.elim (shapeok,1,and (core.same (nv % two) 0) (core.same (nv // two) one))
-                                    shapeok
-                                (bool.elim (reject,accept,core.same two 0)) nil
-                            shapeok = decide nil
-                            after u:unit =
-                                after u:unit =
-                                    after j =
-                                        after ns role d wd lr fl one two nv lf s shapeok j
-                                    accept u:unit =
-                                        after j =
-                                            after j
-                                        accept u:unit =
-                                            after u:unit =
-                                                j = 1
-                                                walk j =
-                                                    step u:unit =
-                                                        after u:unit =
-                                                            j = j + 1
-                                                            walk j
-                                                        accept u:unit =
-                                                            own.why = "seating identity conflict"
-                                                            -10
-                                                        reject u:unit =
-                                                            after nil
-                                                        (bool.elim (reject,accept,differ (sval (soff ns + j)) (vat 1 j))) nil
-                                                    done u:unit =
-                                                        after u:unit =
-                                                            after j
-                                                        accept u:unit =
-                                                            own.why = "seating withdrawal conflict"
-                                                            -10
-                                                        reject u:unit =
-                                                            after nil
-                                                        (bool.elim (reject,accept,and (core.same (swd ns) 2) (differ wd 2))) nil
-                                                    (bool.elim (done,step,le j nv)) nil
-                                                walk j
-                                            accept u:unit =
-                                                own.why = "seating identity conflict"
-                                                -10
-                                            reject u:unit =
-                                                after nil
-                                            (bool.elim (reject,accept,or (or (or (or ((bool.elim ((u:unit = differ (sdigest ns) d),(u:unit = true),differ (srole ns) role)) nil) (differ (slrn ns) lr)) (differ (sflen ns) fl)) (differ (sdim ns) ((one * 100) + two))) (differ (slen ns) nv))) nil
-                                        reject u:unit =
-                                            after j
-                                        (bool.elim (reject,accept,core.same (sgen ns) (gen nil))) nil
-                                    reject u:unit =
-                                        after j
-                                    (bool.elim (reject,accept,le ns srole:len)) nil
-                                accept u:unit =
-                                    own.why = "readback digest"
-                                    -9
-                                reject u:unit =
-                                    after nil
-                                (bool.elim (reject,accept,differ (ml.space.digest 1) d)) nil
-                            accept u:unit =
-                                own.why = "seating cardinality"
-                                -1
-                            reject u:unit =
-                                after nil
-                            (bool.elim (reject,accept,core.same shapeok 0)) nil
-                        accept u:unit =
-                            own.why = "seat refused"
-                            -1
-                        reject u:unit =
-                            after nil
-                        (bool.elim (reject,accept,differ s 1)) nil
-                    accept u:unit =
+                    follow u:unit =
                         own.why = "seating record"
                         -10
-                    reject u:unit =
-                        after nil
-                    (bool.elim (reject,accept,or (or (or (or (or (role < 1) (role > 3)) (wd < 0)) (wd > 2)) (lr < 0)) (lr > 1))) nil
-                reject u:unit =
-                    after ns role d wd lr fl one two nv lf s shapeok j
-                (bool.elim (reject,accept,core.same tag "S")) nil
-            reject u:unit =
-                after tag ns role d wd lr fl one two nv lf s shapeok j np nr ne q nc
-            (bool.elim (reject,accept,(line:len) > 0)) nil
-        done u:unit =
-            after u:unit =
-                after u:unit =
-                    1
-                accept u:unit =
-                    own.why = "history inventory truncated"
-                    -10
-                reject u:unit =
-                    after nil
-                (bool.elim (reject,accept,(bool.elim ((u:unit = nc < ncalls nil),(u:unit = true),nr < nrecords nil)) nil)) nil
-            accept u:unit =
-                own.why = "identity inventory truncated"
-                -10
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,(bool.elim ((u:unit = np < npremises nil),(u:unit = true),ns < nseatings nil)) nil)) nil
-        (bool.elim (done,step,le li nlines)) nil
-    walk ns one two nv lf j np nr ne q nc li
+                    tail u:unit =
+                        nv = split (sat 2 9) 44 1
+                        lf = filecsv (sat 2 9) nv one two "choice"
+                        lf = if (core.same role 2) (filecsv (sat 2 9) nv one two "caution") lf
+                        lf = if (core.same role 3) (filecsv (sat 2 9) nv one two "spare") lf
+                        s = ml.space.seat lf
+                        handle u:unit =
+                            own.why = "seat refused"
+                            -1
+                        resolve u:unit =
+                            ok = 0
+                            decide u:unit =
+                                ok = if (core.same nv one) 1 ok
+                                ok
+                            pick u:unit =
+                                ok = if (and (core.same (nv % two) 0) (core.same (nv // two) one)) 1 ok
+                                ok
+                            ok = if (core.same two 0) (decide nil) (pick nil)
+                            select u:unit =
+                                own.why = "seating cardinality"
+                                -1
+                            route u:unit =
+                                own.why = "readback digest"
+                                -9
+                            dispatch u:unit =
+                                answer u:unit =
+                                    reply u:unit =
+                                        own.why = "seating identity conflict"
+                                        -10
+                                    deliver u:unit =
+                                        j = 1
+                                        walk j =
+                                            produce u:unit =
+                                                settle u:unit =
+                                                    own.why = "seating withdrawal conflict"
+                                                    -10
+                                                if (and (core.same (swd ns) 2) (differ wd 2)) (settle nil) (rest ns wd)
+                                            step u:unit =
+                                                settle u:unit =
+                                                    own.why = "seating identity conflict"
+                                                    -10
+                                                finish u:unit =
+                                                    j = j + 1
+                                                    walk j
+                                                if (differ (state.val (state.off ns + j)) (vat 1 j)) (settle nil) (finish nil)
+                                            if (le j nv) (step nil) (produce nil)
+                                        walk j
+                                    if (or (or (or (or (or.other (differ (state.role ns) role) (u:unit = differ (state.digest ns) d)) (differ (slrn ns) lr)) (differ (sflen ns) fl)) (differ (state.dim ns) ((one * 100) + two))) (differ (state.len ns) nv)) (reply nil) (deliver nil)
+                                if (core.same (state.gen ns) (gen nil)) (answer nil) (rest ns wd)
+                            if (core.same ok 0) (select nil) (if (differ (ml.space.digest 1) d) (route nil) (if (le ns state.role:len) (dispatch nil) (rest ns wd)))
+                        if (differ s 1) (handle nil) (resolve nil)
+                    if (or (or (or (or (or (role < 1) (role > 3)) (wd < 0)) (wd > 2)) (lr < 0)) (lr > 1)) (follow nil) (tail nil)
+                if (core.same tag "S") (other nil) (rest ns wd)
+            if ((line:len) > 0) (then nil) (after ns np nr nc)
+        if (le li lines) (step nil) (branch nil)
+    scan ns np nr nc li
 
 load text:str :: i64 =
-    nlines = split text 10 0
-    after u:unit =
-        checked = load.check nlines
-        after u:unit =
+    lines = split text 10 0
+    branch u:unit =
+        checked = load.check lines
+        then u:unit =
             own.gen = gen nil + 1
             actt 1 = 0
             actt 2 = 0
@@ -2515,124 +1707,90 @@ load text:str :: i64 =
             curt 3 = 0
             own.q.one = ""
             own.q.two = ""
-            li = 1
-            keep state =
-                role,d,nv,h,r,nc,q,ci,nm,rs,li = state
-                le li nlines
-            step state =
-                role,d,nv,h,r,nc,q,ci,nm,rs,li = state
+            advance li =
                 line = sat 0 li
-                decide u:unit =
-                    accept u:unit =
-                        tag = line:sub 1 1
-                        nf = split line 124 2
-                        decide u:unit =
-                            accept u:unit =
-                                role = atoi (sat 2 2)
-                                d = sat 2 3
-                                nv = split (sat 2 9) 44 1
-                                h = regseat role d (atoi (sat 2 4)) (atoi (sat 2 5)) (atoi (sat 2 6)) (atoi (sat 2 7)) (atoi (sat 2 8))
-                                setcsv h (sat 2 9) nv
-                                (role,d,nv,h)
-                            reject u:unit =
-                                (role,d,nv,h)
-                            (bool.elim (reject,accept,core.same tag "S")) nil
-                        role,d,nv,h = decide nil
-                        (bool.elim ((u:unit = nil),(u:unit = regprem (sat 2 2) (atoi (sat 2 3)) (atoi (sat 2 4))),core.same tag "P")) nil
-                        pick u:unit =
-                            accept u:unit =
-                                r = begin (atoi (sat 2 2)) (atoi (sat 2 3)) (atoi (sat 2 4)) (atoi (sat 2 5))
-                                nc = split (sat 2 9) 44 1
-                                q = 1
-                                step q =
-                                    ne = split (sat 1 q) 58 3
-                                    citeadd r (sat 3 3) (atoi (sat 3 1)) (atoi (sat 3 2))
-                                    q = q + 1
-                                    q
-                                q = q :: iterate (q = le q nc) step
-                                setres r (sat 2 8)
-                                seal r (sat 2 6) (sat 2 7)
-                                (r,nc,q,ne)
-                            reject u:unit =
-                                (r,nc,q,ne)
-                            (bool.elim (reject,accept,core.same tag "R")) nil
-                        r,nc,q,ne = pick nil
+                other u:unit =
+                    tag = line:sub 1 1
+                    nf = split line 124 2
+                    rest u:unit =
+                        role = atoi (sat 2 2)
+                        d = sat 2 3
+                        nv = split (sat 2 9) 44 1
+                        h = reg.seat role d (atoi (sat 2 4)) (atoi (sat 2 5)) (atoi (sat 2 6)) (atoi (sat 2 7)) (atoi (sat 2 8))
+                        setcsv h (sat 2 9) nv
+                        (role,h)
+                    role,h = if (core.same tag "S") (rest nil) (role,h)
+                    follow u:unit =
+                        nil
+                    if (core.same tag "P") (regprem (sat 2 2) (atoi (sat 2 3)) (atoi (sat 2 4))) (follow nil)
+                    tail u:unit =
+                        r = begin (atoi (sat 2 2)) (atoi (sat 2 3)) (atoi (sat 2 4)) (atoi (sat 2 5))
+                        nc = split (sat 2 9) 44 1
+                        update q =
+                            ne = split (sat 1 q) 58 3
+                            cite.add r (sat 3 3) (atoi (sat 3 1)) (atoi (sat 3 2))
+                        range 1 nc :: each update
+                        set.res r (sat 2 8)
+                        seal r (sat 2 6) (sat 2 7)
+                    handle u:unit =
+                        nil
+                    if (core.same tag "R") (tail nil) (handle nil)
+                    resolve u:unit =
+                        ci = node.calls nil + 1
+                        nm = sat 2 2
+                        rs = sat 2 3
+                        clstart ci = byte.len 8
+                        cllen ci = nm:len
+                        word.text 8 nm
+                        cr.start ci = byte.len 9
+                        cr.len ci = rs:len
+                        word.text 9 rs
+                        char.gen ci = gen nil
+                        char.gen
+                    decide u:unit =
+                        nil
+                    if (core.same tag "C") (resolve nil) (decide nil)
+                    pick u:unit =
+                        role = atoi (sat 2 2)
                         select u:unit =
-                            accept u:unit =
-                                ci = ncalls nil + 1
-                                nm = sat 2 2
-                                rs = sat 2 3
-                                clstart ci = blen 8
-                                cllen ci = nm:len
-                                wtext 8 nm
-                                crstart ci = blen 9
-                                crlen ci = rs:len
-                                wtext 9 rs
-                                cgen ci = gen nil
-                                (ci,nm,rs)
-                            reject u:unit =
-                                (ci,nm,rs)
-                            (bool.elim (reject,accept,core.same tag "C")) nil
-                        ci,nm,rs = select nil
+                            h = seat.row (sat 2 3)
+                            route u:unit =
+                                actt role = h
+                                actt
+                            dispatch u:unit =
+                                nil
+                            if (h > 0) (route nil) (dispatch nil)
+                            h
+                        h = if (differ (sat 2 3) "") (select nil) h
                         route u:unit =
-                            accept u:unit =
-                                role = atoi (sat 2 2)
-                                decide u:unit =
-                                    accept u:unit =
-                                        h = seatrow (sat 2 3)
-                                        decide u:unit =
-                                            accept u:unit =
-                                                actt role = h
-                                                actt
-                                            reject u:unit =
-                                                nil
-                                            (bool.elim (reject,accept,h > 0)) nil
-                                        decide nil
-                                        h
-                                    reject u:unit =
-                                        h
-                                    (bool.elim (reject,accept,differ (sat 2 3) "")) nil
-                                h = decide nil
-                                pick u:unit =
-                                    accept u:unit =
-                                        h = seatrow (sat 2 4)
-                                        decide u:unit =
-                                            accept u:unit =
-                                                curt role = h
-                                                curt
-                                            reject u:unit =
-                                                nil
-                                            (bool.elim (reject,accept,h > 0)) nil
-                                        decide nil
-                                        h
-                                    reject u:unit =
-                                        h
-                                    (bool.elim (reject,accept,differ (sat 2 4) "")) nil
-                                h = pick nil
-                                (role,h)
-                            reject u:unit =
-                                (role,h)
-                            (bool.elim (reject,accept,core.same tag "A")) nil
-                        role,h = route nil
-                        (tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs)
-                    reject u:unit =
-                        (tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs)
-                    (bool.elim (reject,accept,(line:len) > 0)) nil
-                tag,nf,role,d,nv,h,r,nc,q,ne,ci,nm,rs = decide nil
-                li = li + 1
-                (role,d,nv,h,r,nc,q,ci,nm,rs,li)
-            role,d,nv,h,r,nc,q,ci,nm,rs,li = (role,d,nv,h,r,nc,q,ci,nm,rs,li) :: iterate keep step
+                            h = seat.row (sat 2 4)
+                            dispatch u:unit =
+                                curt role = h
+                                curt
+                            answer u:unit =
+                                nil
+                            if (h > 0) (dispatch nil) (answer nil)
+                        dispatch u:unit =
+                            nil
+                        if (differ (sat 2 4) "") (route nil) (dispatch nil)
+                    select u:unit =
+                        nil
+                    if (core.same tag "A") (pick nil) (select nil)
+                rest u:unit =
+                    nil
+                if ((line:len) > 0) (other nil) (rest nil)
+            range 1 lines :: each advance
             1
-        (bool.elim ((u:unit = after nil),(u:unit = checked),differ checked 1)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = -10),core.same (loadrefs nlines) 0)) nil
+        if (differ checked 1) checked (then nil)
+    if (core.same (load.refs lines) 0) -10 (branch nil)
 
 m = items nil
 m.file = file
 m.filecsv = filecsv
 m.setcsv = setcsv
-m.seatfile = seatfile
-m.setvals = setvals
-m.sdigest = sdigest
+m.seat.file = seat.file
+m.set.vals = set.vals
+m.state.digest = state.digest
 m.seating = seating
 m.current = current
 m.refusal = refusal
@@ -2648,35 +1806,35 @@ m.stepv = stepv
 m.result = result
 m.learn = learn
 m.activate = activate
-m.learnedseating = learnedseating
+m.learned.seating = learned.seating
 m.last = last
 m.task = task
 m.stands = stands
 m.standing = standing
 m.premstate = premstate
-m.seatid = seatid
-m.premiseid = premiseid
+m.sea.tid = sea.tid
+m.premise.id = premise.id
 m.same = same
 m.content = content
 m.numeric = numeric
 m.kind = kind
 m.stepk = stepk
-m.choiceof = choiceof
-m.scoreof = scoreof
+m.choice.of = choice.of
+m.score.of = score.of
 m.odig = odig
-m.recid = recid
-m.rtext = rtext
-m.ncites = ncites
-m.citeof = citeof
-m.citekind = citekind
-m.resof = resof
-m.nrecords = nrecords
+m.rec.id = rec.id
+m.rat.text = rat.text
+m.node.cites = node.cites
+m.cite.of = cite.of
+m.cite.kind = cite.kind
+m.res.of = res.of
+m.node.records = node.records
 m.calls = calls
 m.call = call
 m.halt = halt
 m.retool = retool
 m.params = params
-m.wireof = wireof
+m.wire.of = wire.of
 m.payload = payload
 m.carrier = carrier
 m.store = store
@@ -2684,7 +1842,7 @@ m.load = load
 m.reset = reset
 m.derive = derive
 m.begin = begin
-m.citeadd = citeadd
+m.cite.add = cite.add
 m.seal = seal
 m.get = get
 m

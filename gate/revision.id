@@ -7,35 +7,23 @@
 # gate/revision.sh.
 bc = items nil
 chk label:str cond:bool :: i64 =
-    after u:unit =
-        bc.bad = bc.bad + 1
-        print ("FAIL: " .. label)
-        0
-    accept u:unit =
+    branch u:unit =
         bc.ok = bc.ok + 1
         print ("ok: " .. label)
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,cond)) nil
+    then u:unit =
+        bc.bad = bc.bad + 1
+        print ("FAIL: " .. label)
+        0
+    if cond (branch nil) (then nil)
 
-streq a:str b:str :: i64 =
-    after u:unit =
-        i = 1
-        walk i =
-            step u:unit =
-                after u:unit =
-                    i = i + 1
-                    walk i
-                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
-            done u:unit =
-                1
-            (bool.elim (done,step,le i a:len)) nil
-        walk i
-    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
+str.eq a:str b:str :: i64 =
+    branch u:unit =
+        range 1 a:len :: find (i = differ (a:byte i) (b:byte i)) :: map (i = 0) :: unwrap 1
+    if (differ a:len b:len) 0 (branch nil)
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n = v
         keep state =
@@ -48,25 +36,23 @@ digits v:i64 :: str =
             (out,n)
         out,n = (out,n) :: iterate keep step
         out
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
-itext v:i64 :: str =
-    after u:unit =
-        digits v
-    (bool.elim ((u:unit = after nil),(u:unit = "-" .. digits (0 - v)),v < 0)) nil
+int.text v:i64 :: str =
+    if (v < 0) ("-" .. digits (0 - v)) (digits v)
 
 appv a:str v:str :: str = a .. v
 
-evtext.two a:i64 b:i64 :: str = appv (appv (itext a) ",") (itext b)
+evtext.two a:i64 b:i64 :: str = appv (appv (int.text a) ",") (int.text b)
 
-evtext.three a:i64 b:i64 c:i64 :: str = appv (appv (evtext.two a b) ",") (itext c)
+evtext.three a:i64 b:i64 c:i64 :: str = appv (appv (evtext.two a b) ",") (int.text c)
 
-eqrat w:i64 i:i64 n:i64 d:i64 :: i64 =
+eq.rat w:i64 i:i64 n:i64 d:i64 :: i64 =
     r = wsp.numeric.at w i
-    after u:unit =
+    branch u:unit =
         q = wsp.numeric.rat n d
         wsp.numeric.req r q
-    (bool.elim ((u:unit = after nil),(u:unit = 0),r < 0)) nil
+    if (r < 0) 0 (branch nil)
 
 run:i64 =
     bc.ok = 0
@@ -74,396 +60,394 @@ run:i64 =
     wsp.agent.init nil
     anc = wsp.numeric.lit 0 0 "" "0"
     dw = wsp.numeric.lit 0 0 "" "1"
-    fifteen = wsp.numeric.premiseover "wsconf4 e15 premise p" dw
+    fifteen = wsp.numeric.premise.over "wsconf4 e15 premise p" dw
     e = wsp.numeric.event anc dw fifteen
-    r = wsp.numeric.revision anc (itext e) ""
+    r = wsp.numeric.revision anc (int.text e) ""
     rd = wsp.numeric.revision anc (evtext.three e e e) ""
     chk "e15 repeated reference constructs" (ge rd 1)
     chk "e15 repeated reference has one member" (same (wsp.numeric.members rd) 1)
-    chk "e15 repeated reference has one live member" (same (wsp.numeric.livecount rd) 1)
+    chk "e15 repeated reference has one live member" (same (wsp.numeric.live.count rd) 1)
     chk "e15 repeated reference preserves membership equivalence" (same (wsp.numeric.equivalent r rd) 1)
-    chk "e15 repeated reference contributes once" (same (eqrat (wsp.numeric.observe rd) 0 1 1) 1)
+    chk "e15 repeated reference contributes once" (same (eq.rat (wsp.numeric.observe rd) 0 1 1) 1)
     b = wsp.numeric.event anc dw fifteen
     chk "e15 equal payload event is a distinct occurrence" (differ b e)
     rp = wsp.numeric.revision anc (evtext.three e b e) ""
     rr = wsp.numeric.revision anc (evtext.two b e) ""
     chk "e15 distinct equal events both remain members" (same (wsp.numeric.members rp) 2)
-    chk "e15 distinct equal events both remain live" (same (wsp.numeric.livecount rp) 2)
-    chk "e15 distinct equal events each contribute once" (same (eqrat (wsp.numeric.total rp) 0 2 1) 1)
+    chk "e15 distinct equal events both remain live" (same (wsp.numeric.live.count rp) 2)
+    chk "e15 distinct equal events each contribute once" (same (eq.rat (wsp.numeric.total rp) 0 2 1) 1)
     chk "e15 order preserves membership equivalence" (same (wsp.numeric.equivalent rp rr) 1)
-    chk "e15 order preserves observation" (same (eqrat (wsp.numeric.observe rr) 0 2 1) 1)
+    chk "e15 order preserves observation" (same (eq.rat (wsp.numeric.observe rr) 0 2 1) 1)
     chk "e15 shared premise withdrawal commits" (same (wsp.agent.withdraw fifteen) 1)
-    chk "e15 shared event excluded once" (same (wsp.numeric.livecount rd) 0)
-    chk "e15 both equal occurrences excluded" (same (wsp.numeric.livecount rp) 0)
+    chk "e15 shared event excluded once" (same (wsp.numeric.live.count rd) 0)
+    chk "e15 both equal occurrences excluded" (same (wsp.numeric.live.count rp) 0)
     chk "e15 withdrawal preserves the one event inventory" (same (wsp.numeric.members rd) 1)
     chk "e15 withdrawal preserves the two event inventory" (same (wsp.numeric.members rp) 2)
-    chk "e15 withdrawn duplicate recipe observes the anchor" (same (eqrat (wsp.numeric.observe rd) 0 0 1) 1)
+    chk "e15 withdrawn duplicate recipe observes the anchor" (same (eq.rat (wsp.numeric.observe rd) 0 0 1) 1)
     chk "e15 first occurrence exclusion justified" (same (wsp.numeric.excluded rp e) 1)
     chk "e15 second occurrence exclusion justified" (same (wsp.numeric.excluded rp b) 1)
     history = wsp.numeric.revision anc (evtext.three e b e) ""
     chk "e15 withdrawn candidates remain valid historical references" (ge history 1)
     chk "e15 historical inventory keeps distinct occurrences" (same (wsp.numeric.members history) 2)
-    chk "e15 retaining withdrawn candidates does not demand their evidence" (same (eqrat (wsp.numeric.observe history) 0 0 1) 1)
+    chk "e15 retaining withdrawn candidates does not demand their evidence" (same (eq.rat (wsp.numeric.observe history) 0 0 1) 1)
     # E18: relearning after correction (chapter 5.4,
     # spec section 5.1)
     anc = wsp.numeric.lit 0 0 "2" "10,20"
     dpw = wsp.numeric.lit 0 0 "2" "1,0"
     dqw = wsp.numeric.lit 0 0 "2" "0,2"
-    p = wsp.numeric.premiseover "wsconf4 e18 premise p" dpw
-    q = wsp.numeric.premiseover "wsconf4 e18 premise q" dqw
+    p = wsp.numeric.premise.over "wsconf4 e18 premise p" dpw
+    q = wsp.numeric.premise.over "wsconf4 e18 premise q" dqw
     chk "e18 premise p live" (same (wsp.agent.premstate p) 1)
     chk "e18 premise q live" (same (wsp.agent.premstate q) 1)
     ep = wsp.numeric.event anc dpw p
-    eq = wsp.numeric.event anc dqw q
+    first = wsp.numeric.event anc dqw q
     chk "e18 event p constructs" (ge ep 1)
-    chk "e18 event q constructs" (ge eq 1)
-    rev = wsp.numeric.revision anc (evtext.two ep eq) ""
+    chk "e18 event q constructs" (ge first 1)
+    rev = wsp.numeric.revision anc (evtext.two ep first) ""
     chk "e18 revision constructs" (ge rev 1)
     ob = wsp.numeric.observe rev
     chk "e18 observation constructs" (ge ob 1)
-    chk "e18 revision observes 11" (same (eqrat ob 0 11 1) 1)
-    chk "e18 revision observes 22" (same (eqrat ob 1 22 1) 1)
+    chk "e18 revision observes 11" (same (eq.rat ob 0 11 1) 1)
+    chk "e18 revision observes 22" (same (eq.rat ob 1 22 1) 1)
     chk "e18 withdrawal lands" (same (wsp.agent.withdraw p) 1)
-    chk "e18 live set after withdrawal" (same (wsp.numeric.livecount rev) 1)
+    chk "e18 live set after withdrawal" (same (wsp.numeric.live.count rev) 1)
     two = wsp.numeric.observe rev
-    chk "e18 observation after withdrawal 10" (same (eqrat two 0 10 1) 1)
-    chk "e18 observation after withdrawal 22" (same (eqrat two 1 22 1) 1)
+    chk "e18 observation after withdrawal 10" (same (eq.rat two 0 10 1) 1)
+    chk "e18 observation after withdrawal 22" (same (eq.rat two 1 22 1) 1)
     dpc = wsp.numeric.lit 0 0 "2" "3,0"
-    pc = wsp.numeric.premiseover "wsconf4 e18 premise p corrected" dpc
-    chk "e18 corrected premise is a fresh identity" (same (streq pc p) 0)
+    pc = wsp.numeric.premise.over "wsconf4 e18 premise p corrected" dpc
+    chk "e18 corrected premise is a fresh identity" (same (str.eq pc p) 0)
     chk "e18 corrected premise live" (same (wsp.agent.premstate pc) 1)
     chk "e18 correction does not reactivate the old premise" (same (wsp.agent.premstate p) 0)
     epc = wsp.numeric.event anc dpc pc
     chk "e18 relearned event constructs" (ge epc 1)
-    first = wsp.numeric.revision anc (evtext.three ep eq epc) ""
-    chk "e18 mixed revision constructs" (ge first 1)
-    chk "e18 mixed inventory holds all three events" (same (wsp.numeric.members first) 3)
-    chk "e18 mixed live set excludes the old event" (same (wsp.numeric.livecount first) 2)
-    three = wsp.numeric.observe first
-    chk "e18 mixed revision observes 13" (same (eqrat three 0 13 1) 1)
-    chk "e18 mixed revision observes 22" (same (eqrat three 1 22 1) 1)
+    second = wsp.numeric.revision anc (evtext.three ep first epc) ""
+    chk "e18 mixed revision constructs" (ge second 1)
+    chk "e18 mixed inventory holds all three events" (same (wsp.numeric.members second) 3)
+    chk "e18 mixed live set excludes the old event" (same (wsp.numeric.live.count second) 2)
+    three = wsp.numeric.observe second
+    chk "e18 mixed revision observes 13" (same (eq.rat three 0 13 1) 1)
+    chk "e18 mixed revision observes 22" (same (eq.rat three 1 22 1) 1)
     chk "e18 learning under the withdrawn premise refuses" (same (wsp.numeric.event anc dpc p) -17)
-    chk "e18 refusal named withdrawn" (same (streq (wsp.numeric.refusal nil) "withdrawn") 1)
+    chk "e18 refusal named withdrawn" (same (str.eq (wsp.numeric.refusal nil) "withdrawn") 1)
     # E21: equal snapshots, different revisions
     # (chapter 5.3, 7; spec section 4)
     anc = wsp.numeric.lit 3 0 "1" "16777216"
     one = wsp.numeric.lit 0 0 "1" "1"
-    alpha = wsp.numeric.premiseover "wsconf4 e21 premise p" one
-    second = wsp.numeric.event anc one alpha
-    chk "e21 event constructs" (ge second 1)
+    alpha = wsp.numeric.premise.over "wsconf4 e21 premise p" one
+    third = wsp.numeric.event anc one alpha
+    chk "e21 event constructs" (ge third 1)
     zero = wsp.numeric.revision anc "" ""
-    third = wsp.numeric.revision anc (itext second) ""
+    fourth = wsp.numeric.revision anc (int.text third) ""
     chk "e21 empty revision constructs" (ge zero 1)
-    chk "e21 one event revision constructs" (ge third 1)
+    chk "e21 one event revision constructs" (ge fourth 1)
     chk "e21 empty inventory" (same (wsp.numeric.members zero) 0)
-    chk "e21 single inventory" (same (wsp.numeric.members third) 1)
-    chk "e21 revisions are not equivalent" (same (wsp.numeric.equivalent zero third) 0)
-    chk "e21 revision equivalent to itself" (same (wsp.numeric.equivalent third third) 1)
-    fourth = wsp.numeric.revision anc (itext second) ""
-    chk "e21 rebuilt revision is a distinct handle" (differ fourth third)
-    chk "e21 rebuilt revision is equivalent" (same (wsp.numeric.equivalent third fourth) 1)
+    chk "e21 single inventory" (same (wsp.numeric.members fourth) 1)
+    chk "e21 revisions are not equivalent" (same (wsp.numeric.equivalent zero fourth) 0)
+    chk "e21 revision equivalent to itself" (same (wsp.numeric.equivalent fourth fourth) 1)
+    fifth = wsp.numeric.revision anc (int.text third) ""
+    chk "e21 rebuilt revision is a distinct handle" (differ fifth fourth)
+    chk "e21 rebuilt revision is equivalent" (same (wsp.numeric.equivalent fourth fifth) 1)
     s = wsp.numeric.observe zero
-    fifth = wsp.numeric.observe third
+    sixth = wsp.numeric.observe fourth
     chk "e21 empty snapshot constructs" (ge s 1)
-    chk "e21 one event snapshot constructs" (ge fifth 1)
-    chk "e21 snapshot of empty revision" (same (eqrat s 0 16777216 1) 1)
-    chk "e21 snapshot of one event revision" (same (eqrat fifth 0 16777216 1) 1)
-    chk "e21 snapshots numerically equal" (same (wsp.numeric.numeric s fifth) 1)
-    chk "e21 snapshot digests equal" (same (streq (wsp.numeric.digestof s) (wsp.numeric.digestof fifth)) 1)
+    chk "e21 one event snapshot constructs" (ge sixth 1)
+    chk "e21 snapshot of empty revision" (same (eq.rat s 0 16777216 1) 1)
+    chk "e21 snapshot of one event revision" (same (eq.rat sixth 0 16777216 1) 1)
+    chk "e21 snapshots numerically equal" (same (wsp.numeric.numeric s sixth) 1)
+    chk "e21 snapshot digests equal" (same (str.eq (wsp.numeric.digest.of s) (wsp.numeric.digest.of sixth)) 1)
     t = wsp.numeric.total zero
-    sixth = wsp.numeric.total third
+    seventh = wsp.numeric.total fourth
     chk "e21 totals construct" (ge t 1)
-    chk "e21 exact total of empty revision" (same (eqrat t 0 16777216 1) 1)
-    chk "e21 exact total of one event revision" (same (eqrat sixth 0 16777217 1) 1)
-    chk "e21 exact totals differ" (same (wsp.numeric.numeric t sixth) 0)
-    seventh = wsp.numeric.event anc one alpha
+    chk "e21 exact total of empty revision" (same (eq.rat t 0 16777216 1) 1)
+    chk "e21 exact total of one event revision" (same (eq.rat seventh 0 16777217 1) 1)
+    chk "e21 exact totals differ" (same (wsp.numeric.numeric t seventh) 0)
     eighth = wsp.numeric.event anc one alpha
-    chk "e21 second event constructs" (ge seventh 1)
-    chk "e21 third event constructs" (ge eighth 1)
-    chk "e21 second events are distinct occurrences" (differ seventh eighth)
-    x = wsp.numeric.revision anc (itext seventh) ""
-    ninth = wsp.numeric.revision anc (evtext.two second eighth) ""
-    tenth = wsp.numeric.observe x
-    prior = wsp.numeric.observe ninth
-    chk "e21 extended empty revision observes the anchor" (same (eqrat tenth 0 16777216 1) 1)
-    chk "e21 extended one event revision observes two more" (same (eqrat prior 0 16777218 1) 1)
-    chk "e21 extended snapshots differ" (same (wsp.numeric.numeric tenth prior) 0)
+    ninth = wsp.numeric.event anc one alpha
+    chk "e21 second event constructs" (ge eighth 1)
+    chk "e21 third event constructs" (ge ninth 1)
+    chk "e21 second events are distinct occurrences" (differ eighth ninth)
+    x = wsp.numeric.revision anc (int.text eighth) ""
+    tenth = wsp.numeric.revision anc (evtext.two third ninth) ""
+    prior = wsp.numeric.observe x
+    next = wsp.numeric.observe tenth
+    chk "e21 extended empty revision observes the anchor" (same (eq.rat prior 0 16777216 1) 1)
+    chk "e21 extended one event revision observes two more" (same (eq.rat next 0 16777218 1) 1)
+    chk "e21 extended snapshots differ" (same (wsp.numeric.numeric prior next) 0)
     # E22: withdrawal can expose overflow (chapter 5.4)
     anc = wsp.numeric.lit 1 8 "1" "100"
-    dneg = wsp.numeric.lit 0 0 "1" "-100"
-    dpos = wsp.numeric.lit 0 0 "1" "100"
-    p = wsp.numeric.premiseover "wsconf4 e22 premise p" dneg
-    q = wsp.numeric.premiseover "wsconf4 e22 premise q" dpos
-    ep = wsp.numeric.event anc dneg p
-    eq = wsp.numeric.event anc dpos q
+    neg = wsp.numeric.lit 0 0 "1" "-100"
+    pos = wsp.numeric.lit 0 0 "1" "100"
+    p = wsp.numeric.premise.over "wsconf4 e22 premise p" neg
+    q = wsp.numeric.premise.over "wsconf4 e22 premise q" pos
+    ep = wsp.numeric.event anc neg p
+    first = wsp.numeric.event anc pos q
     chk "e22 event p constructs" (ge ep 1)
-    chk "e22 event q constructs" (ge eq 1)
-    rev = wsp.numeric.revision anc (evtext.two ep eq) ""
+    chk "e22 event q constructs" (ge first 1)
+    rev = wsp.numeric.revision anc (evtext.two ep first) ""
     ob = wsp.numeric.observe rev
     chk "e22 observation constructs" (ge ob 1)
-    chk "e22 both live observe 100" (same (eqrat ob 0 100 1) 1)
+    chk "e22 both live observe 100" (same (eq.rat ob 0 100 1) 1)
     chk "e22 withdrawal lands" (same (wsp.agent.withdraw p) 1)
-    chk "e22 surviving live count" (same (wsp.numeric.livecount rev) 1)
+    chk "e22 surviving live count" (same (wsp.numeric.live.count rev) 1)
     tw = wsp.numeric.total rev
     chk "e22 surviving total constructs" (ge tw 1)
-    chk "e22 surviving total is exactly 200" (same (eqrat tw 0 200 1) 1)
+    chk "e22 surviving total is exactly 200" (same (eq.rat tw 0 200 1) 1)
     chk "e22 observe refuses range" (same (wsp.numeric.observe rev) -3)
-    chk "e22 refusal named range" (same (streq (wsp.numeric.refusal nil) "range") 1)
+    chk "e22 refusal named range" (same (str.eq (wsp.numeric.refusal nil) "range") 1)
     # E23: rational delta can exceed target range
     # (chapter 5.1, 5.3)
     anc = wsp.numeric.lit 1 8 "1" "127"
-    dbig = wsp.numeric.lit 0 0 "1" "-255"
-    next = wsp.numeric.premiseover "wsconf4 e23 premise r" dbig
-    ev = wsp.numeric.event anc dbig next
+    big = wsp.numeric.lit 0 0 "1" "-255"
+    other = wsp.numeric.premise.over "wsconf4 e23 premise r" big
+    ev = wsp.numeric.event anc big other
     chk "e23 oversize delta event constructs" (ge ev 1)
-    rev = wsp.numeric.revision anc (itext ev) ""
+    rev = wsp.numeric.revision anc (int.text ev) ""
     tw = wsp.numeric.total rev
     chk "e23 total constructs" (ge tw 1)
-    chk "e23 exact total is minus 128" (same (eqrat tw 0 -128 1) 1)
+    chk "e23 exact total is minus 128" (same (eq.rat tw 0 -128 1) 1)
     ob = wsp.numeric.observe rev
     chk "e23 observation constructs" (ge ob 1)
-    chk "e23 observed value is minus 128" (same (eqrat ob 0 -128 1) 1)
-    chk "e23 the delta alone refuses range" (same (wsp.numeric.cast 1 8 dbig) -3)
-    chk "e23 refusal named range" (same (streq (wsp.numeric.refusal nil) "range") 1)
+    chk "e23 observed value is minus 128" (same (eq.rat ob 0 -128 1) 1)
+    chk "e23 the delta alone refuses range" (same (wsp.numeric.cast 1 8 big) -3)
+    chk "e23 refusal named range" (same (str.eq (wsp.numeric.refusal nil) "range") 1)
     # E24: pure numeric replacement preserves support
     # (chapter 2.2, 5.2; spec section 2)
     anc = wsp.numeric.lit 0 0 "2" "10,20"
     dpw = wsp.numeric.lit 0 0 "2" "1,0"
     dqw = wsp.numeric.lit 0 0 "2" "0,2"
-    p = wsp.numeric.premiseover "wsconf4 e24 premise p" dpw
-    q = wsp.numeric.premiseover "wsconf4 e24 premise q" dqw
+    p = wsp.numeric.premise.over "wsconf4 e24 premise p" dpw
+    q = wsp.numeric.premise.over "wsconf4 e24 premise q" dqw
     ep = wsp.numeric.event anc dpw p
-    eq = wsp.numeric.event anc dqw q
-    rev = wsp.numeric.revision anc (evtext.two ep eq) ""
+    first = wsp.numeric.event anc dqw q
+    rev = wsp.numeric.revision anc (evtext.two ep first) ""
     snap = wsp.numeric.observe rev
     chk "e24 snapshot constructs" (ge snap 1)
-    chk "e24 snapshot observes 11" (same (eqrat snap 0 11 1) 1)
-    chk "e24 snapshot observes 22" (same (eqrat snap 1 22 1) 1)
-    chk "e24 snapshot carries both premises" (same (wsp.numeric.supportcount snap) 2)
-    other = wsp.numeric.read snap "0"
-    chk "e24 read constructs" (ge other 1)
-    chk "e24 extracted scalar is 11" (same (eqrat other 0 11 1) 1)
-    chk "e24 extracted scalar is rank zero" (same (wsp.numeric.rankof other) 0)
-    chk "e24 extracted scalar keeps support" (same (wsp.numeric.supportcount other) 2)
-    extra = wsp.numeric.lit 0 0 "" "0"
-    z = wsp.numeric.mul other extra
-    chk "e24 zero product is zero" (same (eqrat z 0 0 1) 1)
-    chk "e24 zero product keeps both premises" (same (wsp.numeric.supportcount z) 2)
-    chk "e24 zero product support has p" (same (wsp.numeric.supporthas z p) 1)
-    chk "e24 zero product support has q" (same (wsp.numeric.supporthas z q) 1)
+    chk "e24 snapshot observes 11" (same (eq.rat snap 0 11 1) 1)
+    chk "e24 snapshot observes 22" (same (eq.rat snap 1 22 1) 1)
+    chk "e24 snapshot carries both premises" (same (wsp.numeric.support.count snap) 2)
+    extra = wsp.numeric.read snap "0"
+    chk "e24 read constructs" (ge extra 1)
+    chk "e24 extracted scalar is 11" (same (eq.rat extra 0 11 1) 1)
+    chk "e24 extracted scalar is rank zero" (same (wsp.numeric.rank.of extra) 0)
+    chk "e24 extracted scalar keeps support" (same (wsp.numeric.support.count extra) 2)
+    inner = wsp.numeric.lit 0 0 "" "0"
+    z = wsp.numeric.mul extra inner
+    chk "e24 zero product is zero" (same (eq.rat z 0 0 1) 1)
+    chk "e24 zero product keeps both premises" (same (wsp.numeric.support.count z) 2)
+    chk "e24 zero product support has p" (same (wsp.numeric.support.has z p) 1)
+    chk "e24 zero product support has q" (same (wsp.numeric.support.has z q) 1)
     chk "e24 zero product usable" (same (wsp.numeric.usable z) 1)
     chk "e24 withdrawal lands" (same (wsp.agent.withdraw p) 1)
-    chk "e24 historical payload still reads zero" (same (eqrat z 0 0 1) 1)
-    chk "e24 support retained after withdrawal" (same (wsp.numeric.supporthas z p) 1)
+    chk "e24 historical payload still reads zero" (same (eq.rat z 0 0 1) 1)
+    chk "e24 support retained after withdrawal" (same (wsp.numeric.support.has z p) 1)
     chk "e24 zero product no longer usable" (same (wsp.numeric.usable z) 0)
-    inner = wsp.numeric.lit 0 0 "" "100"
-    outer = wsp.numeric.premiseover "wsconf4 e24 premise r" inner
-    chk "e24 learning from the cancelled scalar refuses" (same (wsp.numeric.event inner z outer) -17)
-    chk "e24 refusal named withdrawn" (same (streq (wsp.numeric.refusal nil) "withdrawn") 1)
-    chk "e24 clean zero delta learns" (ge (wsp.numeric.event inner extra outer) 1)
+    outer = wsp.numeric.lit 0 0 "" "100"
+    upper = wsp.numeric.premise.over "wsconf4 e24 premise r" outer
+    chk "e24 learning from the cancelled scalar refuses" (same (wsp.numeric.event outer z upper) -17)
+    chk "e24 refusal named withdrawn" (same (str.eq (wsp.numeric.refusal nil) "withdrawn") 1)
+    chk "e24 clean zero delta learns" (ge (wsp.numeric.event outer inner upper) 1)
     # E25: opaque dependent base (chapter 5.4)
     anc = wsp.numeric.lit 0 0 "2" "10,20"
     dpw = wsp.numeric.lit 0 0 "2" "1,0"
     dqw = wsp.numeric.lit 0 0 "2" "0,2"
-    p = wsp.numeric.premiseover "wsconf4 e25 premise p" dpw
-    q = wsp.numeric.premiseover "wsconf4 e25 premise q" dqw
+    p = wsp.numeric.premise.over "wsconf4 e25 premise p" dpw
+    q = wsp.numeric.premise.over "wsconf4 e25 premise q" dqw
     ep = wsp.numeric.event anc dpw p
-    eq = wsp.numeric.event anc dqw q
-    rev = wsp.numeric.revision anc (evtext.two ep eq) ""
+    first = wsp.numeric.event anc dqw q
+    rev = wsp.numeric.revision anc (evtext.two ep first) ""
     snap = wsp.numeric.observe rev
     chk "e25 snapshot constructs" (ge snap 1)
-    chk "e25 snapshot observes 11" (same (eqrat snap 0 11 1) 1)
-    chk "e25 snapshot observes 22" (same (eqrat snap 1 22 1) 1)
+    chk "e25 snapshot observes 11" (same (eq.rat snap 0 11 1) 1)
+    chk "e25 snapshot observes 22" (same (eq.rat snap 1 22 1) 1)
     zeros = wsp.numeric.lit 0 0 "2" "0,0"
     copied = wsp.numeric.add snap zeros
     chk "e25 copy is a new handle" (same (wsp.numeric.same snap copied) 0)
     chk "e25 copy is numerically equal" (same (wsp.numeric.numeric snap copied) 1)
-    chk "e25 copy retains both premises" (same (wsp.numeric.supportcount copied) 2)
-    chk "e25 copy support has p" (same (wsp.numeric.supporthas copied p) 1)
-    chk "e25 copy support has q" (same (wsp.numeric.supporthas copied q) 1)
+    chk "e25 copy retains both premises" (same (wsp.numeric.support.count copied) 2)
+    chk "e25 copy support has p" (same (wsp.numeric.support.has copied p) 1)
+    chk "e25 copy support has q" (same (wsp.numeric.support.has copied q) 1)
     revc = wsp.numeric.revision copied "" ""
     obc = wsp.numeric.observe revc
     chk "e25 rooted observation constructs" (ge obc 1)
-    chk "e25 rooted revision observes 11" (same (eqrat obc 0 11 1) 1)
-    chk "e25 rooted revision observes 22" (same (eqrat obc 1 22 1) 1)
+    chk "e25 rooted revision observes 11" (same (eq.rat obc 0 11 1) 1)
+    chk "e25 rooted revision observes 22" (same (eq.rat obc 1 22 1) 1)
     chk "e25 withdrawal lands" (same (wsp.agent.withdraw p) 1)
     chk "e25 observing the copied root refuses anchor" (same (wsp.numeric.observe revc) -13)
-    chk "e25 refusal named anchor" (same (streq (wsp.numeric.refusal nil) "anchor") 1)
+    chk "e25 refusal named anchor" (same (str.eq (wsp.numeric.refusal nil) "anchor") 1)
     chk "e25 total of the copied root refuses anchor" (same (wsp.numeric.total revc) -13)
     four = wsp.numeric.observe rev
-    chk "e25 source revision still observes 10" (same (eqrat four 0 10 1) 1)
-    chk "e25 source revision still observes 22" (same (eqrat four 1 22 1) 1)
+    chk "e25 source revision still observes 10" (same (eq.rat four 0 10 1) 1)
+    chk "e25 source revision still observes 22" (same (eq.rat four 1 22 1) 1)
     # E28: fixed-scope absence (chapter 5.3; spec
     # section 3)
     anc = wsp.numeric.lit 0 0 "1" "5"
     dpw = wsp.numeric.lit 0 0 "1" "7"
-    p = wsp.numeric.premiseover "wsconf4 e28 premise p" dpw
+    p = wsp.numeric.premise.over "wsconf4 e28 premise p" dpw
     ep = wsp.numeric.event anc dpw p
-    rev = wsp.numeric.revision anc (itext ep) ""
+    rev = wsp.numeric.revision anc (int.text ep) ""
     chk "e28 inventory fixed at one" (same (wsp.numeric.members rev) 1)
-    chk "e28 event live before withdrawal" (same (wsp.numeric.livecount rev) 1)
+    chk "e28 event live before withdrawal" (same (wsp.numeric.live.count rev) 1)
     chk "e28 live event is not excluded" (same (wsp.numeric.excluded rev ep) 0)
-    chk "e28 live event has no receipt" (same (streq (wsp.numeric.receipt rev ep) "") 1)
+    chk "e28 live event has no receipt" (same (str.eq (wsp.numeric.receipt rev ep) "") 1)
     chk "e28 withdrawal lands" (same (wsp.agent.withdraw p) 1)
     chk "e28 inventory unchanged by withdrawal" (same (wsp.numeric.members rev) 1)
-    chk "e28 query live set empty" (same (wsp.numeric.livecount rev) 0)
+    chk "e28 query live set empty" (same (wsp.numeric.live.count rev) 0)
     chk "e28 event excluded after withdrawal" (same (wsp.numeric.excluded rev ep) 1)
-    chk "e28 receipt names the withdrawn premise" (same (streq (wsp.numeric.receipt rev ep) (wsp.agent.premiseid p)) 1)
+    chk "e28 receipt names the withdrawn premise" (same (str.eq (wsp.numeric.receipt rev ep) (wsp.agent.premise.id p)) 1)
     chk "e28 withdrawal receipt is permanent" (same (wsp.agent.premstate p) 0)
     dqw = wsp.numeric.lit 0 0 "1" "3"
-    q = wsp.numeric.premiseover "wsconf4 e28 premise q" dqw
-    eq = wsp.numeric.event anc dqw q
-    chk "e28 later event constructs" (ge eq 1)
+    q = wsp.numeric.premise.over "wsconf4 e28 premise q" dqw
+    first = wsp.numeric.event anc dqw q
+    chk "e28 later event constructs" (ge first 1)
     chk "e28 old inventory unchanged by later event" (same (wsp.numeric.members rev) 1)
-    chk "e28 old query still empty" (same (wsp.numeric.livecount rev) 0)
-    chk "e28 non member refuses contract" (same (wsp.numeric.excluded rev eq) -11)
-    chk "e28 refusal named contract" (same (streq (wsp.numeric.refusal nil) "contract") 1)
-    first = wsp.numeric.revision anc (evtext.two ep eq) ""
-    chk "e28 new inventory holds both" (same (wsp.numeric.members first) 2)
-    chk "e28 new revision sees the later event" (same (wsp.numeric.livecount first) 1)
+    chk "e28 old query still empty" (same (wsp.numeric.live.count rev) 0)
+    chk "e28 non member refuses contract" (same (wsp.numeric.excluded rev first) -11)
+    chk "e28 refusal named contract" (same (str.eq (wsp.numeric.refusal nil) "contract") 1)
+    second = wsp.numeric.revision anc (evtext.two ep first) ""
+    chk "e28 new inventory holds both" (same (wsp.numeric.members second) 2)
+    chk "e28 new revision sees the later event" (same (wsp.numeric.live.count second) 1)
     ghost = compiler.digest.sha.full "wsconf4 e28 untracked absence"
     chk "e28 untracked absence is unresolved" (same (wsp.agent.premstate ghost) -1)
     chk "e28 learning from untracked absence refuses" (same (wsp.numeric.event anc dqw ghost) -12)
-    chk "e28 refusal named unknown" (same (streq (wsp.numeric.refusal nil) "unknown") 1)
+    chk "e28 refusal named unknown" (same (str.eq (wsp.numeric.refusal nil) "unknown") 1)
     # E29: concurrency (chapter 5.6; spec section 5.2)
     anc = wsp.numeric.lit 0 0 "1" "0"
     dw = wsp.numeric.lit 0 0 "1" "4"
-    p = wsp.numeric.premiseover "wsconf4 e29 premise p" dw
+    p = wsp.numeric.premise.over "wsconf4 e29 premise p" dw
     ea = wsp.numeric.event anc dw p
     chk "e29 commit first event constructs" (ge ea 1)
-    reva = wsp.numeric.revision anc (itext ea) ""
-    chk "e29 committed event live" (same (wsp.numeric.livecount reva) 1)
+    reva = wsp.numeric.revision anc (int.text ea) ""
+    chk "e29 committed event live" (same (wsp.numeric.live.count reva) 1)
     oba = wsp.numeric.observe reva
-    chk "e29 committed revision observes 4" (same (eqrat oba 0 4 1) 1)
+    chk "e29 committed revision observes 4" (same (eq.rat oba 0 4 1) 1)
     chk "e29 retraction lands after commit" (same (wsp.agent.withdraw p) 1)
-    chk "e29 retraction excludes the committed event" (same (wsp.numeric.livecount reva) 0)
+    chk "e29 retraction excludes the committed event" (same (wsp.numeric.live.count reva) 0)
     obb = wsp.numeric.observe reva
-    chk "e29 observation after retraction is the anchor alone" (same (eqrat obb 0 0 1) 1)
-    upper = wsp.numeric.premiseover "wsconf4 e29 premise p two" dw
-    chk "e29 second premise live" (same (wsp.agent.premstate upper) 1)
-    chk "e29 withdrawal commits first" (same (wsp.agent.withdraw upper) 1)
-    chk "e29 learning after withdrawal refuses" (same (wsp.numeric.event anc dw upper) -17)
-    chk "e29 refusal named withdrawn" (same (streq (wsp.numeric.refusal nil) "withdrawn") 1)
-    lower = wsp.numeric.premiseover "wsconf4 e29 premise p three" dw
-    eighth = wsp.numeric.event anc dw lower
-    chk "e29 pinned event constructs" (ge eighth 1)
-    left = wsp.numeric.revision anc (itext eighth) ""
-    right = wsp.numeric.observe left
-    chk "e29 pinned snapshot constructs" (ge right 1)
-    chk "e29 pinned snapshot carries the third premise" (same (wsp.numeric.supportcount right) 1)
-    chk "e29 pinned snapshot support has p3" (same (wsp.numeric.supporthas right lower) 1)
-    dfrom = wsp.numeric.sub right anc
-    chk "e29 computed delta constructs" (ge dfrom 1)
-    chk "e29 computed delta value is 4" (same (eqrat dfrom 0 4 1) 1)
-    chk "e29 computed delta carries p3" (same (wsp.numeric.supporthas dfrom lower) 1)
-    chk "e29 third premise live at computation" (same (wsp.agent.premstate lower) 1)
-    chk "e29 third withdrawal lands" (same (wsp.agent.withdraw lower) 1)
-    outer = wsp.numeric.premiseover "wsconf4 e29 premise r" anc
-    chk "e29 commit of the computed delta refuses" (same (wsp.numeric.event anc dfrom outer) -17)
-    chk "e29 refusal named withdrawn again" (same (streq (wsp.numeric.refusal nil) "withdrawn") 1)
-    chk "e29 pinned revision has no live dependent event" (same (wsp.numeric.livecount left) 0)
-    chk "e29 first revision still has no live dependent event" (same (wsp.numeric.livecount reva) 0)
+    chk "e29 observation after retraction is the anchor alone" (same (eq.rat obb 0 0 1) 1)
+    lower = wsp.numeric.premise.over "wsconf4 e29 premise p two" dw
+    chk "e29 second premise live" (same (wsp.agent.premstate lower) 1)
+    chk "e29 withdrawal commits first" (same (wsp.agent.withdraw lower) 1)
+    chk "e29 learning after withdrawal refuses" (same (wsp.numeric.event anc dw lower) -17)
+    chk "e29 refusal named withdrawn" (same (str.eq (wsp.numeric.refusal nil) "withdrawn") 1)
+    left = wsp.numeric.premise.over "wsconf4 e29 premise p three" dw
+    ninth = wsp.numeric.event anc dw left
+    chk "e29 pinned event constructs" (ge ninth 1)
+    right = wsp.numeric.revision anc (int.text ninth) ""
+    front = wsp.numeric.observe right
+    chk "e29 pinned snapshot constructs" (ge front 1)
+    chk "e29 pinned snapshot carries the third premise" (same (wsp.numeric.support.count front) 1)
+    chk "e29 pinned snapshot support has p3" (same (wsp.numeric.support.has front left) 1)
+    from = wsp.numeric.sub front anc
+    chk "e29 computed delta constructs" (ge from 1)
+    chk "e29 computed delta value is 4" (same (eq.rat from 0 4 1) 1)
+    chk "e29 computed delta carries p3" (same (wsp.numeric.support.has from left) 1)
+    chk "e29 third premise live at computation" (same (wsp.agent.premstate left) 1)
+    chk "e29 third withdrawal lands" (same (wsp.agent.withdraw left) 1)
+    upper = wsp.numeric.premise.over "wsconf4 e29 premise r" anc
+    chk "e29 commit of the computed delta refuses" (same (wsp.numeric.event anc from upper) -17)
+    chk "e29 refusal named withdrawn again" (same (str.eq (wsp.numeric.refusal nil) "withdrawn") 1)
+    chk "e29 pinned revision has no live dependent event" (same (wsp.numeric.live.count right) 0)
+    chk "e29 first revision still has no live dependent event" (same (wsp.numeric.live.count reva) 0)
     lambda = wsp.numeric.lit 0 0 "1" "0"
-    front = wsp.numeric.lit 0 0 "1" "2"
-    back = wsp.numeric.premiseover "wsconf4 e31 selection premise p" lambda
-    head = wsp.numeric.premiseover "wsconf4 e31 event premise q" front
-    tail = wsp.numeric.event lambda front head
-    selected = wsp.numeric.revision lambda (itext tail) back
-    independent = wsp.numeric.revision lambda (itext tail) ""
-    empty = wsp.numeric.revision lambda "" back
+    back = wsp.numeric.lit 0 0 "1" "2"
+    head = wsp.numeric.premise.over "wsconf4 e31 selection premise p" lambda
+    tail = wsp.numeric.premise.over "wsconf4 e31 event premise q" back
+    base = wsp.numeric.event lambda back tail
+    selected = wsp.numeric.revision lambda (int.text base) head
+    independent = wsp.numeric.revision lambda (int.text base) ""
+    empty = wsp.numeric.revision lambda "" head
     chk "e31 selected recipe constructs" (ge selected 1)
     chk "e31 independent recipe constructs" (ge independent 1)
     chk "e31 empty selected recipe constructs" (ge empty 1)
     chk "e31 selected and independent memberships equivalent" (same (wsp.numeric.equivalent selected independent) 1)
     snapshot = wsp.numeric.observe selected
     plain = wsp.numeric.observe independent
-    chk "e31 selected observation is two" (same (eqrat snapshot 0 2 1) 1)
-    chk "e31 selected observation has selection support" (same (wsp.numeric.supporthas snapshot back) 1)
-    chk "e31 selected observation has event support" (same (wsp.numeric.supporthas snapshot head) 1)
-    chk "e31 unconditional observation has no selection support" (same (wsp.numeric.supporthas plain back) 0)
-    chk "e31 unconditional observation retains event support" (same (wsp.numeric.supporthas plain head) 1)
-    derived = wsp.numeric.premiseover "wsconf4 e31 derived selector" snapshot
-    transitive = wsp.numeric.revision lambda (itext tail) derived
+    chk "e31 selected observation is two" (same (eq.rat snapshot 0 2 1) 1)
+    chk "e31 selected observation has selection support" (same (wsp.numeric.support.has snapshot head) 1)
+    chk "e31 selected observation has event support" (same (wsp.numeric.support.has snapshot tail) 1)
+    chk "e31 unconditional observation has no selection support" (same (wsp.numeric.support.has plain head) 0)
+    chk "e31 unconditional observation retains event support" (same (wsp.numeric.support.has plain tail) 1)
+    derived = wsp.numeric.premise.over "wsconf4 e31 derived selector" snapshot
+    transitive = wsp.numeric.revision lambda (int.text base) derived
     chk "e31 transitive selection recipe constructs" (ge transitive 1)
-    chk "e31 selection withdrawal commits" (same (wsp.agent.withdraw back) 1)
-    chk "e31 selected query refuses withdrawn selection" (same (wsp.numeric.livecount selected) -17)
-    chk "e31 selected query refusal named withdrawn" (same (streq (wsp.numeric.refusal nil) "withdrawn") 1)
+    chk "e31 selection withdrawal commits" (same (wsp.agent.withdraw head) 1)
+    chk "e31 selected query refuses withdrawn selection" (same (wsp.numeric.live.count selected) -17)
+    chk "e31 selected query refusal named withdrawn" (same (str.eq (wsp.numeric.refusal nil) "withdrawn") 1)
     chk "e31 selected total refuses" (same (wsp.numeric.total selected) -17)
     chk "e31 selected observation refuses" (same (wsp.numeric.observe selected) -17)
-    chk "e31 selected exclusion refuses" (same (wsp.numeric.excluded selected tail) -17)
-    selectedreceipt = wsp.numeric.receipt selected tail
-    chk "e31 selected receipt is not fabricated" (same (streq selectedreceipt "") 1)
+    chk "e31 selected exclusion refuses" (same (wsp.numeric.excluded selected base) -17)
+    receipt = wsp.numeric.receipt selected base
+    chk "e31 selected receipt is not fabricated" (same (str.eq receipt "") 1)
     chk "e31 selected receipt reports withdrawn selection" (same (wsp.numeric.why nil) -17)
     chk "e31 empty recipe still requires selection evidence" (same (wsp.numeric.observe empty) -17)
     chk "e31 transitive selection observes withdrawn ancestor" (same (wsp.numeric.observe transitive) -17)
     chk "e31 live selector assertion cannot hide withdrawn support" (same (wsp.agent.premstate derived) 1)
-    chk "e31 construction validates transitive selection support" (same (wsp.numeric.revision lambda (itext tail) derived) -17)
-    chk "e31 current selection cannot use a withdrawn premise" (same (wsp.numeric.revision lambda (itext tail) back) -17)
-    chk "e31 historical snapshot preserves numeric payload" (same (eqrat snapshot 0 2 1) 1)
-    chk "e31 historical snapshot retains withdrawn evidence" (same (wsp.numeric.supporthas snapshot back) 1)
+    chk "e31 construction validates transitive selection support" (same (wsp.numeric.revision lambda (int.text base) derived) -17)
+    chk "e31 current selection cannot use a withdrawn premise" (same (wsp.numeric.revision lambda (int.text base) head) -17)
+    chk "e31 historical snapshot preserves numeric payload" (same (eq.rat snapshot 0 2 1) 1)
+    chk "e31 historical snapshot retains withdrawn evidence" (same (wsp.numeric.support.has snapshot head) 1)
     chk "e31 historical snapshot is not current" (same (wsp.numeric.usable snapshot) 0)
-    chk "e31 independent event remains live" (same (wsp.numeric.livecount independent) 1)
-    chk "e31 independent event is not excluded" (same (wsp.numeric.excluded independent tail) 0)
-    chk "e31 independent event has no withdrawal receipt" (same (streq (wsp.numeric.receipt independent tail) "") 1)
-    chk "e31 independent recipe remains usable" (same (eqrat (wsp.numeric.observe independent) 0 2 1) 1)
-    fresh = wsp.numeric.revision lambda (itext tail) ""
+    chk "e31 independent event remains live" (same (wsp.numeric.live.count independent) 1)
+    chk "e31 independent event is not excluded" (same (wsp.numeric.excluded independent base) 0)
+    chk "e31 independent event has no withdrawal receipt" (same (str.eq (wsp.numeric.receipt independent base) "") 1)
+    chk "e31 independent recipe remains usable" (same (eq.rat (wsp.numeric.observe independent) 0 2 1) 1)
+    fresh = wsp.numeric.revision lambda (int.text base) ""
     chk "e31 unrelated selection withdrawal permits a fresh independent recipe" (ge fresh 1)
-    chk "e31 fresh independent recipe retains the surviving event" (same (eqrat (wsp.numeric.observe fresh) 0 2 1) 1)
+    chk "e31 fresh independent recipe retains the surviving event" (same (eq.rat (wsp.numeric.observe fresh) 0 2 1) 1)
     chk "e31 historical membership remains inspectable" (same (wsp.numeric.members selected) 1)
     chk "e31 membership equivalence does not erase selection" (same (wsp.numeric.equivalent selected independent) 1)
     chk "e31 equivalent selected recipe still refuses" (same (wsp.numeric.observe selected) -17)
-    chk "e31 event withdrawal commits independently" (same (wsp.agent.withdraw head) 1)
-    chk "e31 unconditional inventory excludes withdrawn event" (same (wsp.numeric.livecount independent) 0)
-    chk "e31 unconditional recipe reconstructs anchor" (same (eqrat (wsp.numeric.observe independent) 0 0 1) 1)
-    chk "e31 unconditional exclusion remains justified" (same (wsp.numeric.excluded independent tail) 1)
-    chk "e31 unconditional receipt identifies event premise" (same (streq (wsp.numeric.receipt independent tail) (wsp.agent.premiseid head)) 1)
-    chk "e31 selected recipe cannot use event exclusion to erase control" (same (wsp.numeric.excluded selected tail) -17)
-    retained = wsp.numeric.premiseover "wsconf4 retained inventory premise" lambda
-    target = wsp.numeric.event lambda front retained
+    chk "e31 event withdrawal commits independently" (same (wsp.agent.withdraw tail) 1)
+    chk "e31 unconditional inventory excludes withdrawn event" (same (wsp.numeric.live.count independent) 0)
+    chk "e31 unconditional recipe reconstructs anchor" (same (eq.rat (wsp.numeric.observe independent) 0 0 1) 1)
+    chk "e31 unconditional exclusion remains justified" (same (wsp.numeric.excluded independent base) 1)
+    chk "e31 unconditional receipt identifies event premise" (same (str.eq (wsp.numeric.receipt independent base) (wsp.agent.premise.id tail)) 1)
+    chk "e31 selected recipe cannot use event exclusion to erase control" (same (wsp.numeric.excluded selected base) -17)
+    retained = wsp.numeric.premise.over "wsconf4 retained inventory premise" lambda
+    target = wsp.numeric.event lambda back retained
     prefix = wsp.agent.store nil
-    later = wsp.numeric.premiseover "wsconf4 unresolved inventory premise" lambda
-    base = wsp.numeric.event lambda front later
-    inventory = wsp.numeric.revision lambda (evtext.two target base) ""
-    chk "query inventory initially resolves both events" (same (wsp.numeric.livecount inventory) 2)
+    later = wsp.numeric.premise.over "wsconf4 unresolved inventory premise" lambda
+    span = wsp.numeric.event lambda back later
+    inventory = wsp.numeric.revision lambda (evtext.two target span) ""
+    chk "query inventory initially resolves both events" (same (wsp.numeric.live.count inventory) 2)
     wsp.agent.reset nil
     chk "query prefix receiver loads" (same (wsp.agent.load prefix) 1)
     chk "query target premise remains resolved" (same (wsp.agent.premstate retained) 1)
     chk "query other candidate premise is unavailable" (same (wsp.agent.premstate later) -1)
     chk "query retained target withdrawal commits" (same (wsp.agent.withdraw retained) 1)
     chk "query retained target is known withdrawn" (same (wsp.agent.premstate retained) 0)
-    chk "query unknown other candidate blocks live set" (same (wsp.numeric.livecount inventory) -12)
+    chk "query unknown other candidate blocks live set" (same (wsp.numeric.live.count inventory) -12)
     chk "query unknown other candidate blocks target exclusion" (same (wsp.numeric.excluded inventory target) -12)
-    partialreceipt = wsp.numeric.receipt inventory target
-    chk "query incomplete inventory cannot publish target receipt" (same (streq partialreceipt "") 1)
+    partial = wsp.numeric.receipt inventory target
+    chk "query incomplete inventory cannot publish target receipt" (same (str.eq partial "") 1)
     chk "query incomplete inventory receipt reports unknown" (same (wsp.numeric.why nil) -12)
-    known = wsp.numeric.premiseover "wsconf4 e31 unknown selector fixture" lambda
+    known = wsp.numeric.premise.over "wsconf4 e31 unknown selector fixture" lambda
     unresolved = wsp.numeric.revision lambda "" known
-    chk "e31 unknown selector fixture begins live" (same (wsp.numeric.livecount unresolved) 0)
-    span = compiler.digest.sha.full "wsconf4 e31 never admitted selector"
-    chk "e31 unresolved selection refuses construction" (same (wsp.numeric.revision lambda "" span) -12)
+    chk "e31 unknown selector fixture begins live" (same (wsp.numeric.live.count unresolved) 0)
+    step = compiler.digest.sha.full "wsconf4 e31 never admitted selector"
+    chk "e31 unresolved selection refuses construction" (same (wsp.numeric.revision lambda "" step) -12)
     wsp.agent.reset nil
     chk "e31 unavailable selector becomes unknown" (same (wsp.agent.premstate known) -1)
-    chk "e31 unknown selection blocks empty query" (same (wsp.numeric.livecount unresolved) -12)
+    chk "e31 unknown selection blocks empty query" (same (wsp.numeric.live.count unresolved) -12)
     chk "e31 unknown selection blocks total" (same (wsp.numeric.total unresolved) -12)
     chk "e31 unknown selection blocks observation" (same (wsp.numeric.observe unresolved) -12)
-    chk "e31 unknown fixed inventory blocks exclusion" (same (wsp.numeric.excluded independent tail) -12)
-    unknownreceipt = wsp.numeric.receipt independent tail
-    chk "e31 unknown inventory supplies no withdrawal receipt" (same (streq unknownreceipt "") 1)
+    chk "e31 unknown fixed inventory blocks exclusion" (same (wsp.numeric.excluded independent base) -12)
+    unknown = wsp.numeric.receipt independent base
+    chk "e31 unknown inventory supplies no withdrawal receipt" (same (str.eq unknown "") 1)
     chk "e31 unknown inventory receipt reports unknown" (same (wsp.numeric.why nil) -12)
     line = "revision vector: "
-    line = appv line (itext bc.ok)
+    line = appv line (int.text bc.ok)
     line = appv line " ok / "
-    line = appv line (itext bc.bad)
+    line = appv line (int.text bc.bad)
     line = appv line " FAIL"
     print line
-    after u:unit =
-        print "FAIL"
-        1
-    accept u:unit =
+    branch u:unit =
         print "PASS"
         0
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,same bc.bad 0)) nil
+    then u:unit =
+        print "FAIL"
+        1
+    if (same bc.bad 0) (branch nil) (then nil)
 
 os.exit (run nil)

@@ -71,55 +71,11 @@ gmp = items nil
 # a refusal leaves its code there and in the return
 # value where the return type carries it
 why:i64 =
-    after u:unit =
-        st.why
-    (bool.elim ((u:unit = after nil),(u:unit = 0),same st.why nil)) nil
+    if (same st.why nil) 0 st.why
 
 refusal:str =
     c = why nil
-    after u:unit =
-        after u:unit =
-            after u:unit =
-                after u:unit =
-                    after u:unit =
-                        after u:unit =
-                            after u:unit =
-                                after u:unit =
-                                    after u:unit =
-                                        after u:unit =
-                                            after u:unit =
-                                                after u:unit =
-                                                    after u:unit =
-                                                        after u:unit =
-                                                            after u:unit =
-                                                                after u:unit =
-                                                                    after u:unit =
-                                                                        after u:unit =
-                                                                            after u:unit =
-                                                                                after u:unit =
-                                                                                    after u:unit =
-                                                                                        ""
-                                                                                    (bool.elim ((u:unit = after nil),(u:unit = "scalar"),same c -21)) nil
-                                                                                (bool.elim ((u:unit = after nil),(u:unit = "effect"),same c -20)) nil
-                                                                            (bool.elim ((u:unit = after nil),(u:unit = "branch"),same c -19)) nil
-                                                                        (bool.elim ((u:unit = after nil),(u:unit = "integer"),same c -18)) nil
-                                                                    (bool.elim ((u:unit = after nil),(u:unit = "withdrawn"),same c -17)) nil
-                                                                (bool.elim ((u:unit = after nil),(u:unit = "premises"),same c -16)) nil
-                                                            (bool.elim ((u:unit = after nil),(u:unit = "text"),same c -15)) nil
-                                                        (bool.elim ((u:unit = after nil),(u:unit = "resource"),same c -14)) nil
-                                                    (bool.elim ((u:unit = after nil),(u:unit = "anchor"),same c -13)) nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = "unknown"),same c -12)) nil
-                                            (bool.elim ((u:unit = after nil),(u:unit = "contract"),same c -11)) nil
-                                        (bool.elim ((u:unit = after nil),(u:unit = "broadcast"),same c -10)) nil
-                                    (bool.elim ((u:unit = after nil),(u:unit = "axis"),same c -9)) nil
-                                (bool.elim ((u:unit = after nil),(u:unit = "coordinate"),same c -8)) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = "extent"),same c -7)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = "count"),same c -6)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = "zero"),same c -5)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = "integral"),same c -4)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = "range"),same c -3)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = "dtype"),same c -2)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = "shape"),same c -1)) nil
+    if (same c -1) "shape" (if (same c -2) "dtype" (if (same c -3) "range" (if (same c -4) "integral" (if (same c -5) "zero" (if (same c -6) "count" (if (same c -7) "extent" (if (same c -8) "coordinate" (if (same c -9) "axis" (if (same c -10) "broadcast" (if (same c -11) "contract" (if (same c -12) "unknown" (if (same c -13) "anchor" (if (same c -14) "resource" (if (same c -15) "text" (if (same c -16) "premises" (if (same c -17) "withdrawn" (if (same c -18) "integer" (if (same c -19) "branch" (if (same c -20) "effect" (if (same c -21) "scalar" ""))))))))))))))))))))
 
 fail code:i64 :: i64 =
     st.why = code
@@ -130,90 +86,57 @@ putb b:i64 :: i64 =
     tb ((tb:len) + 1) = b
     tb:len
 
-blen:i64 = tb:len
+byte.len:i64 = tb:len
 
-wtext s:str :: i64 =
-    j = 1
-    step j =
-        putb (s:byte j)
-        j = j + 1
-        j
-    j = j :: iterate (j = le j s:len) step
+word.text s:str :: i64 =
+    range 1 s:len :: each (j = putb (s:byte j))
     s:len
 
 piece off:i64 len:i64 :: str =
     out = ""
-    j = 0
-    keep state =
-        out,j = state
-        j < len
-    step state =
-        out,j = state
+    step out j =
         b = tb ((off + j) + 1)
         out = appv out b:char
-        j = j + 1
-        (out,j)
-    out,j = (out,j) :: iterate keep step
+        out
+    out = range 0 (len - 1) :: fold out step
     out
     # append one string to another through a parameter-only
     # face (the D-FORM-safe form for concatenation)
 
 appv a:str v:str :: str = a .. v
 
-streq a:str b:str :: i64 =
-    after u:unit =
-        i = 1
-        walk i =
-            step u:unit =
-                after u:unit =
-                    i = i + 1
-                    walk i
-                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
-            done u:unit =
-                1
-            (bool.elim (done,step,le i a:len)) nil
-        walk i
-    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
+str.eq a:str b:str :: i64 =
+    branch u:unit =
+        range 1 a:len :: find (i = differ (a:byte i) (b:byte i)) :: map (i = 0) :: unwrap 1
+    if (differ a:len b:len) 0 (branch nil)
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n = v
-        keep state =
-            out,n = state
+        keep tuple =
+            out,n = tuple
             n > 0
-        step state =
-            out,n = state
+        step tuple =
+            out,n = tuple
             d = 48 + (n % 10)
             out = appv d:char out
             n = n // 10
             (out,n)
         out,n = (out,n) :: iterate keep step
         out
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
-itext v:i64 :: str =
-    after u:unit =
-        digits v
-        # a substring built byte by byte: this home's own sub
-        # face (expression subtraction) shadows the string edge
-        # of the same name inside the home, so no string is
-        # ever cut with that edge here
-    (bool.elim ((u:unit = after nil),(u:unit = appv "-" (digits (0 - v))),v < 0)) nil
+int.text v:i64 :: str =
+    if (v < 0) (appv "-" (digits (0 - v))) (digits v)
 
 sub.str s:str a:i64 b:i64 :: str =
     out = ""
-    i = a
-    keep state =
-        out,i = state
-        le i b
-    step state =
-        out,i = state
+    step out i =
         c = s:byte i
         out = appv out c:char
-        i = i + 1
-        (out,i)
-    out,i = (out,i) :: iterate keep step
+        out
+    out = range a b :: fold out step
     out
     # ---- text reading: split a comma text into the token
     # table (the agent home's split idiom, one output table)
@@ -223,113 +146,65 @@ split.two s:str sep:i64 :: i64 =
     mark = 1
     i = 1
     empty = ""
-    keep state =
-        n,mark,i = state
-        le i s:len
-    step state =
-        n,mark,i = state
-        decide u:unit =
-            accept u:unit =
-                n = n + 1
-                decide u:unit =
-                    accept u:unit =
-                        tok n = empty
-                        tok
-                    reject u:unit =
-                        tok n = sub.str s mark (i - 1)
-                        tok
-                    (bool.elim (reject,accept,same i mark)) nil
-                decide nil
-                mark = i + 1
-                (n,mark)
-            reject u:unit =
-                (n,mark)
-            (bool.elim (reject,accept,same (s:byte i) sep)) nil
-        n,mark = decide nil
-        i = i + 1
-        (n,mark,i)
-    n,mark,i = (n,mark,i) :: iterate keep step
-    decide u:unit =
-        accept u:unit =
+    step tuple i =
+        n,mark = tuple
+        branch u:unit =
             n = n + 1
-            tok n = sub.str s mark s:len
-            n
-        reject u:unit =
-            n
-        (bool.elim (reject,accept,ge s:len mark)) nil
-    n = decide nil
-    st.ntok = n
+            then u:unit =
+                tok n = empty
+                tok
+            other u:unit =
+                tok n = sub.str s mark (i - 1)
+                tok
+            if (same i mark) (then nil) (other nil)
+            mark = i + 1
+            (n,mark)
+        n,mark = if (same (s:byte i) sep) (branch nil) (n,mark)
+        (n,mark)
+    n,mark = range i s:len :: fold (n,mark) step
+    branch u:unit =
+        n = n + 1
+        tok n = sub.str s mark s:len
+        n
+    n = if (ge s:len mark) (branch nil) n
+    st.node.tok = n
     n
 
-tokof j:i64 :: str =
-    after u:unit =
-        after u:unit =
-            tok j
-        (bool.elim ((u:unit = after nil),(u:unit = ""),j > st.ntok)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = ""),j < 1)) nil
+tok.of j:i64 :: str =
+    if (j < 1) "" (if (j > st.node.tok) "" (tok j))
 
-isint s:str :: i64 =
-    after u:unit =
+is.int s:str :: i64 =
+    branch u:unit =
         i = 1
         after i =
-            walk i =
+            scan i =
                 step u:unit =
                     b = s:byte i
-                    after u:unit =
-                        after u:unit =
-                            i = i + 1
-                            walk i
-                        (bool.elim ((u:unit = after nil),(u:unit = 0),b > 57)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = 0),b < 48)) nil
-                done u:unit =
-                    1
-                (bool.elim (done,step,le i s:len)) nil
-            walk i
-        accept u:unit =
-            after u:unit =
+                    then u:unit =
+                        i = i + 1
+                        scan i
+                    if (b < 48) 0 (if (b > 57) 0 (then nil))
+                if (le i s:len) (step nil) 1
+            scan i
+        then u:unit =
+            other u:unit =
                 i = 2
                 after i
-            (bool.elim ((u:unit = after nil),(u:unit = 0),same s:len 1)) nil
-        reject u:unit =
-            after i
-        (bool.elim (reject,accept,same (s:byte 1) 45)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),same s:len 0)) nil
+            if (same s:len 1) 0 (other nil)
+        if (same (s:byte 1) 45) (then nil) (after i)
+    if (same s:len 0) 0 (branch nil)
 
 atoi.two s:str :: i64 =
     v = 0
     i = 1
     neg = 0
-    decide u:unit =
-        accept u:unit =
-            neg = 1
-            i = 2
-            (neg,i)
-        reject u:unit =
-            (neg,i)
-        (bool.elim (reject,accept,same (s:byte 1) 45)) nil
-    neg,i = decide nil
-    keep state =
-        v,i = state
-        le i s:len
-    step state =
-        v,i = state
-        v = (v * 10) + ((s:byte i) - 48)
-        i = i + 1
-        (v,i)
-    v,i = (v,i) :: iterate keep step
-    after u:unit =
-        v
-        # ---- coordinates. Flat index to coordinates over the
-        # extents staged in de slots 1..rank, axis order. The
-        # result lands in dc slots 1..rank, axis order. The
-        # three passes run upward with counter keys throughout:
-        # the graph-observed lowering seats a scratch table as
-        # a hash when a write key is an arithmetic binding, and
-        # refuses the integer key against that seat, so the
-        # reversal is spelled as two upward copies around an
-        # upward walk (the numeric home's decomp, carried here
-        # in this home's own scratch).
-    (bool.elim ((u:unit = after nil),(u:unit = 0 - v),same neg 1)) nil
+    branch u:unit =
+        neg = 1
+        i = 2
+        (neg,i)
+    neg,i = if (same (s:byte 1) 45) (branch nil) (neg,i)
+    v = range i s:len :: fold v (v i = (v * 10) + ((s:byte i) - 48))
+    if (same neg 1) (0 - v) v
 
 decomp flat:i64 rank:i64 :: i64 =
     p = 1
@@ -340,126 +215,88 @@ decomp flat:i64 rank:i64 :: i64 =
     p = p :: iterate (p = le p rank) step
     rem = flat
     p = 1
-    keep state =
-        rem,p = state
+    keep tuple =
+        rem,p = tuple
         le p rank
-    advance state =
-        rem,p = state
+    advance tuple =
+        rem,p = tuple
         ext = er p
         co = 0
-        decide u:unit =
-            accept u:unit =
-                co = rem % ext
-                rem = rem // ext
-                (co,rem)
-            reject u:unit =
-                (co,rem)
-            (bool.elim (reject,accept,differ ext 0)) nil
-        co,rem = decide nil
+        branch u:unit =
+            co = rem % ext
+            rem = rem // ext
+            (co,rem)
+        co,rem = if (differ ext 0) (branch nil) (co,rem)
         dr p = co
         p = p + 1
         (rem,p)
     rem,p = (rem,p) :: iterate keep advance
-    p = 1
     update p =
         dc p = dr ((rank - p) + 1)
-        p = p + 1
-        p
-    p = p :: iterate (p = le p rank) update
+        dc
+    range 1 rank :: each update
     0
     # stage a weight's extents in de and decompose a flat
     # index over them; dc holds the coordinates, the rank
     # is returned
 
 coords flat:i64 w:i64 :: i64 =
-    rank = wsp.numeric.rankof w
-    j = 1
+    rank = wsp.numeric.rank.of w
     step j =
-        de j = wsp.numeric.dimof w (j - 1)
-        j = j + 1
-        j
-    j = j :: iterate (j = le j rank) step
+        de j = wsp.numeric.dim.of w (j - 1)
+        de
+    range 1 rank :: each step
     dcr = decomp flat rank
     rank
     # the coords text of the coordinates currently in dc
 
-dctext rank:i64 :: str =
+data.ct.ext rank:i64 :: str =
     first = ""
-    j = 1
-    keep state =
-        first,j = state
-        le j rank
-    step state =
-        first,j = state
-        first = (bool.elim ((u:unit = first),(u:unit = appv first ","),j > 1)) nil
-        first = appv first (itext (dc j))
-        j = j + 1
-        (first,j)
-    first,j = (first,j) :: iterate keep step
+    step first j =
+        first = if (j > 1) (appv first ",") first
+        first = appv first (int.text (dc j))
+        first
+    first = range 1 rank :: fold first step
     first
     # the coords text of a flat index into a weight
 
 coordtext flat:i64 w:i64 :: str =
     rank = coords flat w
-    dctext rank
+    data.ct.ext rank
     # the dims text of a weight ("" at rank zero)
 
-dimtextof w:i64 :: str =
+dim.text.of w:i64 :: str =
     first = ""
-    rank = wsp.numeric.rankof w
-    j = 1
-    keep state =
-        first,j = state
-        le j rank
-    step state =
-        first,j = state
-        first = (bool.elim ((u:unit = first),(u:unit = appv first ","),j > 1)) nil
-        first = appv first (itext (wsp.numeric.dimof w (j - 1)))
-        j = j + 1
-        (first,j)
-    first,j = (first,j) :: iterate keep step
+    rank = wsp.numeric.rank.of w
+    step first j =
+        first = if (j > 1) (appv first ",") first
+        first = appv first (int.text (wsp.numeric.dim.of w (j - 1)))
+        first
+    first = range 1 rank :: fold first step
     first
     # a zero Q weight of a weight's shape, carrying no
     # support of its own
 
 zerow w:i64 :: i64 =
-    dims = dimtextof w
-    card = wsp.numeric.cardof w
+    dims = dim.text.of w
+    card = wsp.numeric.card.of w
     vals = ""
-    decide u:unit =
-        accept u:unit =
-            vals = "0"
-            k = 2
-            keep state =
-                vals,k = state
-                le k card
-            step state =
-                vals,k = state
-                vals = appv vals ",0"
-                k = k + 1
-                (vals,k)
-            vals,k = (vals,k) :: iterate keep step
-            (vals,k)
-        reject u:unit =
-            (vals,k)
-        (bool.elim (reject,accept,card > 0)) nil
-    vals,k = decide nil
+    branch u:unit =
+        vals = "0"
+        vals = range 2 card :: fold vals (vals k = appv vals ",0")
+        vals
+    vals = if (card > 0) (branch nil) vals
     wsp.numeric.lit 0 0 dims vals
 
-negw x:i64 :: i64 =
+ne.graph.word x:i64 :: i64 =
     z = zerow x
-    after u:unit =
-        wsp.numeric.sub z x
-        # ---- constructors. A node is appended only over
-        # existing children, so a child's handle is always
-        # smaller than its parent's.
-    (bool.elim ((u:unit = after nil),(u:unit = z),z < 0)) nil
+    if (z < 0) z (wsp.numeric.sub z x)
 
 mknode k:i64 a:i64 b:i64 cw:i64 one:str two:str :: i64 =
-    o = blen nil
-    l = wtext one
-    first = blen nil
-    second = wtext two
+    o = byte.len nil
+    l = word.text one
+    first = byte.len nil
+    second = word.text two
     h = (kind:len) + 1
     kind h = k
     ca h = a
@@ -471,12 +308,8 @@ mknode k:i64 a:i64 b:i64 cw:i64 one:str two:str :: i64 =
     t.two.l h = second
     h
 
-childok x:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            1
-        (bool.elim ((u:unit = after nil),(u:unit = 0),x > (kind:len))) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),x < 1)) nil
+child.ok x:i64 :: i64 =
+    if (x < 1) 0 (if (x > (kind:len)) 0 1)
 
 input:i64 =
     st.why = 0
@@ -484,73 +317,53 @@ input:i64 =
 
 constant w:i64 :: i64 =
     st.why = 0
-    after u:unit =
-        mknode 2 0 0 w "" ""
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),w < 1)) nil
+    if (w < 1) (fail -1) (mknode 2 0 0 w "" "")
 
-binode k:i64 a:i64 b:i64 :: i64 =
-    after u:unit =
-        after u:unit =
-            mknode k a b 0 "" ""
-        (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok b) 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
+bin.ode k:i64 a:i64 b:i64 :: i64 =
+    if (same (child.ok a) 0) (fail -1) (if (same (child.ok b) 0) (fail -1) (mknode k a b 0 "" ""))
 
 add a:i64 b:i64 :: i64 =
     st.why = 0
-    binode 3 a b
+    bin.ode 3 a b
 
 sub a:i64 b:i64 :: i64 =
     st.why = 0
-    binode 4 a b
+    bin.ode 4 a b
 
 mul a:i64 b:i64 :: i64 =
     st.why = 0
-    binode 5 a b
+    bin.ode 5 a b
 
 div a:i64 b:i64 :: i64 =
     st.why = 0
-    binode 6 a b
+    bin.ode 6 a b
 
 scale a:i64 s:i64 :: i64 =
     st.why = 0
-    binode 7 a s
+    bin.ode 7 a s
 
 read a:i64 coords:str :: i64 =
     st.why = 0
-    after u:unit =
-        mknode 8 a 0 0 coords ""
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
+    if (same (child.ok a) 0) (fail -1) (mknode 8 a 0 0 coords "")
 
 replace a:i64 coords:str x:i64 :: i64 =
     st.why = 0
-    after u:unit =
-        after u:unit =
-            mknode 9 a x 0 coords ""
-        (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok x) 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
+    if (same (child.ok a) 0) (fail -1) (if (same (child.ok x) 0) (fail -1) (mknode 9 a x 0 coords ""))
 
 broadcast a:i64 dims:str map:str :: i64 =
     st.why = 0
-    after u:unit =
-        mknode 10 a 0 0 dims map
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
+    if (same (child.ok a) 0) (fail -1) (mknode 10 a 0 0 dims map)
 
 contract a:i64 b:i64 axes:str two:str :: i64 =
     st.why = 0
-    binode.two 11 a b axes two
+    bin.ode.two 11 a b axes two
 
-binode.two k:i64 a:i64 b:i64 one:str two:str :: i64 =
-    after u:unit =
-        after u:unit =
-            mknode k a b 0 one two
-        (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok b) 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
+bin.ode.two k:i64 a:i64 b:i64 one:str two:str :: i64 =
+    if (same (child.ok a) 0) (fail -1) (if (same (child.ok b) 0) (fail -1) (mknode k a b 0 one two))
 
 branch a:i64 :: i64 =
     st.why = 0
-    after u:unit =
-        mknode 12 a 0 0 "" ""
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
+    if (same (child.ok a) 0) (fail -1) (mknode 12 a 0 0 "" "")
 
 draw:i64 =
     st.why = 0
@@ -569,268 +382,184 @@ draw:i64 =
 
 reach e:i64 :: i64 =
     gen = 0
-    gen = bool.elim (gen,st.gen,differ st.gen nil)
+    gen = if (differ st.gen nil) st.gen gen
     gen = gen + 1
     st.gen = gen
-    i = (gm:len) + 1
     step i =
         gm i = 0
-        i = i + 1
-        i
-    i = i :: iterate (i = le i e) step
+        gm
+    range ((gm:len) + 1) e :: each step
     stk = items nil
     sp = 0
     sp = sp + 1
     stk sp = e
-    keep state =
-        sp,a,b = state
-        ge sp 1
-    advance state =
-        sp,a,b = state
+    advance sp =
         n = stk sp
         sp = sp - 1
-        decide u:unit =
-            accept u:unit =
-                gm n = gen
-                a = ca n
-                decide u:unit =
-                    accept u:unit =
-                        sp = sp + 1
-                        stk sp = a
-                        sp
-                    reject u:unit =
-                        sp
-                    (bool.elim (reject,accept,ge a 1)) nil
-                sp = decide nil
-                b = cb n
-                pick u:unit =
-                    accept u:unit =
-                        sp = sp + 1
-                        stk sp = b
-                        sp
-                    reject u:unit =
-                        sp
-                    (bool.elim (reject,accept,ge b 1)) nil
-                sp = pick nil
-                (a,sp,b)
-            reject u:unit =
-                (a,sp,b)
-            (bool.elim (reject,accept,differ (gm n) gen)) nil
-        a,sp,b = decide nil
-        (sp,a,b)
-    sp,a,b = (sp,a,b) :: iterate keep advance
+        branch u:unit =
+            gm n = gen
+            a = ca n
+            then u:unit =
+                sp = sp + 1
+                stk sp = a
+                sp
+            sp = if (ge a 1) (then nil) sp
+            b = cb n
+            other u:unit =
+                sp = sp + 1
+                stk sp = b
+                sp
+            sp = if (ge b 1) (other nil) sp
+            sp
+        sp = if (differ (gm n) gen) (branch nil) sp
+        sp
+    sp = sp :: iterate (sp = ge sp 1) advance
     0
 
-structcheck e:i64 :: i64 =
+struct.check e:i64 :: i64 =
     n = 1
-    walk n =
+    scan n =
         step u:unit =
             after u:unit =
                 n = n + 1
-                walk n
-            accept u:unit =
-                after u:unit =
-                    after u:unit =
-                        after nil
-                    (bool.elim ((u:unit = after nil),(u:unit = fail -20),same (kind n) 13)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = fail -19),same (kind n) 12)) nil
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,same (gm n) st.gen)) nil
-        done u:unit =
-            0
-            # a child's value in the walk in progress: mode 0 is
-            # the primal table, mode 1 the ideal table
-        (bool.elim (done,step,le n e)) nil
-    walk n
+                scan n
+            branch u:unit =
+                if (same (kind n) 12) (fail -19) (if (same (kind n) 13) (fail -20) (after nil))
+            if (same (gm n) st.gen) (branch nil) (after nil)
+        if (le n e) (step nil) 0
+    scan n
 
-valof mode:i64 node:i64 :: i64 =
-    after u:unit =
-        iv node
-        # ---- the two evaluations, one ascending walk each.
-        # Mode 0 is the primal evaluation under the chapter's
-        # section 4 rules; mode 1 is the ideal interpretation:
-        # leaves lifted to Q, every interior node evaluated at
-        # dtype Q. A numeric face's refusal is the walk's
-        # refusal, returned unchanged.
-    (bool.elim ((u:unit = after nil),(u:unit = pv node),same mode 0)) nil
+val.of mode:i64 node:i64 :: i64 =
+    if (same mode 0) (pv node) (iv node)
 
 walk e:i64 w:i64 mode:i64 :: i64 =
     n = 1
-    walk v s a bv n =
+    scan n =
         step u:unit =
-            after k v s a bv =
+            after u:unit =
                 n = n + 1
-                walk v s a bv n
-            accept u:unit =
+                scan n
+            branch u:unit =
                 k = kind n
                 v = 0
-                decide u:unit =
-                    accept u:unit =
-                        v = (bool.elim ((u:unit = wsp.numeric.cast 0 0 w),(u:unit = w),same mode 0)) nil
-                        v
-                    reject u:unit =
-                        v
-                    (bool.elim (reject,accept,same k 1)) nil
-                v = decide nil
-                pick u:unit =
-                    accept u:unit =
-                        v = (bool.elim ((u:unit = wsp.numeric.cast 0 0 (ccw n)),(u:unit = ccw n),same mode 0)) nil
-                        v
-                    reject u:unit =
-                        v
-                    (bool.elim (reject,accept,same k 2)) nil
-                v = pick nil
-                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.add (valof mode (ca n)) (valof mode (cb n))),same k 3)) nil
-                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.sub (valof mode (ca n)) (valof mode (cb n))),same k 4)) nil
-                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.mul (valof mode (ca n)) (valof mode (cb n))),same k 5)) nil
-                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.div (valof mode (ca n)) (valof mode (cb n))),same k 6)) nil
-                after s a bv v =
-                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.read (valof mode (ca n)) (piece (t.one.o n) (t.one.l n))),same k 8)) nil
-                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.replace (valof mode (ca n)) (piece (t.one.o n) (t.one.l n)) (valof mode (cb n))),same k 9)) nil
-                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.broadcast (valof mode (ca n)) (piece (t.one.o n) (t.one.l n)) (piece (t.two.o n) (t.two.l n))),same k 10)) nil
-                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.contract (valof mode (ca n)) (valof mode (cb n)) (piece (t.one.o n) (t.one.l n)) (piece (t.two.o n) (t.two.l n))),same k 11)) nil
-                    after u:unit =
-                        decide u:unit =
-                            accept u:unit =
-                                pv n = v
-                                pv
-                            reject u:unit =
-                                iv n = v
-                                iv
-                            (bool.elim (reject,accept,same mode 0)) nil
-                        decide nil
-                        after k v s a bv
-                    (bool.elim ((u:unit = after nil),(u:unit = v),v < 0)) nil
-                accept u:unit =
-                    s = valof mode (cb n)
-                    after u:unit =
-                        after u:unit =
-                            a = valof mode (ca n)
-                            bv = wsp.numeric.broadcast s (dimtextof a) ""
-                            after u:unit =
-                                v = wsp.numeric.mul bv a
-                                after s a bv v
-                            (bool.elim ((u:unit = after nil),(u:unit = bv),bv < 0)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = fail -1),differ (wsp.numeric.rankof s) 0)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = s),s < 0)) nil
-                reject u:unit =
-                    after s a bv v
-                (bool.elim (reject,accept,same k 7)) nil
-            reject u:unit =
-                after k v s a bv
-            (bool.elim (reject,accept,same (gm n) st.gen)) nil
-        done u:unit =
-            valof mode e
-        (bool.elim (done,step,le n e)) nil
-    walk v s a bv n
+                then u:unit =
+                    v = if (same mode 0) w (wsp.numeric.cast 0 0 w)
+                    v
+                v = if (same k 1) (then nil) v
+                other u:unit =
+                    v = if (same mode 0) (ccw n) (wsp.numeric.cast 0 0 (ccw n))
+                    v
+                v = if (same k 2) (other nil) v
+                v = if (same k 3) (wsp.numeric.add (val.of mode (ca n)) (val.of mode (cb n))) v
+                v = if (same k 4) (wsp.numeric.sub (val.of mode (ca n)) (val.of mode (cb n))) v
+                v = if (same k 5) (wsp.numeric.mul (val.of mode (ca n)) (val.of mode (cb n))) v
+                v = if (same k 6) (wsp.numeric.div (val.of mode (ca n)) (val.of mode (cb n))) v
+                rest v =
+                    v = if (same k 8) (wsp.numeric.read (val.of mode (ca n)) (piece (t.one.o n) (t.one.l n))) v
+                    v = if (same k 9) (wsp.numeric.replace (val.of mode (ca n)) (piece (t.one.o n) (t.one.l n)) (val.of mode (cb n))) v
+                    v = if (same k 10) (wsp.numeric.broadcast (val.of mode (ca n)) (piece (t.one.o n) (t.one.l n)) (piece (t.two.o n) (t.two.l n))) v
+                    v = if (same k 11) (wsp.numeric.contract (val.of mode (ca n)) (val.of mode (cb n)) (piece (t.one.o n) (t.one.l n)) (piece (t.two.o n) (t.two.l n))) v
+                    follow u:unit =
+                        tail u:unit =
+                            pv n = v
+                            pv
+                        handle u:unit =
+                            iv n = v
+                            iv
+                        if (same mode 0) (tail nil) (handle nil)
+                        after nil
+                    if (v < 0) v (follow nil)
+                follow u:unit =
+                    s = val.of mode (cb n)
+                    tail u:unit =
+                        a = val.of mode (ca n)
+                        bv = wsp.numeric.broadcast s (dim.text.of a) ""
+                        handle u:unit =
+                            v = wsp.numeric.mul bv a
+                            rest v
+                        if (bv < 0) bv (handle nil)
+                    if (s < 0) s (if (differ (wsp.numeric.rank.of s) 0) (fail -1) (tail nil))
+                if (same k 7) (follow nil) (rest v)
+            if (same (gm n) st.gen) (branch nil) (after nil)
+        if (le n e) (step nil) (val.of mode e)
+    scan n
 
 primal e:i64 w:i64 :: i64 =
     st.why = 0
-    after u:unit =
+    branch u:unit =
         c = reach e
-        c = structcheck e
-        after u:unit =
+        c = struct.check e
+        then u:unit =
             v = walk e w 0
-            after u:unit =
-                v
-            (bool.elim ((u:unit = after nil),(u:unit = fail v),v < 0)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok e) 0)) nil
+            if (v < 0) (fail v) v
+        if (differ c 0) c (then nil)
+    if (same (child.ok e) 0) (fail -1) (branch nil)
 
 ideal e:i64 w:i64 :: i64 =
     st.why = 0
-    after u:unit =
-        dt = wsp.numeric.dtypeof w
-        after u:unit =
-            after u:unit =
-                c = reach e
-                c = structcheck e
-                after u:unit =
-                    v = walk e w 1
-                    after u:unit =
-                        v
-                        # ---- the adjoint pass. Adjoints are Q weights of the
-                        # node's ideal shape, distributed in descending handle
-                        # order (every parent before its children) by the
-                        # chapter's rules, accumulated by exact addition. All
-                        # arithmetic is the numeric home's faces at dtype Q.
-                        # accumulate one contribution into a child's adjoint;
-                        # returns 0 or the contribution's refusal code
-                    (bool.elim ((u:unit = after nil),(u:unit = fail v),v < 0)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 2)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 1)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok e) 0)) nil
+    branch u:unit =
+        dt = wsp.numeric.data.type.of w
+        then u:unit =
+            c = reach e
+            c = struct.check e
+            other u:unit =
+                v = walk e w 1
+                if (v < 0) (fail v) v
+            if (differ c 0) c (other nil)
+        if (same dt 1) (fail -18) (if (same dt 2) (fail -18) (then nil))
+    if (same (child.ok e) 0) (fail -1) (branch nil)
 
-acc child:i64 term:i64 :: i64 =
-    after u:unit =
-        cur = adj child
-        after u:unit =
-            v = wsp.numeric.add cur term
-            after u:unit =
-                adj child = v
-                0
-                # the scalar child's adjoint under scale: the sum over
-                # the value child's coordinates of adjoint times the
-                # value child's ideal value at that coordinate
-            (bool.elim ((u:unit = after nil),(u:unit = v),v < 0)) nil
-        accept u:unit =
-            adj child = term
+acc first:i64 term:i64 :: i64 =
+    branch u:unit =
+        cur = adj first
+        then u:unit =
+            adj first = term
             0
-        reject u:unit =
-            after nil
-        (bool.elim (reject,accept,same cur 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = term),term < 0)) nil
+        other u:unit =
+            v = wsp.numeric.add cur term
+            rest u:unit =
+                adj first = v
+                0
+            if (v < 0) v (rest nil)
+        if (same cur 0) (then nil) (other nil)
+    if (term < 0) term (branch nil)
 
-scaladj a:i64 x:i64 :: i64 =
+state.cal.adj a:i64 x:i64 :: i64 =
     acc = wsp.numeric.lit 0 0 "" "0"
-    after u:unit =
-        card = wsp.numeric.cardof x
+    branch u:unit =
+        card = wsp.numeric.card.of x
         flat = 0
-        walk acc flat =
+        scan acc flat =
             step u:unit =
                 ct = coordtext flat x
                 one = wsp.numeric.read a ct
-                after u:unit =
+                then u:unit =
                     two = wsp.numeric.read x ct
-                    after u:unit =
+                    other u:unit =
                         term = wsp.numeric.mul one two
-                        after u:unit =
+                        rest u:unit =
                             acc = wsp.numeric.add acc term
-                            after u:unit =
+                            follow u:unit =
                                 flat = flat + 1
-                                walk acc flat
-                            (bool.elim ((u:unit = after nil),(u:unit = acc),acc < 0)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = term),term < 0)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = two),two < 0)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = one),one < 0)) nil
-            done u:unit =
-                acc
-                # the broadcast child's adjoint: at each source
-                # coordinate, the sum of the adjoint over every target
-                # coordinate that projects to it
-            (bool.elim (done,step,flat < card)) nil
-        walk acc flat
-    (bool.elim ((u:unit = after nil),(u:unit = acc),acc < 0)) nil
+                                scan acc flat
+                            if (acc < 0) acc (follow nil)
+                        if (term < 0) term (rest nil)
+                    if (two < 0) two (other nil)
+                if (one < 0) one (then nil)
+            if (flat < card) (step nil) acc
+        scan acc flat
+    if (acc < 0) acc (branch nil)
 
-bcastadj n:i64 a:i64 :: i64 =
+byte.cast.adj n:i64 a:i64 :: i64 =
     src = iv (ca n)
     accw = zerow src
-    after u:unit =
+    branch u:unit =
         cnt = split.two (piece (t.two.o n) (t.two.l n)) 44
         j = 1
-        walk j =
-            step u:unit =
-                first = tokof j
-                after u:unit =
-                    gmp j = atoi.two first
-                    j = j + 1
-                    walk j
-                (bool.elim ((u:unit = after nil),(u:unit = fail -15),same (isint first) 0)) nil
-            done u:unit =
-                srank = wsp.numeric.rankof src
-                card = wsp.numeric.cardof a
+        scan j =
+            then u:unit =
+                rank = wsp.numeric.rank.of src
+                card = wsp.numeric.card.of a
                 flat = 0
                 walk co accw flat =
                     step u:unit =
@@ -841,482 +570,364 @@ bcastadj n:i64 a:i64 :: i64 =
                             j = j + 1
                             j
                         j = j :: iterate (j = le j r) step
-                        ttext = dctext r
-                        stext = ""
-                        j = 1
-                        keep state =
-                            stext,j = state
-                            le j srank
-                        advance state =
-                            stext,j = state
+                        text = data.ct.ext r
+                        second = ""
+                        advance tuple j =
+                            co,second = tuple
                             co = 0
-                            co = bool.elim (co,gac (gmp j + 1),differ (wsp.numeric.dimof src (j - 1)) 1)
-                            stext = (bool.elim ((u:unit = stext),(u:unit = appv stext ","),j > 1)) nil
-                            stext = appv stext (itext co)
-                            j = j + 1
-                            (stext,j)
-                        stext,j = (stext,j) :: iterate keep advance
-                        val = wsp.numeric.read a ttext
-                        after u:unit =
-                            cur = wsp.numeric.read accw stext
-                            after u:unit =
-                                nv = wsp.numeric.add cur val
-                                after u:unit =
-                                    accw = wsp.numeric.replace accw stext nv
-                                    after u:unit =
+                            co = if (differ (wsp.numeric.dim.of src (j - 1)) 1) (gac (gmp j + 1)) co
+                            second = if (j > 1) (appv second ",") second
+                            second = appv second (int.text co)
+                            (co,second)
+                        co,second = range 1 rank :: fold (co,second) advance
+                        third = wsp.numeric.read a text
+                        other u:unit =
+                            cur = wsp.numeric.read accw second
+                            rest u:unit =
+                                nv = wsp.numeric.add cur third
+                                follow u:unit =
+                                    accw = wsp.numeric.replace accw second nv
+                                    tail u:unit =
                                         flat = flat + 1
                                         walk co accw flat
-                                    (bool.elim ((u:unit = after nil),(u:unit = accw),accw < 0)) nil
-                                (bool.elim ((u:unit = after nil),(u:unit = nv),nv < 0)) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = cur),cur < 0)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = val),val < 0)) nil
-                    done u:unit =
-                        accw
-                        # is axis j in the parsed axis table selected by which
-                        # (0 for gka with count na, 1 for gkb with count nb)
-                    (bool.elim (done,step,flat < card)) nil
+                                    if (accw < 0) accw (tail nil)
+                                if (nv < 0) nv (follow nil)
+                            if (cur < 0) cur (rest nil)
+                        if (third < 0) third (other nil)
+                    if (flat < card) (step nil) accw
                 walk co accw flat
-            (bool.elim (done,step,le j cnt)) nil
-        walk j
-    (bool.elim ((u:unit = after nil),(u:unit = accw),accw < 0)) nil
+            step u:unit =
+                first = tok.of j
+                other u:unit =
+                    gmp j = atoi.two first
+                    j = j + 1
+                    scan j
+                if (same (is.int first) 0) (fail -15) (other nil)
+            if (le j cnt) (step nil) (then nil)
+        scan j
+    if (accw < 0) accw (branch nil)
 
-inaxes which:i64 cnt:i64 j:i64 :: i64 =
+in.axes which:i64 cnt:i64 j:i64 :: i64 =
     k = 1
-    walk k =
+    scan k =
         step u:unit =
             after u:unit =
                 k = k + 1
-                walk k
-            accept u:unit =
-                after u:unit =
-                    after nil
-                (bool.elim ((u:unit = after nil),(u:unit = 1),same (gka k) j)) nil
-            reject u:unit =
-                after u:unit =
-                    after nil
-                (bool.elim ((u:unit = after nil),(u:unit = 1),same (gkb k) j)) nil
-            (bool.elim (reject,accept,same which 0)) nil
-        done u:unit =
-            0
-            # one side's adjoint under contract: side 0 is the
-            # first child's, side 1 the second's. At each of the
-            # side's coordinates, the sum over the other child's
-            # coordinates whose contracted coordinates agree, of
-            # the adjoint at the combined output coordinate times
-            # the other child's ideal value there.
-        (bool.elim (done,step,le k cnt)) nil
-    walk k
+                scan k
+            branch u:unit =
+                if (same (gka k) j) 1 (after nil)
+            then u:unit =
+                if (same (gkb k) j) 1 (after nil)
+            if (same which 0) (branch nil) (then nil)
+        if (le k cnt) (step nil) 0
+    scan k
 
-contractadj n:i64 a:i64 side:i64 :: i64 =
+contract.adj n:i64 a:i64 side:i64 :: i64 =
     wa = iv (ca n)
     wb = iv (cb n)
     mine = wa
     other = wb
-    decide u:unit =
-        accept u:unit =
-            mine = wb
-            other = wa
-            (mine,other)
-        reject u:unit =
-            (mine,other)
-        (bool.elim (reject,accept,same side 1)) nil
-    mine,other = decide nil
+    branch u:unit =
+        mine = wb
+        other = wa
+        (mine,other)
+    mine,other = if (same side 1) (branch nil) (mine,other)
     na = split.two (piece (t.one.o n) (t.one.l n)) 44
     j = 1
-    walk first j =
-        step u:unit =
-            first = tokof j
-            after u:unit =
-                gka j = atoi.two first
-                j = j + 1
-                walk first j
-            (bool.elim ((u:unit = after nil),(u:unit = fail -15),same (isint first) 0)) nil
-        done u:unit =
+    scan first j =
+        then u:unit =
             nb = split.two (piece (t.two.o n) (t.two.l n)) 44
             j = 1
             walk j =
-                step u:unit =
-                    first = tokof j
-                    after u:unit =
-                        gkb j = atoi.two first
-                        j = j + 1
-                        walk j
-                    (bool.elim ((u:unit = after nil),(u:unit = fail -15),same (isint first) 0)) nil
-                done u:unit =
+                rest u:unit =
                     res = zerow mine
-                    after u:unit =
-                        ranka = wsp.numeric.rankof wa
-                        rankb = wsp.numeric.rankof wb
-                        carda = wsp.numeric.cardof wa
-                        cardb = wsp.numeric.cardof wb
-                        fa = 0
-                        keep state =
-                            rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa = state
-                            fa < carda
-                        step state =
-                            rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa = state
+                    follow u:unit =
+                        ranka = wsp.numeric.rank.of wa
+                        rankb = wsp.numeric.rank.of wb
+                        carda = wsp.numeric.card.of wa
+                        cardb = wsp.numeric.card.of wb
+                        step tuple fa =
+                            rb,text,agree,two,ka,kb,out,second,one,otext,map,third,term,cur,nv,res = tuple
                             ra = coords fa wa
                             j = 1
-                            step j =
+                            advance j =
                                 gac j = dc j
                                 j = j + 1
                                 j
-                            j = j :: iterate (j = le j ra) step
-                            atext = dctext ra
+                            j = j :: iterate (j = le j ra) advance
+                            ext = data.ct.ext ra
                             fb = 0
-                            walk text one otext mtext third term cur nv res fb =
+                            traverse rb agree ka kb otext term cur nv res fb =
                                 step u:unit =
                                     rb = coords fb wb
                                     j = 1
-                                    step j =
+                                    update j =
                                         gbc j = dc j
                                         j = j + 1
                                         j
-                                    j = j :: iterate (j = le j rb) step
-                                    btext = dctext rb
+                                    j = j :: iterate (j = le j rb) update
+                                    text = data.ct.ext rb
                                     agree = 1
-                                    two = 1
-                                    advance two =
+                                    apply agree two =
                                         ka = gka two
                                         kb = gkb two
-                                        agree = bool.elim (agree,0,differ (gac (ka + 1)) (gbc (kb + 1)))
-                                        two = two + 1
-                                        two
-                                    two = two :: iterate (two = le two na) advance
-                                    after text second j one otext mtext third term cur nv res =
+                                        agree = if (differ (gac (ka + 1)) (gbc (kb + 1))) 0 agree
+                                        agree
+                                    agree = range 1 na :: fold agree apply
+                                    after otext term cur nv res =
                                         fb = fb + 1
-                                        walk text one otext mtext third term cur nv res fb
-                                    accept u:unit =
-                                        text = ""
+                                        traverse rb agree ka kb otext term cur nv res fb
+                                    tail u:unit =
+                                        out = ""
                                         second = 1
                                         j = 0
-                                        keep state =
-                                            text,j = state
+                                        keep pack =
+                                            out,second,j = pack
                                             j < ranka
-                                        step state =
-                                            text,j = state
-                                            decide u:unit =
-                                                accept u:unit =
-                                                    text = (bool.elim ((u:unit = text),(u:unit = appv text ","),same second 0)) nil
-                                                    second = 0
-                                                    text = appv text (itext (gac (j + 1)))
-                                                    (text,second)
-                                                reject u:unit =
-                                                    (text,second)
-                                                (bool.elim (reject,accept,same (inaxes 0 na j) 0)) nil
-                                            text,second = decide nil
+                                        pass pack =
+                                            out,second,j = pack
+                                            handle u:unit =
+                                                out = if (same second 0) (appv out ",") out
+                                                second = 0
+                                                out = appv out (int.text (gac (j + 1)))
+                                                (out,second)
+                                            out,second = if (same (in.axes 0 na j) 0) (handle nil) (out,second)
                                             j = j + 1
-                                            (text,j)
-                                        text,j = (text,j) :: iterate keep step
-                                        j = 0
-                                        more tuple =
-                                            text,j = tuple
-                                            j < rankb
-                                        advance tuple =
-                                            text,j = tuple
-                                            decide u:unit =
-                                                accept u:unit =
-                                                    text = (bool.elim ((u:unit = text),(u:unit = appv text ","),same second 0)) nil
-                                                    second = 0
-                                                    text = appv text (itext (gbc (j + 1)))
-                                                    (text,second)
-                                                reject u:unit =
-                                                    (text,second)
-                                                (bool.elim (reject,accept,same (inaxes 1 nb j) 0)) nil
-                                            text,second = decide nil
-                                            j = j + 1
-                                            (text,j)
-                                        text,j = (text,j) :: iterate more advance
-                                        one = wsp.numeric.read a text
-                                        after u:unit =
-                                            otext = btext
-                                            mtext = atext
-                                            decide u:unit =
-                                                accept u:unit =
-                                                    otext = atext
-                                                    mtext = btext
-                                                    (otext,mtext)
-                                                reject u:unit =
-                                                    (otext,mtext)
-                                                (bool.elim (reject,accept,same side 1)) nil
-                                            otext,mtext = decide nil
+                                            (out,second,j)
+                                        out,second,j = (out,second,j) :: iterate keep pass
+                                        tick carry j =
+                                            out,second = carry
+                                            handle u:unit =
+                                                out = if (same second 0) (appv out ",") out
+                                                second = 0
+                                                out = appv out (int.text (gbc (j + 1)))
+                                                (out,second)
+                                            out,second = if (same (in.axes 1 nb j) 0) (handle nil) (out,second)
+                                            (out,second)
+                                        out,second = range 0 (rankb - 1) :: fold (out,second) tick
+                                        one = wsp.numeric.read a out
+                                        handle u:unit =
+                                            otext = text
+                                            map = ext
+                                            resolve u:unit =
+                                                otext = ext
+                                                map = text
+                                                (otext,map)
+                                            otext,map = if (same side 1) (resolve nil) (otext,map)
                                             third = wsp.numeric.read other otext
-                                            after u:unit =
+                                            decide u:unit =
                                                 term = wsp.numeric.mul one third
-                                                after u:unit =
-                                                    cur = wsp.numeric.read res mtext
-                                                    after u:unit =
+                                                pick u:unit =
+                                                    cur = wsp.numeric.read res map
+                                                    select u:unit =
                                                         nv = wsp.numeric.add cur term
-                                                        after u:unit =
-                                                            res = wsp.numeric.replace res mtext nv
-                                                            after u:unit =
-                                                                after text second j one otext mtext third term cur nv res
-                                                            (bool.elim ((u:unit = after nil),(u:unit = res),res < 0)) nil
-                                                        (bool.elim ((u:unit = after nil),(u:unit = nv),nv < 0)) nil
-                                                    (bool.elim ((u:unit = after nil),(u:unit = cur),cur < 0)) nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = term),term < 0)) nil
-                                            (bool.elim ((u:unit = after nil),(u:unit = third),third < 0)) nil
-                                        (bool.elim ((u:unit = after nil),(u:unit = one),one < 0)) nil
-                                    reject u:unit =
-                                        after text second j one otext mtext third term cur nv res
-                                    (bool.elim (reject,accept,same agree 1)) nil
-                                done u:unit =
-                                    fa = fa + 1
-                                    (rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa)
-                                (bool.elim (done,step,fb < cardb)) nil
-                            walk text one otext mtext third term cur nv res fb
-                        rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa = (rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa) :: iterate keep step
+                                                        route u:unit =
+                                                            res = wsp.numeric.replace res map nv
+                                                            if (res < 0) res (after otext term cur nv res)
+                                                        if (nv < 0) nv (route nil)
+                                                    if (cur < 0) cur (select nil)
+                                                if (term < 0) term (pick nil)
+                                            if (third < 0) third (decide nil)
+                                        if (one < 0) one (handle nil)
+                                    if (same agree 1) (tail nil) (after otext term cur nv res)
+                                if (fb < cardb) (step nil) (rb,text,agree,two,ka,kb,out,second,one,otext,map,third,term,cur,nv,res)
+                            traverse rb agree ka kb otext term cur nv res fb
+                        rb,text,agree,two,ka,kb,out,second,one,otext,map,third,term,cur,nv,res = range 0 (carda - 1) :: fold (rb,text,agree,two,ka,kb,out,second,one,otext,map,third,term,cur,nv,res) step
                         res
-                    (bool.elim ((u:unit = after nil),(u:unit = res),res < 0)) nil
-                (bool.elim (done,step,le j nb)) nil
+                    if (res < 0) res (follow nil)
+                step u:unit =
+                    first = tok.of j
+                    follow u:unit =
+                        gkb j = atoi.two first
+                        j = j + 1
+                        walk j
+                    if (same (is.int first) 0) (fail -15) (follow nil)
+                if (le j nb) (step nil) (rest nil)
             walk j
-        (bool.elim (done,step,le j na)) nil
-    walk first j
+        step u:unit =
+            first = tok.of j
+            rest u:unit =
+                gka j = atoi.two first
+                j = j + 1
+                scan first j
+            if (same (is.int first) 0) (fail -15) (rest nil)
+        if (le j na) (step nil) (then nil)
+    scan first j
 
-adjpass e:i64 :: i64 =
+adj.pass e:i64 :: i64 =
     n = 1
     step n =
-        decide u:unit =
-            accept u:unit =
-                adj n = 0
-                adj
-            reject u:unit =
-                nil
-            (bool.elim (reject,accept,same (gm n) st.gen)) nil
-        decide nil
+        branch u:unit =
+            adj n = 0
+            adj
+        then u:unit =
+            nil
+        if (same (gm n) st.gen) (branch nil) (then nil)
         n = n + 1
         n
     n = n :: iterate (n = le n e) step
     seed = wsp.numeric.lit 0 0 "" "1"
-    after u:unit =
+    branch u:unit =
         adj e = seed
-        st.gacc = 0
+        st.graph.acc = 0
         n = e
-        walk a v c first two six bv z zero n =
+        scan n =
             step u:unit =
-                after a k v c first two six bv z zero =
+                after u:unit =
                     n = n - 1
-                    walk a v c first two six bv z zero n
-                accept u:unit =
+                    scan n
+                then u:unit =
                     a = adj n
-                    after k v c first two six bv z zero =
-                        after a k v c first two six bv z zero
-                    accept u:unit =
+                    other u:unit =
                         k = kind n
-                        after v =
-                            after c =
-                                after c =
-                                    after c =
-                                        after first c two six =
-                                            after bv c =
-                                                after z c =
-                                                    after c zero =
-                                                        after c =
-                                                            after c =
-                                                                after k v c first two six bv z zero
-                                                            accept u:unit =
-                                                                c = acc (ca n) (contractadj n a 0)
-                                                                after u:unit =
-                                                                    c = acc (cb n) (contractadj n a 1)
-                                                                    after u:unit =
-                                                                        after c
-                                                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                            reject u:unit =
-                                                                after c
-                                                            (bool.elim (reject,accept,same k 11)) nil
-                                                        accept u:unit =
-                                                            c = acc (ca n) (bcastadj n a)
-                                                            after u:unit =
-                                                                after c
-                                                            (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                        reject u:unit =
-                                                            after c
-                                                        (bool.elim (reject,accept,same k 10)) nil
-                                                    accept u:unit =
+                        rest u:unit =
+                            follow c =
+                                tail c =
+                                    resume c =
+                                        proceed c =
+                                            onward c =
+                                                later c =
+                                                    remain c =
+                                                        finish c =
+                                                            handle u:unit =
+                                                                c = acc (ca n) (contract.adj n a 0)
+                                                                resolve u:unit =
+                                                                    c = acc (cb n) (contract.adj n a 1)
+                                                                    if (differ c 0) c (after nil)
+                                                                if (differ c 0) c (resolve nil)
+                                                            if (same k 11) (handle nil) (after nil)
+                                                        handle u:unit =
+                                                            c = acc (ca n) (byte.cast.adj n a)
+                                                            if (differ c 0) c (finish c)
+                                                        if (same k 10) (handle nil) (finish c)
+                                                    handle u:unit =
                                                         c = acc (cb n) (wsp.numeric.read a (piece (t.one.o n) (t.one.l n)))
-                                                        after u:unit =
+                                                        resolve u:unit =
                                                             zero = wsp.numeric.lit 0 0 "" "0"
-                                                            after u:unit =
+                                                            decide u:unit =
                                                                 c = acc (ca n) (wsp.numeric.replace a (piece (t.one.o n) (t.one.l n)) zero)
-                                                                after u:unit =
-                                                                    after c zero
-                                                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                            (bool.elim ((u:unit = after nil),(u:unit = zero),zero < 0)) nil
-                                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                    reject u:unit =
-                                                        after c zero
-                                                    (bool.elim (reject,accept,same k 9)) nil
-                                                accept u:unit =
+                                                                if (differ c 0) c (remain c)
+                                                            if (zero < 0) zero (decide nil)
+                                                        if (differ c 0) c (resolve nil)
+                                                    if (same k 9) (handle nil) (remain c)
+                                                handle u:unit =
                                                     z = zerow (iv (ca n))
-                                                    after u:unit =
+                                                    resolve u:unit =
                                                         c = acc (ca n) (wsp.numeric.replace z (piece (t.one.o n) (t.one.l n)) a)
-                                                        after u:unit =
-                                                            after z c
-                                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                    (bool.elim ((u:unit = after nil),(u:unit = z),z < 0)) nil
-                                                reject u:unit =
-                                                    after z c
-                                                (bool.elim (reject,accept,same k 8)) nil
-                                            accept u:unit =
-                                                bv = wsp.numeric.broadcast (iv (cb n)) (dimtextof (iv (ca n))) ""
-                                                after u:unit =
+                                                        if (differ c 0) c (later c)
+                                                    if (z < 0) z (resolve nil)
+                                                if (same k 8) (handle nil) (later c)
+                                            handle u:unit =
+                                                bv = wsp.numeric.broadcast (iv (cb n)) (dim.text.of (iv (ca n))) ""
+                                                resolve u:unit =
                                                     c = acc (ca n) (wsp.numeric.mul a bv)
-                                                    after u:unit =
-                                                        c = acc (cb n) (scaladj a (iv (ca n)))
-                                                        after u:unit =
-                                                            after bv c
-                                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = bv),bv < 0)) nil
-                                            reject u:unit =
-                                                after bv c
-                                            (bool.elim (reject,accept,same k 7)) nil
-                                        accept u:unit =
+                                                    decide u:unit =
+                                                        c = acc (cb n) (state.cal.adj a (iv (ca n)))
+                                                        if (differ c 0) c (onward c)
+                                                    if (differ c 0) c (decide nil)
+                                                if (bv < 0) bv (resolve nil)
+                                            if (same k 7) (handle nil) (onward c)
+                                        handle u:unit =
                                             first = wsp.numeric.div (iv (ca n)) (iv (cb n))
-                                            after u:unit =
+                                            resolve u:unit =
                                                 c = acc (ca n) (wsp.numeric.div a (iv (cb n)))
-                                                after u:unit =
+                                                decide u:unit =
                                                     two = wsp.numeric.div first (iv (cb n))
-                                                    after u:unit =
+                                                    pick u:unit =
                                                         six = wsp.numeric.mul a two
-                                                        after u:unit =
-                                                            c = acc (cb n) (negw six)
-                                                            after u:unit =
-                                                                after first c two six
-                                                            (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                                        (bool.elim ((u:unit = after nil),(u:unit = six),six < 0)) nil
-                                                    (bool.elim ((u:unit = after nil),(u:unit = two),two < 0)) nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                            (bool.elim ((u:unit = after nil),(u:unit = first),first < 0)) nil
-                                        reject u:unit =
-                                            after first c two six
-                                        (bool.elim (reject,accept,same k 6)) nil
-                                    accept u:unit =
+                                                        select u:unit =
+                                                            c = acc (cb n) (ne.graph.word six)
+                                                            if (differ c 0) c (proceed c)
+                                                        if (six < 0) six (select nil)
+                                                    if (two < 0) two (pick nil)
+                                                if (differ c 0) c (decide nil)
+                                            if (first < 0) first (resolve nil)
+                                        if (same k 6) (handle nil) (proceed c)
+                                    handle u:unit =
                                         c = acc (ca n) (wsp.numeric.mul a (iv (cb n)))
-                                        after u:unit =
+                                        resolve u:unit =
                                             c = acc (cb n) (wsp.numeric.mul a (iv (ca n)))
-                                            after u:unit =
-                                                after c
-                                            (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                    reject u:unit =
-                                        after c
-                                    (bool.elim (reject,accept,same k 5)) nil
-                                accept u:unit =
+                                            if (differ c 0) c (resume c)
+                                        if (differ c 0) c (resolve nil)
+                                    if (same k 5) (handle nil) (resume c)
+                                handle u:unit =
                                     c = acc (ca n) a
-                                    after u:unit =
-                                        c = acc (cb n) (negw a)
-                                        after u:unit =
-                                            after c
-                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                reject u:unit =
-                                    after c
-                                (bool.elim (reject,accept,same k 4)) nil
-                            accept u:unit =
+                                    resolve u:unit =
+                                        c = acc (cb n) (ne.graph.word a)
+                                        if (differ c 0) c (tail c)
+                                    if (differ c 0) c (resolve nil)
+                                if (same k 4) (handle nil) (tail c)
+                            tail u:unit =
                                 c = acc (ca n) a
-                                after u:unit =
+                                handle u:unit =
                                     c = acc (cb n) a
-                                    after u:unit =
-                                        after c
-                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-                            reject u:unit =
-                                after c
-                            (bool.elim (reject,accept,same k 3)) nil
-                        accept u:unit =
-                            after v =
-                                after v
-                            accept u:unit =
-                                st.gacc = a
-                                after v
-                            reject u:unit =
-                                v = wsp.numeric.add st.gacc a
-                                after u:unit =
-                                    st.gacc = v
-                                    after v
-                                (bool.elim ((u:unit = after nil),(u:unit = v),v < 0)) nil
-                            (bool.elim (reject,accept,same st.gacc 0)) nil
-                        reject u:unit =
-                            after v
-                        (bool.elim (reject,accept,same k 1)) nil
-                    reject u:unit =
-                        after k v c first two six bv z zero
-                    (bool.elim (reject,accept,differ a 0)) nil
-                reject u:unit =
-                    after a k v c first two six bv z zero
-                (bool.elim (reject,accept,same (gm n) st.gen)) nil
-            done u:unit =
-                0
-                # ---- Grad: the exact rational gradient of the ideal
-                # interpretation at lift(w), over a successful primal.
-                # The returned weight is the adjoint sum plus a zero
-                # weight of the input's shape carrying the primal
-                # value's support — a value minus itself, whose
-                # payload is zero and whose support is the closed
-                # union of the input's and every captured constant's
-                # support (spec section 6).
-            (bool.elim (done,step,ge n 1)) nil
-        walk a v c first two six bv z zero n
-    (bool.elim ((u:unit = after nil),(u:unit = seed),seed < 0)) nil
+                                    if (differ c 0) c (follow c)
+                                if (differ c 0) c (handle nil)
+                            if (same k 3) (tail nil) (follow c)
+                        follow u:unit =
+                            tail u:unit =
+                                st.graph.acc = a
+                                rest nil
+                            handle u:unit =
+                                v = wsp.numeric.add st.graph.acc a
+                                resolve u:unit =
+                                    st.graph.acc = v
+                                    rest nil
+                                if (v < 0) v (resolve nil)
+                            if (same st.graph.acc 0) (tail nil) (handle nil)
+                        if (same k 1) (follow nil) (rest nil)
+                    if (differ a 0) (other nil) (after nil)
+                if (same (gm n) st.gen) (then nil) (after nil)
+            if (ge n 1) (step nil) 0
+        scan n
+    if (seed < 0) seed (branch nil)
 
 grad e:i64 w:i64 :: i64 =
     st.why = 0
-    after u:unit =
-        dt = wsp.numeric.dtypeof w
-        after u:unit =
-            after u:unit =
-                c = reach e
-                c = structcheck e
-                after u:unit =
-                    p = walk e w 0
-                    after u:unit =
-                        after u:unit =
-                            q = walk e w 1
-                            after u:unit =
-                                c = adjpass e
-                                after u:unit =
-                                    g = st.gacc
-                                    after g =
-                                        bv = wsp.numeric.broadcast p (dimtextof w) ""
-                                        after u:unit =
-                                            zq = wsp.numeric.cast 0 0 bv
-                                            after u:unit =
-                                                z = wsp.numeric.sub zq zq
-                                                after u:unit =
-                                                    r = wsp.numeric.add g z
-                                                    after u:unit =
-                                                        wq = wsp.numeric.cast 0 0 w
-                                                        after u:unit =
-                                                            wz = wsp.numeric.sub wq wq
-                                                            after u:unit =
-                                                                r = wsp.numeric.add r wz
-                                                                after u:unit =
-                                                                    r
-                                                                (bool.elim ((u:unit = after nil),(u:unit = fail r),r < 0)) nil
-                                                            (bool.elim ((u:unit = after nil),(u:unit = fail wz),wz < 0)) nil
-                                                        (bool.elim ((u:unit = after nil),(u:unit = fail wq),wq < 0)) nil
-                                                    (bool.elim ((u:unit = after nil),(u:unit = fail r),r < 0)) nil
-                                                (bool.elim ((u:unit = after nil),(u:unit = fail z),z < 0)) nil
-                                            (bool.elim ((u:unit = after nil),(u:unit = fail zq),zq < 0)) nil
-                                        (bool.elim ((u:unit = after nil),(u:unit = fail bv),bv < 0)) nil
-                                    accept u:unit =
-                                        g = zerow w
-                                        after u:unit =
-                                            after g
-                                        (bool.elim ((u:unit = after nil),(u:unit = fail g),g < 0)) nil
-                                    reject u:unit =
-                                        after g
-                                    (bool.elim (reject,accept,same g 0)) nil
-                                (bool.elim ((u:unit = after nil),(u:unit = fail c),differ c 0)) nil
-                            (bool.elim ((u:unit = after nil),(u:unit = fail q),q < 0)) nil
-                        (bool.elim ((u:unit = after nil),(u:unit = fail -21),differ (wsp.numeric.rankof p) 0)) nil
-                    (bool.elim ((u:unit = after nil),(u:unit = fail p),p < 0)) nil
-                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
-            (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 2)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 1)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok e) 0)) nil
+    branch u:unit =
+        dt = wsp.numeric.data.type.of w
+        then u:unit =
+            c = reach e
+            c = struct.check e
+            other u:unit =
+                p = walk e w 0
+                rest u:unit =
+                    q = walk e w 1
+                    follow u:unit =
+                        c = adj.pass e
+                        tail u:unit =
+                            g = st.graph.acc
+                            after g =
+                                bv = wsp.numeric.broadcast p (dim.text.of w) ""
+                                handle u:unit =
+                                    zq = wsp.numeric.cast 0 0 bv
+                                    resolve u:unit =
+                                        z = wsp.numeric.sub zq zq
+                                        decide u:unit =
+                                            r = wsp.numeric.add g z
+                                            pick u:unit =
+                                                wq = wsp.numeric.cast 0 0 w
+                                                select u:unit =
+                                                    wz = wsp.numeric.sub wq wq
+                                                    route u:unit =
+                                                        r = wsp.numeric.add r wz
+                                                        if (r < 0) (fail r) r
+                                                    if (wz < 0) (fail wz) (route nil)
+                                                if (wq < 0) (fail wq) (select nil)
+                                            if (r < 0) (fail r) (pick nil)
+                                        if (z < 0) (fail z) (decide nil)
+                                    if (zq < 0) (fail zq) (resolve nil)
+                                if (bv < 0) (fail bv) (handle nil)
+                            handle u:unit =
+                                g = zerow w
+                                if (g < 0) (fail g) (after g)
+                            if (same g 0) (handle nil) (after g)
+                        if (differ c 0) (fail c) (tail nil)
+                    if (q < 0) (fail q) (follow nil)
+                if (p < 0) (fail p) (if (differ (wsp.numeric.rank.of p) 0) (fail -21) (rest nil))
+            if (differ c 0) c (other nil)
+        if (same dt 1) (fail -18) (if (same dt 2) (fail -18) (then nil))
+    if (same (child.ok e) 0) (fail -1) (branch nil)
 
 m = items nil
 m.input = input

@@ -1,34 +1,22 @@
 bc = items nil
 chk label:str cond:bool :: i64 =
-    after u:unit =
-        bc.bad = bc.bad + 1
-        print ("FAIL: " .. label)
-        0
-    accept u:unit =
+    branch u:unit =
         bc.ok = bc.ok + 1
         print ("ok: " .. label)
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,cond)) nil
+    then u:unit =
+        bc.bad = bc.bad + 1
+        print ("FAIL: " .. label)
+        0
+    if cond (branch nil) (then nil)
 
-streq a:str b:str :: i64 =
-    after u:unit =
-        i = 1
-        walk i =
-            step u:unit =
-                after u:unit =
-                    i = i + 1
-                    walk i
-                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
-            done u:unit =
-                1
-            (bool.elim (done,step,le i a:len)) nil
-        walk i
-    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
+str.eq a:str b:str :: i64 =
+    branch u:unit =
+        range 1 a:len :: find (i = differ (a:byte i) (b:byte i)) :: map (i = 0) :: unwrap 1
+    if (differ a:len b:len) 0 (branch nil)
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n = v
         keep state =
@@ -41,58 +29,54 @@ digits v:i64 :: str =
             (out,n)
         out,n = (out,n) :: iterate keep step
         out
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
-itext v:i64 :: str =
-    after u:unit =
-        digits v
-    (bool.elim ((u:unit = after nil),(u:unit = "-" .. digits (0 - v)),v < 0)) nil
+int.text v:i64 :: str =
+    if (v < 0) ("-" .. digits (0 - v)) (digits v)
 
 appv a:str v:str :: str = a .. v
 
 joined a:str b:str :: str = appv (appv a ",") b
 
-events a:i64 b:i64 :: str = joined (itext a) (itext b)
+events a:i64 b:i64 :: str = joined (int.text a) (int.text b)
 
-three a:i64 b:i64 c:i64 :: str = joined (events a b) (itext c)
+three a:i64 b:i64 c:i64 :: str = joined (events a b) (int.text c)
 
-four a:i64 b:i64 c:i64 d:i64 :: str = joined (three a b c) (itext d)
+four a:i64 b:i64 c:i64 d:i64 :: str = joined (three a b c) (int.text d)
 
-eqrat w:i64 i:i64 n:i64 d:i64 :: i64 =
-    after u:unit =
+eq.rat w:i64 i:i64 n:i64 d:i64 :: i64 =
+    branch u:unit =
         r = wsp.numeric.at w i
-        after u:unit =
+        then u:unit =
             q = wsp.numeric.rat n d
             wsp.numeric.req r q
-        (bool.elim ((u:unit = after nil),(u:unit = 0),r < 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = 0),w < 1)) nil
+        if (r < 0) 0 (then nil)
+    if (w < 1) 0 (branch nil)
 
 head revision:i64 :: i64 =
     total = wsp.numeric.total revision
-    after u:unit =
+    branch u:unit =
         sum = wsp.numeric.read total "0"
-        after u:unit =
+        then u:unit =
             count = wsp.numeric.read total "1"
-            after u:unit =
-                wsp.numeric.div sum count
-            (bool.elim ((u:unit = after nil),(u:unit = count),count < 0)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = sum),sum < 0)) nil
-    (bool.elim ((u:unit = after nil),(u:unit = total),total < 0)) nil
+            if (count < 0) count (wsp.numeric.div sum count)
+        if (sum < 0) sum (then nil)
+    if (total < 0) total (branch nil)
 
 run:i64 =
     bc.ok = 0
     bc.bad = 0
     wsp.agent.init nil
     anchor = wsp.numeric.lit 0 0 "2" "0,0"
-    schema = wsp.numeric.premiseover "additive schema: fixed intercept feature one; rational scalar labels" anchor
-    rule = wsp.numeric.premiseover "additive rule: unweighted squared loss; exact sum divided by count" anchor
+    schema = wsp.numeric.premise.over "additive schema: fixed intercept feature one; rational scalar labels" anchor
+    rule = wsp.numeric.premise.over "additive rule: unweighted squared loss; exact sum divided by count" anchor
     selectors = joined schema rule
     da = wsp.numeric.lit 0 0 "2" "1,1"
     db = wsp.numeric.lit 0 0 "2" "3,1"
     dc = wsp.numeric.lit 0 0 "2" "8,1"
-    pa = wsp.numeric.premiseover "additive independent example a label one" da
-    pb = wsp.numeric.premiseover "additive independent example b label three" db
-    pc = wsp.numeric.premiseover "additive independent example c label eight" dc
+    pa = wsp.numeric.premise.over "additive independent example a label one" da
+    pb = wsp.numeric.premise.over "additive independent example b label three" db
+    pc = wsp.numeric.premise.over "additive independent example c label eight" dc
     ea = wsp.numeric.event anchor da (joined selectors pa)
     eb = wsp.numeric.event anchor db (joined selectors pb)
     ec = wsp.numeric.event anchor dc (joined selectors pc)
@@ -102,153 +86,151 @@ run:i64 =
     chk "additive examples have distinct event identities" (and (and (differ ea eb) (differ eb ec)) (differ ea ec))
     revision = wsp.numeric.revision anchor (three ea eb ec) selectors
     chk "additive fixed inventory holds three events" (same (wsp.numeric.members revision) 3)
-    chk "additive initial live inventory holds three events" (same (wsp.numeric.livecount revision) 3)
+    chk "additive initial live inventory holds three events" (same (wsp.numeric.live.count revision) 3)
     total = wsp.numeric.total revision
-    chk "additive initial exact sum is twelve" (same (eqrat total 0 12 1) 1)
-    chk "additive initial exact count is three" (same (eqrat total 1 3 1) 1)
+    chk "additive initial exact sum is twelve" (same (eq.rat total 0 12 1) 1)
+    chk "additive initial exact count is three" (same (eq.rat total 1 3 1) 1)
     coefficient = head revision
-    chk "additive initial exact coefficient is four" (same (eqrat coefficient 0 4 1) 1)
+    chk "additive initial exact coefficient is four" (same (eq.rat coefficient 0 4 1) 1)
     chk "additive coefficient is currently usable" (same (wsp.numeric.usable coefficient) 1)
-    chk "additive coefficient retains schema" (same (wsp.numeric.supporthas coefficient schema) 1)
-    chk "additive coefficient retains learner rule" (same (wsp.numeric.supporthas coefficient rule) 1)
-    chk "additive coefficient retains first example" (same (wsp.numeric.supporthas coefficient pa) 1)
-    chk "additive coefficient retains second example" (same (wsp.numeric.supporthas coefficient pb) 1)
-    chk "additive coefficient retains third example" (same (wsp.numeric.supporthas coefficient pc) 1)
-    chk "additive coefficient has exactly five premise occurrences" (same (wsp.numeric.supportcount coefficient) 5)
+    chk "additive coefficient retains schema" (same (wsp.numeric.support.has coefficient schema) 1)
+    chk "additive coefficient retains learner rule" (same (wsp.numeric.support.has coefficient rule) 1)
+    chk "additive coefficient retains first example" (same (wsp.numeric.support.has coefficient pa) 1)
+    chk "additive coefficient retains second example" (same (wsp.numeric.support.has coefficient pb) 1)
+    chk "additive coefficient retains third example" (same (wsp.numeric.support.has coefficient pc) 1)
+    chk "additive coefficient has exactly five premise occurrences" (same (wsp.numeric.support.count coefficient) 5)
     duplicate = wsp.numeric.revision anchor (four ea eb ec ea) selectors
     chk "additive duplicate reference does not add a member" (same (wsp.numeric.members duplicate) 3)
     chk "additive duplicate reference keeps exact statistics" (same (wsp.numeric.numeric (wsp.numeric.total duplicate) total) 1)
-    chk "additive duplicate reference keeps coefficient four" (same (eqrat (head duplicate) 0 4 1) 1)
-    equaldata = wsp.numeric.lit 0 0 "2" "1,1"
-    equalpremise = wsp.numeric.premiseover "additive independent example d label one" equaldata
-    equalevent = wsp.numeric.event anchor equaldata (joined selectors equalpremise)
-    distinct = wsp.numeric.revision anchor (four ea eb ec equalevent) selectors
-    chk "additive equal example has a distinct event identity" (differ equalevent ea)
+    chk "additive duplicate reference keeps coefficient four" (same (eq.rat (head duplicate) 0 4 1) 1)
+    data = wsp.numeric.lit 0 0 "2" "1,1"
+    premise = wsp.numeric.premise.over "additive independent example d label one" data
+    event = wsp.numeric.event anchor data (joined selectors premise)
+    distinct = wsp.numeric.revision anchor (four ea eb ec event) selectors
+    chk "additive equal example has a distinct event identity" (differ event ea)
     chk "additive equal separate example adds a member" (same (wsp.numeric.members distinct) 4)
-    chk "additive equal separate example increments exact sum" (same (eqrat (wsp.numeric.total distinct) 0 13 1) 1)
-    chk "additive equal separate example increments exact count" (same (eqrat (wsp.numeric.total distinct) 1 4 1) 1)
-    chk "additive equal separate example changes coefficient" (same (eqrat (head distinct) 0 13 4) 1)
+    chk "additive equal separate example increments exact sum" (same (eq.rat (wsp.numeric.total distinct) 0 13 1) 1)
+    chk "additive equal separate example increments exact count" (same (eq.rat (wsp.numeric.total distinct) 1 4 1) 1)
+    chk "additive equal separate example changes coefficient" (same (eq.rat (head distinct) 0 13 4) 1)
     zero = wsp.numeric.lit 0 0 "2" "0,1"
-    zeropremise = wsp.numeric.premiseover "additive independent example z label zero" zero
-    zeroevent = wsp.numeric.event anchor zero (joined selectors zeropremise)
-    zerorevision = wsp.numeric.revision anchor (four ea eb ec zeroevent) selectors
-    zerototal = wsp.numeric.total zerorevision
-    zerocoefficient = head zerorevision
-    chk "additive zero label preserves exact sum" (same (eqrat zerototal 0 12 1) 1)
-    chk "additive zero label still increments count" (same (eqrat zerototal 1 4 1) 1)
-    chk "additive zero label changes coefficient to three" (same (eqrat zerocoefficient 0 3 1) 1)
-    chk "additive zero label retains its premise" (same (wsp.numeric.supporthas zerocoefficient zeropremise) 1)
-    chk "additive zero label withdrawal commits" (same (wsp.agent.withdraw zeropremise) 1)
-    chk "additive zero label event is excluded" (same (wsp.numeric.excluded zerorevision zeroevent) 1)
-    chk "additive zero label withdrawal reconstructs coefficient four" (same (eqrat (head zerorevision) 0 4 1) 1)
-    chk "additive historical zero-label coefficient is no longer current" (same (wsp.numeric.usable zerocoefficient) 0)
+    first = wsp.numeric.premise.over "additive independent example z label zero" zero
+    second = wsp.numeric.event anchor zero (joined selectors first)
+    third = wsp.numeric.revision anchor (four ea eb ec second) selectors
+    fourth = wsp.numeric.total third
+    fifth = head third
+    chk "additive zero label preserves exact sum" (same (eq.rat fourth 0 12 1) 1)
+    chk "additive zero label still increments count" (same (eq.rat fourth 1 4 1) 1)
+    chk "additive zero label changes coefficient to three" (same (eq.rat fifth 0 3 1) 1)
+    chk "additive zero label retains its premise" (same (wsp.numeric.support.has fifth first) 1)
+    chk "additive zero label withdrawal commits" (same (wsp.agent.withdraw first) 1)
+    chk "additive zero label event is excluded" (same (wsp.numeric.excluded third second) 1)
+    chk "additive zero label withdrawal reconstructs coefficient four" (same (eq.rat (head third) 0 4 1) 1)
+    chk "additive historical zero-label coefficient is no longer current" (same (wsp.numeric.usable fifth) 0)
     chk "additive second example withdrawal commits" (same (wsp.agent.withdraw pb) 1)
     chk "additive original inventory retains all event identities" (same (wsp.numeric.members revision) 3)
-    chk "additive current inventory contains two survivors" (same (wsp.numeric.livecount revision) 2)
+    chk "additive current inventory contains two survivors" (same (wsp.numeric.live.count revision) 2)
     chk "additive first original event remains live" (same (wsp.numeric.excluded revision ea) 0)
     chk "additive third original event remains live" (same (wsp.numeric.excluded revision ec) 0)
     chk "additive second original event is excluded" (same (wsp.numeric.excluded revision eb) 1)
-    chk "additive exclusion receipt identifies deleted example" (same (streq (wsp.numeric.receipt revision eb) (wsp.agent.premiseid pb)) 1)
+    chk "additive exclusion receipt identifies deleted example" (same (str.eq (wsp.numeric.receipt revision eb) (wsp.agent.premise.id pb)) 1)
     retained = wsp.numeric.total revision
-    retainedhead = head revision
-    chk "additive retained exact sum is nine" (same (eqrat retained 0 9 1) 1)
-    chk "additive retained exact count is two" (same (eqrat retained 1 2 1) 1)
-    chk "additive retained exact coefficient is nine halves" (same (eqrat retainedhead 0 9 2) 1)
-    chk "additive retained coefficient is currently usable" (same (wsp.numeric.usable retainedhead) 1)
-    chk "additive retained coefficient excludes deleted premise" (same (wsp.numeric.supporthas retainedhead pb) 0)
-    chk "additive retained coefficient keeps first premise" (same (wsp.numeric.supporthas retainedhead pa) 1)
-    chk "additive retained coefficient keeps third premise" (same (wsp.numeric.supporthas retainedhead pc) 1)
-    chk "additive retained coefficient keeps schema" (same (wsp.numeric.supporthas retainedhead schema) 1)
-    chk "additive retained coefficient keeps rule" (same (wsp.numeric.supporthas retainedhead rule) 1)
-    chk "additive retained coefficient has exactly four premises" (same (wsp.numeric.supportcount retainedhead) 4)
-    chk "additive earlier coefficient remains historically four" (same (eqrat coefficient 0 4 1) 1)
-    chk "additive earlier coefficient retains deleted premise" (same (wsp.numeric.supporthas coefficient pb) 1)
+    head = head revision
+    chk "additive retained exact sum is nine" (same (eq.rat retained 0 9 1) 1)
+    chk "additive retained exact count is two" (same (eq.rat retained 1 2 1) 1)
+    chk "additive retained exact coefficient is nine halves" (same (eq.rat head 0 9 2) 1)
+    chk "additive retained coefficient is currently usable" (same (wsp.numeric.usable head) 1)
+    chk "additive retained coefficient excludes deleted premise" (same (wsp.numeric.support.has head pb) 0)
+    chk "additive retained coefficient keeps first premise" (same (wsp.numeric.support.has head pa) 1)
+    chk "additive retained coefficient keeps third premise" (same (wsp.numeric.support.has head pc) 1)
+    chk "additive retained coefficient keeps schema" (same (wsp.numeric.support.has head schema) 1)
+    chk "additive retained coefficient keeps rule" (same (wsp.numeric.support.has head rule) 1)
+    chk "additive retained coefficient has exactly four premises" (same (wsp.numeric.support.count head) 4)
+    chk "additive earlier coefficient remains historically four" (same (eq.rat coefficient 0 4 1) 1)
+    chk "additive earlier coefficient retains deleted premise" (same (wsp.numeric.support.has coefficient pb) 1)
     chk "additive earlier coefficient refuses current consumer validation" (same (wsp.numeric.usable coefficient) 0)
     scalar = wsp.numeric.lit 0 0 "" "0"
-    unrelated = wsp.numeric.premiseover "additive later independent learning premise" scalar
+    unrelated = wsp.numeric.premise.over "additive later independent learning premise" scalar
     chk "additive historical coefficient cannot become a fresh current update" (same (wsp.numeric.event scalar coefficient unrelated) -17)
-    chk "additive retained coefficient remains admissible for learning" (ge (wsp.numeric.event scalar retainedhead unrelated) 1)
-    freshanchor = wsp.numeric.lit 0 0 "2" "0,0"
-    freshone = wsp.numeric.lit 0 0 "2" "1,1"
-    fresheight = wsp.numeric.lit 0 0 "2" "8,1"
-    fresha = wsp.numeric.event freshanchor freshone (joined selectors pa)
-    freshc = wsp.numeric.event freshanchor fresheight (joined selectors pc)
-    rebuilt = wsp.numeric.revision freshanchor (events fresha freshc) selectors
-    rebuiltstats = wsp.numeric.total rebuilt
-    rebuilthead = head rebuilt
+    chk "additive retained coefficient remains admissible for learning" (ge (wsp.numeric.event scalar head unrelated) 1)
+    fresh = wsp.numeric.lit 0 0 "2" "0,0"
+    one = wsp.numeric.lit 0 0 "2" "1,1"
+    height = wsp.numeric.lit 0 0 "2" "8,1"
+    fresha = wsp.numeric.event fresh one (joined selectors pa)
+    freshc = wsp.numeric.event fresh height (joined selectors pc)
+    rebuilt = wsp.numeric.revision fresh (events fresha freshc) selectors
+    stats = wsp.numeric.total rebuilt
+    sixth = head rebuilt
     chk "additive rebuild creates a fresh first event" (differ fresha ea)
     chk "additive rebuild creates a fresh third event" (differ freshc ec)
-    chk "additive rebuild uses a fresh anchor" (same (wsp.numeric.same anchor freshanchor) 0)
+    chk "additive rebuild uses a fresh anchor" (same (wsp.numeric.same anchor fresh) 0)
     chk "additive rebuild retains exactly two examples" (same (wsp.numeric.members rebuilt) 2)
-    chk "additive rebuild exact statistics agree" (same (wsp.numeric.numeric retained rebuiltstats) 1)
-    chk "additive rebuild exact coefficient agrees" (same (wsp.numeric.numeric retainedhead rebuilthead) 1)
-    chk "additive rebuild coefficient is currently usable" (same (wsp.numeric.usable rebuilthead) 1)
-    chk "additive rebuild excludes deleted premise" (same (wsp.numeric.supporthas rebuilthead pb) 0)
-    chk "additive rebuild keeps first premise" (same (wsp.numeric.supporthas rebuilthead pa) 1)
-    chk "additive rebuild keeps third premise" (same (wsp.numeric.supporthas rebuilthead pc) 1)
-    chk "additive rebuild keeps schema" (same (wsp.numeric.supporthas rebuilthead schema) 1)
-    chk "additive rebuild keeps rule" (same (wsp.numeric.supporthas rebuilthead rule) 1)
-    chk "additive rebuild support matches the four retained premises" (same (wsp.numeric.supportcount rebuilthead) 4)
+    chk "additive rebuild exact statistics agree" (same (wsp.numeric.numeric retained stats) 1)
+    chk "additive rebuild exact coefficient agrees" (same (wsp.numeric.numeric head sixth) 1)
+    chk "additive rebuild coefficient is currently usable" (same (wsp.numeric.usable sixth) 1)
+    chk "additive rebuild excludes deleted premise" (same (wsp.numeric.support.has sixth pb) 0)
+    chk "additive rebuild keeps first premise" (same (wsp.numeric.support.has sixth pa) 1)
+    chk "additive rebuild keeps third premise" (same (wsp.numeric.support.has sixth pc) 1)
+    chk "additive rebuild keeps schema" (same (wsp.numeric.support.has sixth schema) 1)
+    chk "additive rebuild keeps rule" (same (wsp.numeric.support.has sixth rule) 1)
+    chk "additive rebuild support matches the four retained premises" (same (wsp.numeric.support.count sixth) 4)
     feature = wsp.numeric.lit 0 0 "" "1"
-    prediction = wsp.numeric.mul rebuilthead feature
-    retainedprediction = wsp.numeric.mul retainedhead feature
-    chk "additive fixed-feature prediction is nine halves" (same (eqrat prediction 0 9 2) 1)
-    chk "additive retained and rebuilt predictions agree" (same (wsp.numeric.numeric retainedprediction prediction) 1)
+    prediction = wsp.numeric.mul sixth feature
+    seventh = wsp.numeric.mul head feature
+    chk "additive fixed-feature prediction is nine halves" (same (eq.rat prediction 0 9 2) 1)
+    chk "additive retained and rebuilt predictions agree" (same (wsp.numeric.numeric seventh prediction) 1)
     chk "additive prediction is currently usable" (same (wsp.numeric.usable prediction) 1)
-    chk "additive prediction retains all coefficient support" (same (wsp.numeric.supportcount prediction) 4)
-    chk "additive prediction keeps first premise" (same (wsp.numeric.supporthas prediction pa) 1)
-    chk "additive prediction keeps third premise" (same (wsp.numeric.supporthas prediction pc) 1)
-    chk "additive prediction keeps schema" (same (wsp.numeric.supporthas prediction schema) 1)
-    chk "additive prediction keeps rule" (same (wsp.numeric.supporthas prediction rule) 1)
-    chk "additive prediction excludes deleted example" (same (wsp.numeric.supporthas prediction pb) 0)
+    chk "additive prediction retains all coefficient support" (same (wsp.numeric.support.count prediction) 4)
+    chk "additive prediction keeps first premise" (same (wsp.numeric.support.has prediction pa) 1)
+    chk "additive prediction keeps third premise" (same (wsp.numeric.support.has prediction pc) 1)
+    chk "additive prediction keeps schema" (same (wsp.numeric.support.has prediction schema) 1)
+    chk "additive prediction keeps rule" (same (wsp.numeric.support.has prediction rule) 1)
+    chk "additive prediction excludes deleted example" (same (wsp.numeric.support.has prediction pb) 0)
     chk "additive first example withdrawal commits" (same (wsp.agent.withdraw pa) 1)
-    chk "additive remaining exact sum is eight" (same (eqrat (wsp.numeric.total revision) 0 8 1) 1)
-    chk "additive remaining exact count is one" (same (eqrat (wsp.numeric.total revision) 1 1 1) 1)
-    chk "additive remaining coefficient is eight" (same (eqrat (head revision) 0 8 1) 1)
+    chk "additive remaining exact sum is eight" (same (eq.rat (wsp.numeric.total revision) 0 8 1) 1)
+    chk "additive remaining exact count is one" (same (eq.rat (wsp.numeric.total revision) 1 1 1) 1)
+    chk "additive remaining coefficient is eight" (same (eq.rat (head revision) 0 8 1) 1)
     chk "additive third example withdrawal commits" (same (wsp.agent.withdraw pc) 1)
-    chk "additive emptied live inventory has no events" (same (wsp.numeric.livecount revision) 0)
+    chk "additive emptied live inventory has no events" (same (wsp.numeric.live.count revision) 0)
     chk "additive emptied historical inventory still has three events" (same (wsp.numeric.members revision) 3)
-    chk "additive empty exact sum is zero" (same (eqrat (wsp.numeric.total revision) 0 0 1) 1)
-    chk "additive empty exact count is zero" (same (eqrat (wsp.numeric.total revision) 1 0 1) 1)
+    chk "additive empty exact sum is zero" (same (eq.rat (wsp.numeric.total revision) 0 0 1) 1)
+    chk "additive empty exact count is zero" (same (eq.rat (wsp.numeric.total revision) 1 0 1) 1)
     chk "additive empty retained head refuses zero division" (same (head revision) -5)
-    chk "additive empty retained refusal is named zero" (same (streq (wsp.numeric.refusal nil) "zero") 1)
+    chk "additive empty retained refusal is named zero" (same (str.eq (wsp.numeric.refusal nil) "zero") 1)
     chk "additive former prediction fails current consumer validation" (same (wsp.numeric.usable prediction) 0)
-    chk "additive independent equal occurrence still survives" (same (wsp.numeric.livecount distinct) 1)
-    chk "additive independent equal occurrence still predicts one" (same (eqrat (head distinct) 0 1 1) 1)
-    chk "additive independent equal example withdraws separately" (same (wsp.agent.withdraw equalpremise) 1)
-    chk "additive equal-example inventory now has no live events" (same (wsp.numeric.livecount distinct) 0)
-    schemaempty = wsp.numeric.revision anchor "" schema
-    ruleempty = wsp.numeric.revision anchor "" rule
-    chk "additive empty schema-selected inventory begins valid" (same (wsp.numeric.livecount schemaempty) 0)
-    chk "additive empty rule-selected inventory begins valid" (same (wsp.numeric.livecount ruleempty) 0)
+    chk "additive independent equal occurrence still survives" (same (wsp.numeric.live.count distinct) 1)
+    chk "additive independent equal occurrence still predicts one" (same (eq.rat (head distinct) 0 1 1) 1)
+    chk "additive independent equal example withdraws separately" (same (wsp.agent.withdraw premise) 1)
+    chk "additive equal-example inventory now has no live events" (same (wsp.numeric.live.count distinct) 0)
+    empty = wsp.numeric.revision anchor "" schema
+    eighth = wsp.numeric.revision anchor "" rule
+    chk "additive empty schema-selected inventory begins valid" (same (wsp.numeric.live.count empty) 0)
+    chk "additive empty rule-selected inventory begins valid" (same (wsp.numeric.live.count eighth) 0)
     chk "additive schema withdrawal commits" (same (wsp.agent.withdraw schema) 1)
     chk "additive schema withdrawal blocks original current query" (same (wsp.numeric.total revision) -17)
-    chk "additive schema withdrawal blocks empty selected query" (same (wsp.numeric.livecount schemaempty) -17)
-    chk "additive schema withdrawal blocks head reconstruction" (same (head schemaempty) -17)
-    chk "additive independent rule-selected inventory remains valid" (same (wsp.numeric.livecount ruleempty) 0)
+    chk "additive schema withdrawal blocks empty selected query" (same (wsp.numeric.live.count empty) -17)
+    chk "additive schema withdrawal blocks head reconstruction" (same (head empty) -17)
+    chk "additive independent rule-selected inventory remains valid" (same (wsp.numeric.live.count eighth) 0)
     chk "additive learner rule withdrawal commits" (same (wsp.agent.withdraw rule) 1)
-    chk "additive learner rule withdrawal blocks empty selected query" (same (wsp.numeric.livecount ruleempty) -17)
+    chk "additive learner rule withdrawal blocks empty selected query" (same (wsp.numeric.live.count eighth) -17)
     wsp.agent.reset nil
-    chk "additive unavailable selection blocks empty current query" (same (wsp.numeric.livecount schemaempty) -12)
+    chk "additive unavailable selection blocks empty current query" (same (wsp.numeric.live.count empty) -12)
     chk "additive unavailable evidence blocks head reconstruction" (same (head revision) -12)
     chk "additive unavailable inventory is not an exclusion" (same (wsp.numeric.excluded revision eb) -12)
     missing = wsp.numeric.receipt revision eb
-    chk "additive unavailable evidence supplies no withdrawal receipt" (same (streq missing "") 1)
+    chk "additive unavailable evidence supplies no withdrawal receipt" (same (str.eq missing "") 1)
     chk "additive unavailable evidence receipt reports unknown" (same (wsp.numeric.why nil) -12)
     line = "additive vector: "
-    line = appv line (itext bc.ok)
+    line = appv line (int.text bc.ok)
     line = appv line " ok / "
-    line = appv line (itext bc.bad)
+    line = appv line (int.text bc.bad)
     line = appv line " FAIL"
     print line
-    after u:unit =
-        print "FAIL"
-        1
-    accept u:unit =
+    branch u:unit =
         print "PASS"
         0
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,same bc.bad 0)) nil
+    then u:unit =
+        print "FAIL"
+        1
+    if (same bc.bad 0) (branch nil) (then nil)
 
 os.exit (run nil)

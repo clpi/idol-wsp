@@ -11,27 +11,23 @@
 # battery companion in the compiler tree, like gate/agent.id.
 state = entries ("fails",0)
 expect ok:bool label:str :: i64 =
-    decide u:unit =
-        accept u:unit =
-            print ("ok: " .. label)
-        reject u:unit =
-            print ("FAIL: " .. label)
-            state.fails = state.fails + 1
-            state
-        (bool.elim (reject,accept,ok)) nil
-    decide nil
+    branch u:unit =
+        print ("FAIL: " .. label)
+        state.fails = state.fails + 1
+        state
+    if ok (print ("ok: " .. label)) (branch nil)
     0
 
 fixture:i64 =
     fc = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
-    h = wsp.agent.seatfile 1 fc "" 3 2
-    wsp.agent.setvals h 5 3 4 4 2 6 6
+    h = wsp.agent.seat.file 1 fc "" 3 2
+    wsp.agent.set.vals h 5 3 4 4 2 6 6
     fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
-    h = wsp.agent.seatfile 2 fu "" 3 2
-    wsp.agent.setvals h 0 0 0 0 0 1 6
+    h = wsp.agent.seat.file 2 fu "" 3 2
+    wsp.agent.set.vals h 0 0 0 0 0 1 6
     fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
-    h = wsp.agent.seatfile 3 fs "" 2 0
-    wsp.agent.setvals h 7 7 0 0 0 0 2
+    h = wsp.agent.seat.file 3 fs "" 2 0
+    wsp.agent.set.vals h 7 7 0 0 0 0 2
     1
 
 run:i64 =
@@ -49,8 +45,8 @@ run:i64 =
     ln = wsp.agent.learn nil
     expect (same (wsp.agent.stands ln) 1) "A: the learned seating stands before any reseat"
     fc = wsp.agent.file 5 3 4 4 9 9 6 3 2 "choice"
-    h = wsp.agent.seatfile 1 fc "" 3 2
-    wsp.agent.setvals h 5 3 4 4 9 9 6
+    h = wsp.agent.seat.file 1 fc "" 3 2
+    wsp.agent.set.vals h 5 3 4 4 9 9 6
     expect (same (wsp.agent.stands one) 1) "A: a replacement that leaves row one unchanged leaves its reader standing"
     expect (same (wsp.agent.stands two) 1) "A: a replacement that leaves row two unchanged leaves its reader standing"
     expect (same (wsp.agent.stands three) 0) "A: a replacement that changes row three falls its reader"
@@ -64,7 +60,7 @@ run:i64 =
     expect (same (wsp.agent.stands one) 1) "B: step one stands before the withdrawal"
     expect (same (wsp.agent.stands o) 1) "B: the first result stands before the withdrawal"
     expect (same (wsp.agent.stands two) 1) "B: step two stands before the withdrawal"
-    d = wsp.agent.seatid (wsp.agent.seating 1)
+    d = wsp.agent.sea.tid (wsp.agent.seating 1)
     expect (same (wsp.agent.withdraw d) 1) "B: the current choice seating withdraws"
     expect (same (wsp.agent.stands one) 0) "B: a direct table-row citation falls on explicit withdrawal"
     expect (same (wsp.agent.stands o) 0) "B: a transitive citation one hop out falls on explicit withdrawal"
@@ -77,8 +73,8 @@ run:i64 =
     # D — a later replacement does not resurrect the
     # withdrawn seating's readers, and its own readers stand.
     third = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
-    h = wsp.agent.seatfile 1 third "" 3 2
-    wsp.agent.setvals h 5 3 4 4 2 6 6
+    h = wsp.agent.seat.file 1 third "" 3 2
+    wsp.agent.set.vals h 5 3 4 4 2 6 6
     n = wsp.agent.step 1
     expect (same (wsp.agent.stands n) 1) "D: a step over the replacement seating stands"
     expect (same (wsp.agent.stands one) 0) "D: the withdrawn seating's reader stays fallen after a replacement"
@@ -91,18 +87,16 @@ run:i64 =
     seventh = wsp.agent.result 3
     eighth = wsp.agent.learn nil
     expect (same (wsp.agent.stands eighth) 1) "E: the learned seating stands before the withdrawal"
-    d = wsp.agent.seatid (wsp.agent.current 1)
+    d = wsp.agent.sea.tid (wsp.agent.current 1)
     expect (same (wsp.agent.withdraw d) 1) "E: the learned-from seating withdraws"
     expect (same (wsp.agent.stands eighth) 0) "E: a seating citation falls on explicit withdrawal"
     expect (same (wsp.agent.stands t) 0) "E: a table-row citation of the same seating falls too"
-    after u:unit =
-        print "withdrawal: OK"
-        0
-    accept u:unit =
+    branch u:unit =
         print "withdrawal: FAIL"
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,state.fails > 0)) nil
+    then u:unit =
+        print "withdrawal: OK"
+        0
+    if (state.fails > 0) (branch nil) (then nil)
 
 os.exit (run nil)

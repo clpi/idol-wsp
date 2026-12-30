@@ -4,35 +4,23 @@ withdrawn = items nil
 active = items nil
 current = items nil
 chk label:str cond:bool :: i64 =
-    after u:unit =
-        bc.bad = bc.bad + 1
-        print ("FAIL: " .. label)
-        0
-    accept u:unit =
+    branch u:unit =
         bc.ok = bc.ok + 1
         print ("ok: " .. label)
         1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,cond)) nil
+    then u:unit =
+        bc.bad = bc.bad + 1
+        print ("FAIL: " .. label)
+        0
+    if cond (branch nil) (then nil)
 
-streq a:str b:str :: i64 =
-    after u:unit =
-        i = 1
-        walk i =
-            step u:unit =
-                after u:unit =
-                    i = i + 1
-                    walk i
-                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
-            done u:unit =
-                1
-            (bool.elim (done,step,le i a:len)) nil
-        walk i
-    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
+str.eq a:str b:str :: i64 =
+    branch u:unit =
+        range 1 a:len :: find (i = differ (a:byte i) (b:byte i)) :: map (i = 0) :: unwrap 1
+    if (differ a:len b:len) 0 (branch nil)
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n = v
         keep state =
@@ -45,7 +33,7 @@ digits v:i64 :: str =
             (out,n)
         out,n = (out,n) :: iterate keep step
         out
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
 appv a:str v:str :: str = a .. v
 
@@ -58,8 +46,11 @@ run:i64 =
     chk "bundle artifact contains bytes" ((artifact:len) > 0)
     admitted = wsp.agent.load artifact
     chk "bundle artifact admits in a fresh instance" (same admitted 1)
-    after u:unit =
-        nr = wsp.agent.nrecords nil
+    branch u:unit =
+        print ("bundle consumer refuses the artifact: " .. wsp.agent.refusal nil)
+        1
+    then u:unit =
+        nr = wsp.agent.node.records nil
         chk "bundle artifact contains derivation records" (nr > 0)
         seats = 1
         role = 1
@@ -70,135 +61,106 @@ run:i64 =
             seats,role = state
             active role = wsp.agent.seating role
             current role = wsp.agent.current role
-            seats = bool.elim (seats,0,or (active role < 1) (current role < 1))
+            seats = if (or (active role < 1) (current role < 1)) 0 seats
             role = role + 1
             (seats,role)
         seats,role = (seats,role) :: iterate keep step
         chk "bundle artifact resolves all active and current seatings" (same seats 1)
-        chk "bundle artifact contains its learned seating" (wsp.agent.learnedseating nil > 0)
+        chk "bundle artifact contains its learned seating" (wsp.agent.learned.seating nil > 0)
         stored = wsp.agent.store nil
-        chk "bundle artifact round trip preserves exact bytes" (same (streq stored artifact) 1)
+        chk "bundle artifact round trip preserves exact bytes" (same (str.eq stored artifact) 1)
         live = 0
         fallen = 0
         target = 0
         edge = 0
         r = 1
         more tuple =
-            verdict,fallen,live,q,target,edge,r = tuple
+            verdict,fallen,live,kind,target,edge,r = tuple
             le r nr
         advance tuple =
-            verdict,fallen,live,q,target,edge,r = tuple
+            verdict,fallen,live,kind,target,edge,r = tuple
             verdict = wsp.agent.standing r
             initial r = verdict
-            fallen = bool.elim (fallen,fallen + 1,same verdict 0)
-            decide u:unit =
-                accept u:unit =
-                    live = live + 1
-                    decide u:unit =
-                        accept u:unit =
-                            q = 1
-                            step q =
-                                kind = wsp.agent.citekind r q
-                                decide u:unit =
-                                    accept u:unit =
-                                        decide u:unit =
-                                            accept u:unit =
-                                                target = r
-                                                edge = q
-                                                (target,edge)
-                                            reject u:unit =
-                                                (target,edge)
-                                            (bool.elim (reject,accept,or (same kind 1) (same kind 4))) nil
-                                        target,edge = decide nil
-                                        (target,edge)
-                                    reject u:unit =
-                                        (target,edge)
-                                    (bool.elim (reject,accept,same target 0)) nil
-                                target,edge = decide nil
-                                q = q + 1
-                                q
-                            q = q :: iterate (q = le q (wsp.agent.ncites r)) step
-                            (q,kind,target,edge)
-                        reject u:unit =
-                            (q,kind,target,edge)
-                        (bool.elim (reject,accept,same target 0)) nil
-                    q,kind,target,edge = decide nil
-                    (live,q,kind,target,edge)
-                reject u:unit =
-                    (live,q,kind,target,edge)
-                (bool.elim (reject,accept,same verdict 1)) nil
-            live,q,kind,target,edge = decide nil
+            fallen = if (same verdict 0) (fallen + 1) fallen
+            other u:unit =
+                live = live + 1
+                rest u:unit =
+                    update pack q =
+                        kind,target,edge = pack
+                        kind = wsp.agent.cite.kind r q
+                        follow u:unit =
+                            tail u:unit =
+                                target = r
+                                edge = q
+                                (target,edge)
+                            target,edge = if (or (same kind 1) (same kind 4)) (tail nil) (target,edge)
+                            (target,edge)
+                        target,edge = if (same target 0) (follow nil) (target,edge)
+                        (kind,target,edge)
+                    kind,target,edge = range 1 (wsp.agent.node.cites r) :: fold (kind,target,edge) update
+                    (kind,target,edge)
+                kind,target,edge = if (same target 0) (rest nil) (kind,target,edge)
+                (live,kind,target,edge)
+            live,kind,target,edge = if (same verdict 1) (other nil) (live,kind,target,edge)
             r = r + 1
-            (verdict,fallen,live,q,target,edge,r)
-        verdict,fallen,live,q,target,edge,r = (verdict,fallen,live,q,target,edge,r) :: iterate more advance
+            (verdict,fallen,live,kind,target,edge,r)
+        verdict,fallen,live,kind,target,edge,r = (verdict,fallen,live,kind,target,edge,r) :: iterate more advance
         chk "bundle artifact retains live derivations" (live > 0)
         chk "bundle artifact retains fallen historical derivations" (fallen > 0)
         chk "bundle artifact exposes a live seating-dependent consumer" (target > 0)
         chk "bundle artifact reload succeeds" (same (wsp.agent.load stored) 1)
-        chk "bundle artifact reload preserves record count" (same (wsp.agent.nrecords nil) nr)
+        chk "bundle artifact reload preserves record count" (same (wsp.agent.node.records nil) nr)
         identical = 1
         r = 1
-        live pack =
+        open pack =
             identical,r = pack
             le r nr
         update pack =
             identical,r = pack
-            identical = bool.elim (identical,0,differ (wsp.agent.standing r) (initial r))
+            identical = if (differ (wsp.agent.standing r) (initial r)) 0 identical
             r = r + 1
             (identical,r)
-        identical,r = (identical,r) :: iterate live update
+        identical,r = (identical,r) :: iterate open update
         chk "bundle artifact reload preserves every standing verdict" (same identical 1)
         identical = 1
-        role = 1
-        open carry =
-            identical,role = carry
-            le role 3
-        apply carry =
-            identical,role = carry
-            identical = bool.elim (identical,0,(bool.elim ((u:unit = differ (wsp.agent.current role) (current role)),(u:unit = true),differ (wsp.agent.seating role) (active role))) nil)
-            role = role + 1
-            (identical,role)
-        identical,role = (identical,role) :: iterate open apply
+        apply identical role =
+            identical = if (or.other (differ (wsp.agent.seating role) (active role)) (u:unit = differ (wsp.agent.current role) (current role))) 0 identical
+            identical
+        identical = range 1 3 :: fold identical apply
         chk "bundle artifact reload preserves exact active and current occurrences" (same identical 1)
-        chk "bundle artifact reload preserves exact serialized bytes" (same (streq (wsp.agent.store nil) artifact) 1)
-        after u:unit =
-            identity = wsp.agent.citeof target edge
+        chk "bundle artifact reload preserves exact serialized bytes" (same (str.eq (wsp.agent.store nil) artifact) 1)
+        other u:unit =
+            identity = wsp.agent.cite.of target edge
             chk "bundle consumer withdraws the cited exact seating occurrence" (same (wsp.agent.withdraw identity) 1)
             chk "bundle consumer falls after its seating withdrawal" (same (wsp.agent.standing target) 0)
             preserved = 1
             r = 1
-            keep state =
-                preserved,r = state
+            active carry =
+                preserved,r = carry
                 le r nr
-            step state =
-                preserved,r = state
+            walk carry =
+                preserved,r = carry
                 verdict = wsp.agent.standing r
                 withdrawn r = verdict
-                preserved = bool.elim (preserved,0,and (differ (initial r) 1) (same verdict 1))
+                preserved = if (and (differ (initial r) 1) (same verdict 1)) 0 preserved
                 r = r + 1
                 (preserved,r)
-            preserved,r = (preserved,r) :: iterate keep step
+            preserved,r = (preserved,r) :: iterate active walk
             chk "bundle withdrawal revives no historical or unavailable derivation" (same preserved 1)
             changed = wsp.agent.store nil
-            chk "bundle withdrawal changes its serialized evidence" (same (streq changed artifact) 0)
+            chk "bundle withdrawal changes its serialized evidence" (same (str.eq changed artifact) 0)
             chk "bundle stale artifact cannot clear the current withdrawal" (same (wsp.agent.load artifact) -10)
-            chk "bundle stale artifact refusal preserves all current bytes" (same (streq (wsp.agent.store nil) changed) 1)
+            chk "bundle stale artifact refusal preserves all current bytes" (same (str.eq (wsp.agent.store nil) changed) 1)
             chk "bundle stale artifact refusal preserves the fallen consumer" (same (wsp.agent.standing target) 0)
             wsp.agent.reset nil
             chk "bundle withdrawn evidence admits in a fresh receiver" (same (wsp.agent.load changed) 1)
-            chk "bundle withdrawn evidence round trip preserves exact bytes" (same (streq (wsp.agent.store nil) changed) 1)
-            chk "bundle withdrawn evidence preserves record count" (same (wsp.agent.nrecords nil) nr)
+            chk "bundle withdrawn evidence round trip preserves exact bytes" (same (str.eq (wsp.agent.store nil) changed) 1)
+            chk "bundle withdrawn evidence preserves record count" (same (wsp.agent.node.records nil) nr)
             identical = 1
-            r = 1
-            more tuple =
-                identical,r = tuple
-                le r nr
-            advance tuple =
-                identical,r = tuple
-                identical = bool.elim (identical,0,differ (wsp.agent.standing r) (withdrawn r))
-                r = r + 1
-                (identical,r)
-            identical,r = (identical,r) :: iterate more advance
+            scan identical r =
+                identical = if (differ (wsp.agent.standing r) (withdrawn r)) 0 identical
+                identical
+            identical = range 1 nr :: fold identical scan
             chk "bundle withdrawn evidence preserves every standing verdict" (same identical 1)
             chk "bundle withdrawn occurrence remains withdrawn after reload" (same (wsp.agent.standing target) 0)
             line = "bundle vector: "
@@ -207,21 +169,14 @@ run:i64 =
             line = appv line (digits bc.bad)
             line = appv line " FAIL"
             print line
-            after u:unit =
-                print "FAIL"
-                1
-            accept u:unit =
+            rest u:unit =
                 print "PASS"
                 0
-            reject u:unit =
-                after nil
-            (bool.elim (reject,accept,same bc.bad 0)) nil
-        (bool.elim ((u:unit = after nil),(u:unit = 1),same target 0)) nil
-    accept u:unit =
-        print ("bundle consumer refuses the artifact: " .. wsp.agent.refusal nil)
-        1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,differ admitted 1)) nil
+            follow u:unit =
+                print "FAIL"
+                1
+            if (same bc.bad 0) (rest nil) (follow nil)
+        if (same target 0) 1 (other nil)
+    if (differ admitted 1) (branch nil) (then nil)
 
 os.exit (run nil)

@@ -1,20 +1,18 @@
 count = items nil
 check label:str condition:bool :: i64 =
-    after u:unit =
+    branch u:unit =
+        count.pass = count.pass + 1
+        1
+    then u:unit =
         print ("FAIL " .. label)
         count.fail = count.fail + 1
         0
-    accept u:unit =
-        count.pass = count.pass + 1
-        1
-    reject u:unit =
-        after nil
-    (bool.elim (reject,accept,condition)) nil
+    if condition (branch nil) (then nil)
 
 appv a:str b:str :: str = a .. b
 
 digits v:i64 :: str =
-    after u:unit =
+    branch u:unit =
         out = ""
         n = v
         keep state =
@@ -27,12 +25,10 @@ digits v:i64 :: str =
             (out,n)
         out,n = (out,n) :: iterate keep step
         out
-    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
+    if (same v 0) "0" (branch nil)
 
-itext v:i64 :: str =
-    after u:unit =
-        digits v
-    (bool.elim ((u:unit = after nil),(u:unit = appv "-" (digits (0 - v))),v < 0)) nil
+int.text v:i64 :: str =
+    if (v < 0) (appv "-" (digits (0 - v))) (digits v)
 
 join a:str b:str :: str = appv (appv a ",") b
 
@@ -42,31 +38,31 @@ verify:i64 =
     wsp.agent.init nil
     anchor = wsp.numeric.lit 0 0 "" "0"
     delta = wsp.numeric.lit 0 0 "" "1"
-    premise = wsp.numeric.premiseover "merge occurrence" delta
-    left = wsp.numeric.premiseover "merge selection left" anchor
-    right = wsp.numeric.premiseover "merge selection right" anchor
+    premise = wsp.numeric.premise.over "merge occurrence" delta
+    left = wsp.numeric.premise.over "merge selection left" anchor
+    right = wsp.numeric.premise.over "merge selection right" anchor
     a = wsp.numeric.event anchor delta premise
     b = wsp.numeric.event anchor delta premise
     c = wsp.numeric.event anchor delta premise
-    ra = wsp.numeric.revision anchor (itext a) left
-    rb = wsp.numeric.revision anchor (join (itext a) (itext b)) right
-    rc = wsp.numeric.revision anchor (itext c) ""
+    ra = wsp.numeric.revision anchor (int.text a) left
+    rb = wsp.numeric.revision anchor (join (int.text a) (int.text b)) right
+    rc = wsp.numeric.revision anchor (int.text c) ""
     merged = wsp.numeric.merge ra rb
     check "shared occurrence contributes once" (same (wsp.numeric.members merged) 2)
-    check "equal independent occurrences remain distinct" (same (wsp.numeric.livecount merged) 2)
-    check "left selection retained" (same (wsp.numeric.supporthas (wsp.numeric.total merged) left) 1)
-    check "right selection retained" (same (wsp.numeric.supporthas (wsp.numeric.total merged) right) 1)
-    check "event support retained" (same (wsp.numeric.supporthas (wsp.numeric.total merged) premise) 1)
+    check "equal independent occurrences remain distinct" (same (wsp.numeric.live.count merged) 2)
+    check "left selection retained" (same (wsp.numeric.support.has (wsp.numeric.total merged) left) 1)
+    check "right selection retained" (same (wsp.numeric.support.has (wsp.numeric.total merged) right) 1)
+    check "event support retained" (same (wsp.numeric.support.has (wsp.numeric.total merged) premise) 1)
     check "commutative event inventory" (same (wsp.numeric.equivalent merged (wsp.numeric.merge rb ra)) 1)
     check "idempotent event inventory" (same (wsp.numeric.equivalent merged (wsp.numeric.merge merged merged)) 1)
     ab = wsp.numeric.merge (wsp.numeric.merge ra rb) rc
     ba = wsp.numeric.merge ra (wsp.numeric.merge rb rc)
     check "associative event inventory" (same (wsp.numeric.equivalent ab ba) 1)
     check "all independent occurrences retained" (same (wsp.numeric.members ab) 3)
-    extended = wsp.numeric.extend ra (join (itext a) (itext c)) right
+    extended = wsp.numeric.extend ra (join (int.text a) (int.text c)) right
     check "extension keeps original membership" (same (wsp.numeric.members extended) 2)
-    check "extension keeps original selection" (same (wsp.numeric.supporthas (wsp.numeric.total extended) left) 1)
-    check "extension adds new selection" (same (wsp.numeric.supporthas (wsp.numeric.total extended) right) 1)
+    check "extension keeps original selection" (same (wsp.numeric.support.has (wsp.numeric.total extended) left) 1)
+    check "extension adds new selection" (same (wsp.numeric.support.has (wsp.numeric.total extended) right) 1)
     check "invalid revision refuses" (same (wsp.numeric.merge 0 ra) -12)
     check "invalid extension refuses" (same (wsp.numeric.extend 0 "" "") -12)
     alien = wsp.numeric.lit 0 0 "" "0"
@@ -78,8 +74,8 @@ verify:i64 =
     rounded = wsp.numeric.lit 3 0 "" "16777216"
     first = wsp.numeric.event rounded delta premise
     second = wsp.numeric.event rounded delta premise
-    rf = wsp.numeric.revision rounded (itext first) left
-    rs = wsp.numeric.revision rounded (itext second) right
+    rf = wsp.numeric.revision rounded (int.text first) left
+    rs = wsp.numeric.revision rounded (int.text second) right
     combined = wsp.numeric.merge rf rs
     expected = wsp.numeric.lit 3 0 "" "16777218"
     check "float merge retains exact addition before observation" (same (wsp.numeric.numeric (wsp.numeric.observe combined) expected) 1)
@@ -88,8 +84,8 @@ verify:i64 =
     wsp.agent.withdraw premise
     history = wsp.numeric.merge ra rb
     check "withdrawal keeps historical inventory" (same (wsp.numeric.members history) 2)
-    check "withdrawal excludes both occurrences" (same (wsp.numeric.livecount history) 0)
-    check "withdrawn event can remain fixed candidate" (wsp.numeric.extend ra (itext b) "" > 0)
+    check "withdrawal excludes both occurrences" (same (wsp.numeric.live.count history) 0)
+    check "withdrawn event can remain fixed candidate" (wsp.numeric.extend ra (int.text b) "" > 0)
     wsp.agent.withdraw left
     check "selection cannot be erased by merge" (same (wsp.numeric.merge ra rb) -17)
     check "selection cannot be erased by extension" (same (wsp.numeric.extend ra "" "") -17)
@@ -97,7 +93,7 @@ verify:i64 =
     check "other selection remains independent" (wsp.numeric.total rb > 0)
     wsp.agent.reset nil
     check "unresolved selection remains unknown" (same (wsp.numeric.merge rb rb) -12)
-    print (appv (appv (appv "merge passes " (itext count.pass)) " failures ") (itext count.fail))
+    print (appv (appv (appv "merge passes " (int.text count.pass)) " failures ") (int.text count.fail))
     count.fail
 
 verify nil
