@@ -33,38 +33,30 @@
 state = entries (("fails",0),("seq",0),("off",0))
 cur = items nil
 pay = items nil
-expect (cond:bool,label:str) :: i64 =
-    conta u:unit =
+expect cond:bool label:str :: i64 =
+    after u:unit =
         state.fails = state.fails + 1
         print ("FAIL " .. label)
         1
-    yesb u:unit =
-        1
-    noc u:unit =
-        conta nil
-    (bool.elim (noc,yesb,cond)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 1),cond)) nil
 
 digits v:i64 :: str =
-    contd u:unit =
+    after u:unit =
         s = ""
         n = v
-        itere (d,s,n) =
-            stepf u:unit =
-                d = n % 10
-                s = (d:char) .. s
-                n = n / 10
-                itere (d,s,n)
-            doneg u:unit =
-                (d,s,n)
-            (bool.elim (doneg,stepf,n > 0)) nil
-        d,s,n = itere (d,s,n)
+        keep state =
+            s,n = state
+            n > 0
+        step state =
+            s,n = state
+            d = n % 10
+            s = (d:char) .. s
+            n = n / 10
+            (s,n)
+        s,n = (s,n) :: iterate keep step
         s
         # A fresh case: an empty event list.
-    yesh u:unit =
-        "0"
-    noi u:unit =
-        contd nil
-    (bool.elim (noi,yesh,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
 fresh:i64 =
     state.off = cur:len
@@ -74,18 +66,18 @@ fresh:i64 =
     # publish for the fixed-form case).
 
 mk delta:i64 :: i64 =
-    r = wsp.agent.begin (7,0,0,0)
+    r = wsp.agent.begin 7 0 0 0
     cur ((cur:len) + 1) = r
     pay r = delta
     r
 
 fin r:i64 :: i64 =
     state.seq = state.seq + 1
-    wsp.agent.seal (r,"retract-1",compiler.digest.sha256 ("retract battery event " .. digits state.seq))
+    wsp.agent.seal r "retract-1" (compiler.digest.sha.full ("retract battery event " .. digits state.seq))
     1
 
-publish (r:i64,outd:str) :: i64 =
-    wsp.agent.seal (r,"retract-1",outd)
+publish r:i64 outd:str :: i64 =
+    wsp.agent.seal r "retract-1" outd
     1
     # The resolution fold: sum the payloads of the events in the
     # current case that stand.
@@ -93,23 +85,16 @@ publish (r:i64,outd:str) :: i64 =
 resolve:i64 =
     s = 0
     i = state.off + 1
-    iterj (r,s,i) =
-        stepk u:unit =
-            r = cur i
-            brancho u:unit =
-                yesm u:unit =
-                    s = s + pay r
-                    s
-                non u:unit =
-                    s
-                (bool.elim (non,yesm,same (wsp.agent.stands r,1))) nil
-            s = brancho nil
-            i = i + 1
-            iterj (r,s,i)
-        donel u:unit =
-            (r,s,i)
-        (bool.elim (donel,stepk,le i cur:len)) nil
-    r,s,i = iterj (r,s,i)
+    keep state =
+        s,i = state
+        le i cur:len
+    step state =
+        s,i = state
+        r = cur i
+        s = bool.elim (s,s + pay r,same (wsp.agent.stands r) 1)
+        i = i + 1
+        (s,i)
+    s,i = (s,i) :: iterate keep step
     s
     # ── A one-tensor binary32 model file (for R16) ────────────────
 
@@ -118,112 +103,94 @@ fput v:i64 :: i64 =
     fb.bytes ((fb.bytes:len) + 1) = v & 255
     1
 
-fw16 v:i64 :: i64 =
+fw.hex v:i64 :: i64 =
     fput v
     fput (v >> 8)
     1
 
-fw32 v:i64 :: i64 =
-    fw16 v
-    fw16 (v >> 16)
+fw.half v:i64 :: i64 =
+    fw.hex v
+    fw.hex (v >> 16)
     1
 
-fw64 v:i64 :: i64 =
-    fw32 v
-    fw32 ((v >> 32) & 4294967295)
+fw.wide v:i64 :: i64 =
+    fw.half v
+    fw.half ((v >> 32) & 4294967295)
     1
 
 fwtext s:str :: i64 =
-    fw64 s:len
+    fw.wide s:len
     i = 1
-    iterp i =
-        stepq u:unit =
-            fput (s:byte i)
-            i = i + 1
-            iterp i
-        doner u:unit =
-            i
-        (bool.elim (doner,stepq,le i s:len)) nil
-    i = iterp i
+    step i =
+        fput (s:byte i)
+        i = i + 1
+        i
+    i = i :: iterate (i = le i s:len) step
     1
 
 fpack:str =
     out = items nil
-    seqv = fb.bytes
-    iters idxw =
-        stept u:unit =
-            b = seqv idxw
-            out ((out:len) + 1) = b:char
-            idxw = idxw + 1
-            iters idxw
-        doneu u:unit =
-            nil
-        (bool.elim (doneu,stept,le idxw seqv:len)) nil
-    iters 1
+    step b =
+        out ((out:len) + 1) = b:char
+        out
+    fb.bytes :: each step
     s = out:concat
     fb.bytes = items nil
     s
 
 fpad:i64 =
-    iterx u:unit =
-        stepy u:unit =
-            fput 0
-            iterx nil
-        donez u:unit =
-            nil
-        (bool.elim (donez,stepy,differ ((fb.bytes:len) % 32,0))) nil
-    iterx nil
+    nil :: iterate (u:unit = differ ((fb.bytes:len) % 32) 0) (u:unit = fput 0)
     1
 
 fmeta:i64 =
     fwtext "general.architecture"
-    fw32 8
+    fw.half 8
     fwtext "retract"
     fwtext "tokenizer.ggml.tokens"
-    fw32 9
-    fw32 8
-    fw64 0
+    fw.half 9
+    fw.half 8
+    fw.wide 0
     1
     # One tensor named "w", shape (1), binary32, holding the value
     # whose word is given.
 
-file1 word:i64 :: str =
-    fw32 1179993927
-    fw32 3
-    fw64 1
-    fw64 2
+file.one word:i64 :: str =
+    fw.half 1179993927
+    fw.half 3
+    fw.wide 1
+    fw.wide 2
     fmeta nil
     fwtext "w"
-    fw32 1
-    fw64 1
-    fw32 0
-    fw64 0
+    fw.half 1
+    fw.wide 1
+    fw.half 0
+    fw.wide 0
     fpad nil
-    fw32 word
+    fw.half word
     fpack nil
 
-main:i64 =
+run:i64 =
     wsp.agent.init nil
     # ── R14: independent adds ────────────────────────────────
     # Two updates founded on the same base but citing only
     # their own premises. Withdrawing one premise disables
     # exactly its own update; the other stands.
     fresh nil
-    p14 = wsp.agent.premise ("retract battery fourteen first",1)
-    q14 = wsp.agent.premise ("retract battery fourteen second",1)
-    e14a = mk 1
-    wsp.agent.citeadd (e14a,p14,2,0)
-    fin e14a
-    e14b = mk 10
-    wsp.agent.citeadd (e14b,q14,2,0)
-    fin e14b
-    expect (same (resolve nil,11),"r14 both updates apply")
-    expect (same (wsp.agent.withdraw p14,1),"r14 withdraw first")
-    expect (same (wsp.agent.stands e14a,0),"r14 own update falls")
-    expect (same (wsp.agent.stands e14b,1),"r14 other update stands")
-    expect (same (resolve nil,10),"r14 resolution keeps the other")
-    expect (same (wsp.agent.withdraw q14,1),"r14 withdraw second")
-    expect (same (resolve nil,0),"r14 resolution empties")
+    fourteen = wsp.agent.premise "retract battery fourteen first" 1
+    q = wsp.agent.premise "retract battery fourteen second" 1
+    a = mk 1
+    wsp.agent.citeadd a fourteen 2 0
+    fin a
+    b = mk 10
+    wsp.agent.citeadd b q 2 0
+    fin b
+    expect (same (resolve nil) 11) "r14 both updates apply"
+    expect (same (wsp.agent.withdraw fourteen) 1) "r14 withdraw first"
+    expect (same (wsp.agent.stands a) 0) "r14 own update falls"
+    expect (same (wsp.agent.stands b) 1) "r14 other update stands"
+    expect (same (resolve nil) 10) "r14 resolution keeps the other"
+    expect (same (wsp.agent.withdraw q) 1) "r14 withdraw second"
+    expect (same (resolve nil) 0) "r14 resolution empties"
     # ── R15: the basis event is invalidated ──────────────────
     # Scaled by two so integers carry the chapter's halves:
     # root 4 (chapter 2), first event -2 (chapter -1), second
@@ -231,162 +198,162 @@ main:i64 =
     # first event's record as its basis. Withdrawing the basis
     # premise disables both events; the root remains.
     fresh nil
-    p15 = wsp.agent.premise ("retract battery fifteen basis",1)
-    q15 = wsp.agent.premise ("retract battery fifteen second",1)
-    e15a = mk -2
-    wsp.agent.citeadd (e15a,p15,2,0)
-    fin e15a
-    e15b = mk -1
-    wsp.agent.citeadd (e15b,q15,2,0)
-    wsp.agent.citeadd (e15b,wsp.agent.recid e15a,3,0)
-    fin e15b
-    expect (same (4 + resolve nil,1),"r15 resolved value is one half")
-    expect (same (wsp.agent.withdraw p15,1),"r15 withdraw basis")
-    expect (same (wsp.agent.stands e15a,0),"r15 basis event falls")
-    expect (same (wsp.agent.stands e15b,0),"r15 dependent falls")
-    expect (same (4 + resolve nil,4),"r15 resolution returns the root")
+    fifteen = wsp.agent.premise "retract battery fifteen basis" 1
+    first = wsp.agent.premise "retract battery fifteen second" 1
+    e = mk -2
+    wsp.agent.citeadd e fifteen 2 0
+    fin e
+    second = mk -1
+    wsp.agent.citeadd second first 2 0
+    wsp.agent.citeadd second (wsp.agent.recid e) 3 0
+    fin second
+    expect (same (4 + resolve nil) 1) "r15 resolved value is one half"
+    expect (same (wsp.agent.withdraw fifteen) 1) "r15 withdraw basis"
+    expect (same (wsp.agent.stands e) 0) "r15 basis event falls"
+    expect (same (wsp.agent.stands second) 0) "r15 dependent falls"
+    expect (same (4 + resolve nil) 4) "r15 resolution returns the root"
     # ── R17: one event, two consumers ────────────────────────
     # Both consumers cite the shared event's record. Retracting
     # the event disables both consumers.
     fresh nil
-    p17 = wsp.agent.premise ("retract battery seventeen shared",1)
-    e17 = mk 1
-    wsp.agent.citeadd (e17,p17,2,0)
-    fin e17
-    c17a = mk 0
-    wsp.agent.citeadd (c17a,wsp.agent.recid e17,3,0)
-    fin c17a
-    c17b = mk 0
-    wsp.agent.citeadd (c17b,wsp.agent.recid e17,3,0)
-    fin c17b
-    expect (same (wsp.agent.stands c17a,1),"r17 first consumer stands")
-    expect (same (wsp.agent.stands c17b,1),"r17 second consumer stands")
-    expect (same (wsp.agent.stands c17a + wsp.agent.stands c17b,2),"r17 both consumers use the event")
-    expect (same (wsp.agent.withdraw p17,1),"r17 withdraw premise")
-    expect (same (wsp.agent.stands e17,0),"r17 shared event falls")
-    expect (same (wsp.agent.stands c17a,0),"r17 first consumer falls")
-    expect (same (wsp.agent.stands c17b,0),"r17 second consumer falls")
+    seventeen = wsp.agent.premise "retract battery seventeen shared" 1
+    third = mk 1
+    wsp.agent.citeadd third seventeen 2 0
+    fin third
+    c = mk 0
+    wsp.agent.citeadd c (wsp.agent.recid third) 3 0
+    fin c
+    fourth = mk 0
+    wsp.agent.citeadd fourth (wsp.agent.recid third) 3 0
+    fin fourth
+    expect (same (wsp.agent.stands c) 1) "r17 first consumer stands"
+    expect (same (wsp.agent.stands fourth) 1) "r17 second consumer stands"
+    expect (same (wsp.agent.stands c + wsp.agent.stands fourth) 2) "r17 both consumers use the event"
+    expect (same (wsp.agent.withdraw seventeen) 1) "r17 withdraw premise"
+    expect (same (wsp.agent.stands third) 0) "r17 shared event falls"
+    expect (same (wsp.agent.stands c) 0) "r17 first consumer falls"
+    expect (same (wsp.agent.stands fourth) 0) "r17 second consumer falls"
     # ── R18, event arm: equal payloads, distinct events ──────
     # Two events with the same payload under different
     # premises. Retracting one premise leaves the other event
     # standing; the events are distinct records.
     fresh nil
-    p18 = wsp.agent.premise ("retract battery eighteen first",1)
-    q18 = wsp.agent.premise ("retract battery eighteen second",1)
-    e18a = mk 1
-    wsp.agent.citeadd (e18a,p18,2,0)
-    fin e18a
-    e18b = mk 1
-    wsp.agent.citeadd (e18b,q18,2,0)
-    fin e18b
-    expect (differ (wsp.agent.recid e18a,wsp.agent.recid e18b),"r18 equal payloads are distinct events")
-    expect (same (resolve nil,2),"r18 both events apply")
-    expect (same (wsp.agent.withdraw p18,1),"r18 withdraw first")
-    expect (same (wsp.agent.stands e18b,1),"r18 other event stands")
-    expect (same (resolve nil,1),"r18 resolution keeps one")
+    eighteen = wsp.agent.premise "retract battery eighteen first" 1
+    fifth = wsp.agent.premise "retract battery eighteen second" 1
+    sixth = mk 1
+    wsp.agent.citeadd sixth eighteen 2 0
+    fin sixth
+    seventh = mk 1
+    wsp.agent.citeadd seventh fifth 2 0
+    fin seventh
+    expect (differ (wsp.agent.recid sixth) (wsp.agent.recid seventh)) "r18 equal payloads are distinct events"
+    expect (same (resolve nil) 2) "r18 both events apply"
+    expect (same (wsp.agent.withdraw eighteen) 1) "r18 withdraw first"
+    expect (same (wsp.agent.stands seventh) 1) "r18 other event stands"
+    expect (same (resolve nil) 1) "r18 resolution keeps one"
     # ── R19: the stale alias ─────────────────────────────────
     # A version whose premise is withdrawn: its frozen values
     # still read (the historical view), current use rejects it
     # (a record citing it does not stand).
-    fs19 = wsp.agent.file (9,8,0,0,0,0,2,2,0,"spare")
-    h19 = wsp.agent.seatfile (3,fs19,"",2,0)
-    expect (h19 > 0,"r19 seating admitted")
-    wsp.agent.setvals (h19,9,8,0,0,0,0,2)
+    nineteen = wsp.agent.file 9 8 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seatfile 3 nineteen "" 2 0
+    expect (h > 0) "r19 seating admitted"
+    wsp.agent.setvals h 9 8 0 0 0 0 2
     fresh nil
-    p19 = wsp.agent.premise ("retract battery nineteen version",1)
-    v19 = mk 0
-    wsp.agent.citeadd (v19,p19,2,0)
-    wsp.agent.citeadd (v19,wsp.agent.sdigest h19,4,0)
-    fin v19
-    expect (same (wsp.agent.stands v19,1),"r19 version stands")
-    expect (same (wsp.agent.withdraw p19,1),"r19 withdraw premise")
-    expect (same (wsp.agent.stands v19,0),"r19 version falls")
-    expect (same (wsp.agent.get (h19,0),9),"r19 history reads first")
-    expect (same (wsp.agent.get (h19,1),8),"r19 history reads second")
-    u19 = mk 0
-    wsp.agent.citeadd (u19,wsp.agent.recid v19,3,0)
-    fin u19
-    expect (same (wsp.agent.stands u19,0),"r19 current use of the stale version rejects")
+    p = wsp.agent.premise "retract battery nineteen version" 1
+    v = mk 0
+    wsp.agent.citeadd v p 2 0
+    wsp.agent.citeadd v (wsp.agent.sdigest h) 4 0
+    fin v
+    expect (same (wsp.agent.stands v) 1) "r19 version stands"
+    expect (same (wsp.agent.withdraw p) 1) "r19 withdraw premise"
+    expect (same (wsp.agent.stands v) 0) "r19 version falls"
+    expect (same (wsp.agent.get h 0) 9) "r19 history reads first"
+    expect (same (wsp.agent.get h 1) 8) "r19 history reads second"
+    u = mk 0
+    wsp.agent.citeadd u (wsp.agent.recid v) 3 0
+    fin u
+    expect (same (wsp.agent.stands u) 0) "r19 current use of the stale version rejects"
     # ── R20: a zero-valued event changes the trace ───────────
     # The zero event contributes no value. A later event cites
     # its version, so withdrawing the zero event disables the
     # later event even though no coefficient changed.
     fresh nil
-    p20 = wsp.agent.premise ("retract battery twenty zero",1)
-    q20 = wsp.agent.premise ("retract battery twenty control",1)
-    z20 = mk 0
-    wsp.agent.citeadd (z20,p20,2,0)
-    fin z20
-    a20 = mk 5
-    wsp.agent.citeadd (a20,wsp.agent.recid z20,3,0)
-    fin a20
-    c20 = mk 5
-    wsp.agent.citeadd (c20,q20,2,0)
-    fin c20
-    expect (same (resolve nil,10),"r20 resolution before withdrawal")
-    expect (same (wsp.agent.withdraw p20,1),"r20 withdraw zero event")
-    expect (same (wsp.agent.stands z20,0),"r20 zero event falls")
-    expect (same (wsp.agent.stands a20,0),"r20 later event disabled")
-    expect (same (wsp.agent.stands c20,1),"r20 control stands")
-    expect (same (resolve nil,5),"r20 resolution keeps the control")
+    twenty = wsp.agent.premise "retract battery twenty zero" 1
+    eighth = wsp.agent.premise "retract battery twenty control" 1
+    z = mk 0
+    wsp.agent.citeadd z twenty 2 0
+    fin z
+    ninth = mk 5
+    wsp.agent.citeadd ninth (wsp.agent.recid z) 3 0
+    fin ninth
+    tenth = mk 5
+    wsp.agent.citeadd tenth eighth 2 0
+    fin tenth
+    expect (same (resolve nil) 10) "r20 resolution before withdrawal"
+    expect (same (wsp.agent.withdraw twenty) 1) "r20 withdraw zero event"
+    expect (same (wsp.agent.stands z) 0) "r20 zero event falls"
+    expect (same (wsp.agent.stands ninth) 0) "r20 later event disabled"
+    expect (same (wsp.agent.stands tenth) 1) "r20 control stands"
+    expect (same (resolve nil) 5) "r20 resolution keeps the control"
     # ── R21: a learned condition controls an event ───────────
     # The event's payload is constant; its condition is itself
     # a learned premise. Withdrawing the condition disables
     # the event.
     fresh nil
-    c21 = wsp.agent.premise ("retract battery twentyone condition",2)
-    e21 = mk 7
-    wsp.agent.citeadd (e21,c21,2,0)
-    fin e21
-    expect (same (resolve nil,7),"r21 event applies under its condition")
-    expect (same (wsp.agent.withdraw c21,1),"r21 withdraw condition")
-    expect (same (wsp.agent.stands e21,0),"r21 event disabled")
-    expect (same (resolve nil,0),"r21 resolution empties")
+    alpha = wsp.agent.premise "retract battery twentyone condition" 2
+    prior = mk 7
+    wsp.agent.citeadd prior alpha 2 0
+    fin prior
+    expect (same (resolve nil) 7) "r21 event applies under its condition"
+    expect (same (wsp.agent.withdraw alpha) 1) "r21 withdraw condition"
+    expect (same (wsp.agent.stands prior) 0) "r21 event disabled"
+    expect (same (resolve nil) 0) "r21 resolution empties"
     # ── R11: the cone admits no depth bound ──────────────────
     # A twelve-deep citation chain over one premise.
     # Withdrawing the premise must retract the twelfth record.
     # At the base pin the cone stops at depth ten and this case
     # is red; it is green only with the bound removed.
     fresh nil
-    p11 = wsp.agent.premise ("retract battery eleven root",1)
+    eleven = wsp.agent.premise "retract battery eleven root" 1
     prev = mk 0
-    wsp.agent.citeadd (prev,p11,2,0)
+    wsp.agent.citeadd prev eleven 2 0
     fin prev
     k = 2
-    iteraa (nx,prev,k) =
-        stepab u:unit =
-            nx = mk 0
-            wsp.agent.citeadd (nx,wsp.agent.recid prev,3,0)
-            fin nx
-            prev = nx
-            k = k + 1
-            iteraa (nx,prev,k)
-        doneac u:unit =
-            (nx,prev,k)
-        (bool.elim (doneac,stepab,le k 12)) nil
-    nx,prev,k = iteraa (nx,prev,k)
-    expect (same (wsp.agent.stands prev,1),"r11 chain stands whole")
-    expect (same (wsp.agent.withdraw p11,1),"r11 withdraw root")
-    expect (same (wsp.agent.stands prev,0),"r11 the twelfth record falls with the root")
+    keep state =
+        prev,k = state
+        le k 12
+    step state =
+        prev,k = state
+        nx = mk 0
+        wsp.agent.citeadd nx (wsp.agent.recid prev) 3 0
+        fin nx
+        prev = nx
+        k = k + 1
+        (prev,k)
+    prev,k = (prev,k) :: iterate keep step
+    expect (same (wsp.agent.stands prev) 1) "r11 chain stands whole"
+    expect (same (wsp.agent.withdraw eleven) 1) "r11 withdraw root"
+    expect (same (wsp.agent.stands prev) 0) "r11 the twelfth record falls with the root"
     # ── R23: identity is the provenance form ─────────────────
     # Two records with identical form (same rule, same output,
     # same citations) are the same event record: graph union
     # deduplicates the repeat. A record differing only in its
     # output is a different event.
     fresh nil
-    p23 = wsp.agent.premise ("retract battery twentythree premise",1)
-    out23 = compiler.digest.sha256 "retract battery twentythree payload"
-    a23 = mk 0
-    wsp.agent.citeadd (a23,p23,2,0)
-    publish (a23,out23)
-    b23 = mk 0
-    wsp.agent.citeadd (b23,p23,2,0)
-    publish (b23,out23)
-    expect (same (wsp.agent.recid a23,wsp.agent.recid b23),"r23 identical form is the same event")
-    d23 = mk 0
-    wsp.agent.citeadd (d23,p23,2,0)
-    publish (d23,compiler.digest.sha256 "retract battery twentythree other payload")
-    expect (differ (wsp.agent.recid d23,wsp.agent.recid a23),"r23 a different output is a different event")
+    gamma = wsp.agent.premise "retract battery twentythree premise" 1
+    out = compiler.digest.sha.full "retract battery twentythree payload"
+    next = mk 0
+    wsp.agent.citeadd next gamma 2 0
+    publish next out
+    other = mk 0
+    wsp.agent.citeadd other gamma 2 0
+    publish other out
+    expect (same (wsp.agent.recid next) (wsp.agent.recid other)) "r23 identical form is the same event"
+    d = mk 0
+    wsp.agent.citeadd d gamma 2 0
+    publish d (compiler.digest.sha.full "retract battery twentythree other payload")
+    expect (differ (wsp.agent.recid d) (wsp.agent.recid next)) "r23 a different output is a different event"
     # ── R24: an old bundle in a world that withdrew ──────────
     # The bundle was recorded while both premises stood. It
     # loads whole in the receiving world (historical validity:
@@ -395,81 +362,67 @@ main:i64 =
     # independent record stands; an explicit re-derivation
     # under live premises produces the repaired result.
     fresh nil
-    p24 = wsp.agent.premise ("retract battery twentyfour fallen",1)
-    q24 = wsp.agent.premise ("retract battery twentyfour standing",1)
-    x24 = mk 3
-    wsp.agent.citeadd (x24,p24,2,0)
-    fin x24
-    y24 = mk 4
-    wsp.agent.citeadd (y24,q24,2,0)
-    fin y24
-    expect (same (resolve nil,7),"r24 resolution before the bundle")
+    delta = wsp.agent.premise "retract battery twentyfour fallen" 1
+    extra = wsp.agent.premise "retract battery twentyfour standing" 1
+    x = mk 3
+    wsp.agent.citeadd x delta 2 0
+    fin x
+    y = mk 4
+    wsp.agent.citeadd y extra 2 0
+    fin y
+    expect (same (resolve nil) 7) "r24 resolution before the bundle"
     bundle = wsp.agent.store nil
-    expect ((bundle:len) > 0,"r24 bundle written")
-    expect (same (wsp.agent.load bundle,1),"r24 bundle loads whole")
-    expect (same (wsp.agent.stands x24,1),"r24 history reproduces the first standing")
-    expect (same (wsp.agent.stands y24,1),"r24 history reproduces the second standing")
-    expect (same (wsp.agent.withdraw p24,1),"r24 receiving world withdraws the premise")
-    expect (same (wsp.agent.stands x24,0),"r24 current use rejects the dependent record")
-    expect (same (wsp.agent.stands y24,1),"r24 the independent record stands")
-    x24b = mk 3
-    wsp.agent.citeadd (x24b,q24,2,0)
-    fin x24b
-    expect (same (wsp.agent.stands x24b,1),"r24 repair stands")
-    expect (same (resolve nil,7),"r24 repaired resolution")
+    expect ((bundle:len) > 0) "r24 bundle written"
+    expect (same (wsp.agent.load bundle) 1) "r24 bundle loads whole"
+    expect (same (wsp.agent.stands x) 1) "r24 history reproduces the first standing"
+    expect (same (wsp.agent.stands y) 1) "r24 history reproduces the second standing"
+    expect (same (wsp.agent.withdraw delta) 1) "r24 receiving world withdraws the premise"
+    expect (same (wsp.agent.stands x) 0) "r24 current use rejects the dependent record"
+    expect (same (wsp.agent.stands y) 1) "r24 the independent record stands"
+    inner = mk 3
+    wsp.agent.citeadd inner extra 2 0
+    fin inner
+    expect (same (wsp.agent.stands inner) 1) "r24 repair stands"
+    expect (same (resolve nil) 7) "r24 repaired resolution"
     # ── R16: exact reconstruction at 2^53 ────────────────────
     # The learned version's value is the frozen seating whose
     # payload the learning event carried. Inverse arithmetic in
     # binary64 provably cannot recover the root
     # ((1 + 2^53) - 2^53 is 0, not 1); premise retraction
     # reconstructs and returns exactly 1.
-    fa = file1 1065353216
-    fb16 = file1 1509949440
-    expect (same (ml.space.seat fa,1),"r16 seat the root table")
-    va = ml.space.derive (1,"sixteen root")
-    expect (same (va,1.0),"r16 root value is one")
-    expect (same (ml.space.stands (1,"sixteen root"),1),"r16 root derivation stands")
+    fa = file.one 1065353216
+    fb = file.one 1509949440
+    expect (same (ml.space.seat fa) 1) "r16 seat the root table"
+    va = ml.space.derive 1 "sixteen root"
+    expect (same va 1.0) "r16 root value is one"
+    expect (same (ml.space.stands 1 "sixteen root") 1) "r16 root derivation stands"
     fresh nil
-    p16 = wsp.agent.premise ("retract battery sixteen premise",1)
-    e16 = mk 0
-    wsp.agent.citeadd (e16,p16,2,0)
-    fin e16
-    expect (same (ml.space.seat fb16,1),"r16 seat the learned table")
-    vb = ml.space.derive (1,"sixteen learned")
-    expect (same (vb,9007199254740992.0),"r16 learned value is 2^53")
-    got16 = va
-    branchaf u:unit =
-        yesad u:unit =
-            got16 = vb
-            got16
-        noae u:unit =
-            got16
-        (bool.elim (noae,yesad,same (wsp.agent.stands e16,1))) nil
-    got16 = branchaf nil
-    expect (same (got16,9007199254740992.0),"r16 standing resolution is the learned value")
+    hex = wsp.agent.premise "retract battery sixteen premise" 1
+    outer = mk 0
+    wsp.agent.citeadd outer hex 2 0
+    fin outer
+    expect (same (ml.space.seat fb) 1) "r16 seat the learned table"
+    vb = ml.space.derive 1 "sixteen learned"
+    expect (same vb 9007199254740992.0) "r16 learned value is 2^53"
+    got = va
+    got = bool.elim (got,vb,same (wsp.agent.stands outer) 1)
+    expect (same got 9007199254740992.0) "r16 standing resolution is the learned value"
     sub = (va + vb) - vb
-    expect (same (sub,0.0),"r16 subtraction loses the one")
-    expect (differ (sub,1.0),"r16 subtraction is not the root")
-    expect (same (wsp.agent.withdraw p16,1),"r16 withdraw premise")
-    expect (same (wsp.agent.stands e16,0),"r16 event falls")
-    got16 = va
-    branchai u:unit =
-        yesag u:unit =
-            got16 = vb
-            got16
-        noah u:unit =
-            got16
-        (bool.elim (noah,yesag,same (wsp.agent.stands e16,1))) nil
-    got16 = branchai nil
-    expect (same (got16,1.0),"r16 reconstruction returns exactly one")
-    contaj u:unit =
+    expect (same sub 0.0) "r16 subtraction loses the one"
+    expect (differ sub 1.0) "r16 subtraction is not the root"
+    expect (same (wsp.agent.withdraw hex) 1) "r16 withdraw premise"
+    expect (same (wsp.agent.stands outer) 0) "r16 event falls"
+    got = va
+    got = bool.elim (got,vb,same (wsp.agent.stands outer) 1)
+    expect (same got 1.0) "r16 reconstruction returns exactly one"
+    after u:unit =
         print "retract battery: PASS"
         0
-    yesak u:unit =
+    accept u:unit =
         print ("retract battery: FAIL " .. digits state.fails)
         1
-    noal u:unit =
-        contaj nil
-    (bool.elim (noal,yesak,state.fails > 0)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,state.fails > 0)) nil
 
-os.exit (main nil)
+os.exit (run nil)

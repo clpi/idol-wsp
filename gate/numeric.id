@@ -5,264 +5,244 @@
 # 9). Every check prints one line; the closing vector is
 # the verdict. Run by gate/numeric.sh.
 bc = items nil
-chk (label:str,cond:bool) :: i64 =
-    conta u:unit =
+chk label:str cond:bool :: i64 =
+    after u:unit =
         bc.bad = bc.bad + 1
         print ("FAIL: " .. label)
         0
-    yesb u:unit =
+    accept u:unit =
         bc.ok = bc.ok + 1
         print ("ok: " .. label)
         1
-    noc u:unit =
-        conta nil
-    (bool.elim (noc,yesb,cond)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,cond)) nil
 
-streq (a:str,b:str) :: i64 =
-    contd u:unit =
+streq a:str b:str :: i64 =
+    after u:unit =
         i = 1
-        itere i =
-            stepf u:unit =
-                conth u:unit =
+        walk i =
+            step u:unit =
+                after u:unit =
                     i = i + 1
-                    itere i
-                yesi u:unit =
-                    0
-                noj u:unit =
-                    conth nil
-                (bool.elim (noj,yesi,differ (a:byte i,b:byte i))) nil
-            doneg u:unit =
+                    walk i
+                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
+            done u:unit =
                 1
-            (bool.elim (doneg,stepf,le i a:len)) nil
-        itere i
-    yesk u:unit =
-        0
-    nol u:unit =
-        contd nil
-    (bool.elim (nol,yesk,differ (a:len,b:len))) nil
+            (bool.elim (done,step,le i a:len)) nil
+        walk i
+    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
 
 digits v:i64 :: str =
-    contm u:unit =
+    after u:unit =
         out = ""
         n = v
-        itern (out,n) =
-            stepo u:unit =
-                out = ("0123456789":sub ((n % 10) + 1,(n % 10) + 1)) .. out
-                n = n // 10
-                itern (out,n)
-            donep u:unit =
-                (out,n)
-            (bool.elim (donep,stepo,n > 0)) nil
-        out,n = itern (out,n)
+        keep state =
+            out,n = state
+            n > 0
+        step state =
+            out,n = state
+            out = ("0123456789":sub ((n % 10) + 1) ((n % 10) + 1)) .. out
+            n = n // 10
+            (out,n)
+        out,n = (out,n) :: iterate keep step
         out
-    yesq u:unit =
-        "0"
-    nor u:unit =
-        contm nil
-    (bool.elim (nor,yesq,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
 itext v:i64 :: str =
-    conts u:unit =
+    after u:unit =
         digits v
-    yest u:unit =
-        "-" .. digits (0 - v)
-    nou u:unit =
-        conts nil
-    (bool.elim (nou,yest,v < 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "-" .. digits (0 - v)),v < 0)) nil
 
-appv (a:str,v:str) :: str = a .. v
+appv a:str v:str :: str = a .. v
 
-eqrat (w:i64,i:i64,n:i64,d:i64) :: i64 =
-    r = wsp.numeric.at (w,i)
-    contv u:unit =
-        q = wsp.numeric.rat (n,d)
-        wsp.numeric.req (r,q)
-    yesw u:unit =
-        0
-    nox u:unit =
-        contv nil
-    (bool.elim (nox,yesw,r < 0)) nil
+eqrat w:i64 i:i64 n:i64 d:i64 :: i64 =
+    r = wsp.numeric.at w i
+    after u:unit =
+        q = wsp.numeric.rat n d
+        wsp.numeric.req r q
+    (bool.elim ((u:unit = after nil),(u:unit = 0),r < 0)) nil
 
-main:i64 =
+run:i64 =
     bc.ok = 0
     bc.bad = 0
     wsp.agent.init nil
     # E01: exact rational arithmetic (chapter 3.1, 3.3)
-    a = wsp.numeric.lit (0,0,"1","0.1")
-    b = wsp.numeric.lit (0,0,"1","0.2")
-    chk ("e01 literals construct",ge a 1)
-    chk ("e01 literal canonical form",same (eqrat (a,0,1,10),1))
-    c = wsp.numeric.add (a,b)
-    chk ("e01 sum constructs",ge c 1)
-    chk ("e01 0.1 + 0.2 is exactly 3/10",same (eqrat (c,0,3,10),1))
-    r = wsp.numeric.at (c,0)
-    chk ("e01 factored parts",same (wsp.numeric.rnumof r,3))
-    chk ("e01 factored denominator",same (wsp.numeric.rdenof r,5))
-    chk ("e01 factored shift",same (wsp.numeric.rshiftof r,-1))
-    chk ("e01 sum equals the 0.3 literal",same (wsp.numeric.numeric (c,wsp.numeric.lit (0,0,"1","0.3")),1))
+    a = wsp.numeric.lit 0 0 "1" "0.1"
+    b = wsp.numeric.lit 0 0 "1" "0.2"
+    chk "e01 literals construct" (ge a 1)
+    chk "e01 literal canonical form" (same (eqrat a 0 1 10) 1)
+    c = wsp.numeric.add a b
+    chk "e01 sum constructs" (ge c 1)
+    chk "e01 0.1 + 0.2 is exactly 3/10" (same (eqrat c 0 3 10) 1)
+    r = wsp.numeric.at c 0
+    chk "e01 factored parts" (same (wsp.numeric.rnumof r) 3)
+    chk "e01 factored denominator" (same (wsp.numeric.rdenof r) 5)
+    chk "e01 factored shift" (same (wsp.numeric.rshiftof r) -1)
+    chk "e01 sum equals the 0.3 literal" (same (wsp.numeric.numeric c (wsp.numeric.lit 0 0 "1" "0.3")) 1)
     # E02: F32 conversion rounds once (chapter 3.2, 4.2)
-    x = wsp.numeric.lit (0,0,"1","0.1")
-    f = wsp.numeric.cast (3,0,x)
-    chk ("e02 cast constructs",ge f 1)
-    chk ("e02 rounded value exact",same (eqrat (f,0,13421773,134217728),1))
-    chk ("e02 word pattern",same (wsp.numeric.wordof (f,0),1036831949))
-    chk ("e02 cast differs from the rational",same (wsp.numeric.numeric (f,x),0))
-    y = wsp.numeric.lit (3,0,"1","13421773/134217728")
-    chk ("e02 literal lands on the same grid point",same (wsp.numeric.numeric (f,y),1))
-    chk ("e02 digest is a function of the value",same (streq (wsp.numeric.digestof f,wsp.numeric.digestof y),1))
-    g = wsp.numeric.cast (4,0,x)
-    chk ("e02 f64 grid point exact",same (eqrat (g,0,3602879701896397,36028797018963968),1))
+    x = wsp.numeric.lit 0 0 "1" "0.1"
+    f = wsp.numeric.cast 3 0 x
+    chk "e02 cast constructs" (ge f 1)
+    chk "e02 rounded value exact" (same (eqrat f 0 13421773 134217728) 1)
+    chk "e02 word pattern" (same (wsp.numeric.wordof f 0) 1036831949)
+    chk "e02 cast differs from the rational" (same (wsp.numeric.numeric f x) 0)
+    y = wsp.numeric.lit 3 0 "1" "13421773/134217728"
+    chk "e02 literal lands on the same grid point" (same (wsp.numeric.numeric f y) 1)
+    chk "e02 digest is a function of the value" (same (streq (wsp.numeric.digestof f) (wsp.numeric.digestof y)) 1)
+    g = wsp.numeric.cast 4 0 x
+    chk "e02 f64 grid point exact" (same (eqrat g 0 3602879701896397 36028797018963968) 1)
     # E03: shape mismatch refuses (chapter 4.1)
-    a = wsp.numeric.lit (0,0,"2","1,2")
-    b = wsp.numeric.lit (0,0,"1,2","3,4")
-    chk ("e03 mismatched add refuses shape",same (wsp.numeric.add (a,b),-1))
-    chk ("e03 refusal named",same (streq (wsp.numeric.refusal nil,"shape"),1))
+    a = wsp.numeric.lit 0 0 "2" "1,2"
+    b = wsp.numeric.lit 0 0 "1,2" "3,4"
+    chk "e03 mismatched add refuses shape" (same (wsp.numeric.add a b) -1)
+    chk "e03 refusal named" (same (streq (wsp.numeric.refusal nil) "shape") 1)
     # E04: broadcast only by request (chapter 4.3)
-    a = wsp.numeric.lit (0,0,"3","10,20,30")
-    bcw = wsp.numeric.broadcast (a,"2,3","1")
-    chk ("e04 broadcast constructs",ge bcw 1)
-    chk ("e04 broadcast rank",same (wsp.numeric.rankof bcw,2))
-    chk ("e04 broadcast extent",same (wsp.numeric.dimof (bcw,0),2))
-    chk ("e04 broadcast extent two",same (wsp.numeric.dimof (bcw,1),3))
-    b2 = wsp.numeric.lit (0,0,"2,3","1,2,3,4,5,6")
-    s = wsp.numeric.add (bcw,b2)
-    chk ("e04 broadcast add constructs",ge s 1)
-    chk ("e04 cell 0",same (eqrat (s,0,11,1),1))
-    chk ("e04 cell 1",same (eqrat (s,1,22,1),1))
-    chk ("e04 cell 2",same (eqrat (s,2,33,1),1))
-    chk ("e04 cell 3",same (eqrat (s,3,14,1),1))
-    chk ("e04 cell 4",same (eqrat (s,4,25,1),1))
-    chk ("e04 cell 5",same (eqrat (s,5,36,1),1))
-    big = wsp.numeric.lit (0,0,"2,3","1,1,1,1,1,1")
-    chk ("e04 no implicit broadcast",same (wsp.numeric.add (big,a),-1))
+    a = wsp.numeric.lit 0 0 "3" "10,20,30"
+    bcw = wsp.numeric.broadcast a "2,3" "1"
+    chk "e04 broadcast constructs" (ge bcw 1)
+    chk "e04 broadcast rank" (same (wsp.numeric.rankof bcw) 2)
+    chk "e04 broadcast extent" (same (wsp.numeric.dimof bcw 0) 2)
+    chk "e04 broadcast extent two" (same (wsp.numeric.dimof bcw 1) 3)
+    two = wsp.numeric.lit 0 0 "2,3" "1,2,3,4,5,6"
+    s = wsp.numeric.add bcw two
+    chk "e04 broadcast add constructs" (ge s 1)
+    chk "e04 cell 0" (same (eqrat s 0 11 1) 1)
+    chk "e04 cell 1" (same (eqrat s 1 22 1) 1)
+    chk "e04 cell 2" (same (eqrat s 2 33 1) 1)
+    chk "e04 cell 3" (same (eqrat s 3 14 1) 1)
+    chk "e04 cell 4" (same (eqrat s 4 25 1) 1)
+    chk "e04 cell 5" (same (eqrat s 5 36 1) 1)
+    big = wsp.numeric.lit 0 0 "2,3" "1,1,1,1,1,1"
+    chk "e04 no implicit broadcast" (same (wsp.numeric.add big a) -1)
     # E05: contraction (chapter 4.4)
-    a = wsp.numeric.lit (0,0,"2,2","1,2,3,4")
-    bv = wsp.numeric.lit (0,0,"2","5,6")
-    c = wsp.numeric.contract (a,bv,"1","0")
-    chk ("e05 contraction constructs",ge c 1)
-    chk ("e05 result rank",same (wsp.numeric.rankof c,1))
-    chk ("e05 result extent",same (wsp.numeric.dimof (c,0),2))
-    chk ("e05 cell 0",same (eqrat (c,0,17,1),1))
-    chk ("e05 cell 1",same (eqrat (c,1,39,1),1))
-    a23 = wsp.numeric.lit (0,0,"2,3","1,2,3,4,5,6")
-    bm = wsp.numeric.lit (0,0,"3,2","7,8,9,10,11,12")
-    mm = wsp.numeric.contract (a23,bm,"1","0")
-    chk ("e05 matmul rank",same (wsp.numeric.rankof mm,2))
-    chk ("e05 matmul cell 0",same (eqrat (mm,0,58,1),1))
-    chk ("e05 matmul cell 1",same (eqrat (mm,1,64,1),1))
-    chk ("e05 matmul cell 2",same (eqrat (mm,2,139,1),1))
-    chk ("e05 matmul cell 3",same (eqrat (mm,3,154,1),1))
+    a = wsp.numeric.lit 0 0 "2,2" "1,2,3,4"
+    bv = wsp.numeric.lit 0 0 "2" "5,6"
+    c = wsp.numeric.contract a bv "1" "0"
+    chk "e05 contraction constructs" (ge c 1)
+    chk "e05 result rank" (same (wsp.numeric.rankof c) 1)
+    chk "e05 result extent" (same (wsp.numeric.dimof c 0) 2)
+    chk "e05 cell 0" (same (eqrat c 0 17 1) 1)
+    chk "e05 cell 1" (same (eqrat c 1 39 1) 1)
+    gamma = wsp.numeric.lit 0 0 "2,3" "1,2,3,4,5,6"
+    bm = wsp.numeric.lit 0 0 "3,2" "7,8,9,10,11,12"
+    mm = wsp.numeric.contract gamma bm "1" "0"
+    chk "e05 matmul rank" (same (wsp.numeric.rankof mm) 2)
+    chk "e05 matmul cell 0" (same (eqrat mm 0 58 1) 1)
+    chk "e05 matmul cell 1" (same (eqrat mm 1 64 1) 1)
+    chk "e05 matmul cell 2" (same (eqrat mm 2 139 1) 1)
+    chk "e05 matmul cell 3" (same (eqrat mm 3 154 1) 1)
     # E06: zero extents (chapter 4.1)
-    za = wsp.numeric.lit (0,0,"2,0","")
-    zb = wsp.numeric.lit (0,0,"0,3","")
-    chk ("e06 empty literals construct",ge za 1)
-    zc = wsp.numeric.contract (za,zb,"1","0")
-    chk ("e06 empty contraction constructs",ge zc 1)
-    chk ("e06 result rank",same (wsp.numeric.rankof zc,2))
-    chk ("e06 result extent",same (wsp.numeric.dimof (zc,0),2))
-    chk ("e06 result extent two",same (wsp.numeric.dimof (zc,1),3))
-    chk ("e06 result cardinality",same (wsp.numeric.cardof zc,6))
-    chk ("e06 cells are zero",same (eqrat (zc,0,0,1),1))
-    chk ("e06 last cell zero",same (eqrat (zc,5,0,1),1))
-    z3 = wsp.numeric.lit (0,0,"0,3","")
-    z4 = wsp.numeric.lit (0,0,"0,4","")
-    chk ("e06 zero extent mismatch refuses",same (wsp.numeric.add (z3,z4),-1))
+    za = wsp.numeric.lit 0 0 "2,0" ""
+    zb = wsp.numeric.lit 0 0 "0,3" ""
+    chk "e06 empty literals construct" (ge za 1)
+    zc = wsp.numeric.contract za zb "1" "0"
+    chk "e06 empty contraction constructs" (ge zc 1)
+    chk "e06 result rank" (same (wsp.numeric.rankof zc) 2)
+    chk "e06 result extent" (same (wsp.numeric.dimof zc 0) 2)
+    chk "e06 result extent two" (same (wsp.numeric.dimof zc 1) 3)
+    chk "e06 result cardinality" (same (wsp.numeric.cardof zc) 6)
+    chk "e06 cells are zero" (same (eqrat zc 0 0 1) 1)
+    chk "e06 last cell zero" (same (eqrat zc 5 0 1) 1)
+    three = wsp.numeric.lit 0 0 "0,3" ""
+    four = wsp.numeric.lit 0 0 "0,4" ""
+    chk "e06 zero extent mismatch refuses" (same (wsp.numeric.add three four) -1)
     # E07: read and replace (chapter 4.5)
-    a = wsp.numeric.lit (0,0,"2","1,2")
-    rd = wsp.numeric.read (a,"0")
-    chk ("e07 read constructs",ge rd 1)
-    chk ("e07 read is rank zero",same (wsp.numeric.rankof rd,0))
-    chk ("e07 read value",same (eqrat (rd,0,1,1),1))
-    nine = wsp.numeric.lit (0,0,"","9")
-    rp = wsp.numeric.replace (a,"0",nine)
-    chk ("e07 replace constructs",ge rp 1)
-    chk ("e07 replaced cell",same (eqrat (rp,0,9,1),1))
-    chk ("e07 untouched cell",same (eqrat (rp,1,2,1),1))
-    chk ("e07 original unchanged",same (eqrat (a,0,1,1),1))
-    chk ("e07 same is handle identity",same (wsp.numeric.same (a,rp),0))
-    chk ("e07 same reflexive",same (wsp.numeric.same (a,a),1))
-    chk ("e07 replaced differs numerically",same (wsp.numeric.numeric (a,rp),0))
-    chk ("e07 support count kept",same (wsp.numeric.supportcount rp,wsp.numeric.supportcount a))
+    a = wsp.numeric.lit 0 0 "2" "1,2"
+    rd = wsp.numeric.read a "0"
+    chk "e07 read constructs" (ge rd 1)
+    chk "e07 read is rank zero" (same (wsp.numeric.rankof rd) 0)
+    chk "e07 read value" (same (eqrat rd 0 1 1) 1)
+    nine = wsp.numeric.lit 0 0 "" "9"
+    rp = wsp.numeric.replace a "0" nine
+    chk "e07 replace constructs" (ge rp 1)
+    chk "e07 replaced cell" (same (eqrat rp 0 9 1) 1)
+    chk "e07 untouched cell" (same (eqrat rp 1 2 1) 1)
+    chk "e07 original unchanged" (same (eqrat a 0 1 1) 1)
+    chk "e07 same is handle identity" (same (wsp.numeric.same a rp) 0)
+    chk "e07 same reflexive" (same (wsp.numeric.same a a) 1)
+    chk "e07 replaced differs numerically" (same (wsp.numeric.numeric a rp) 0)
+    chk "e07 support count kept" (same (wsp.numeric.supportcount rp) (wsp.numeric.supportcount a))
     # E08: dtype discipline (chapter 3.2, 4.2)
-    q = wsp.numeric.lit (0,0,"1","0.5")
-    fw = wsp.numeric.lit (3,0,"1","0.5")
-    chk ("e08 mixed dtype refuses",same (wsp.numeric.add (q,fw),-2))
-    chk ("e08 refusal named dtype",same (streq (wsp.numeric.refusal nil,"dtype"),1))
-    chk ("e08 fractional to integral refuses",same (wsp.numeric.cast (1,8,q),-4))
-    chk ("e08 refusal named integral",same (streq (wsp.numeric.refusal nil,"integral"),1))
-    big = wsp.numeric.lit (1,8,"1","127")
-    one = wsp.numeric.lit (1,8,"1","1")
-    chk ("e08 overflow refuses range",same (wsp.numeric.add (big,one),-3))
-    chk ("e08 refusal named range",same (streq (wsp.numeric.refusal nil,"range"),1))
-    s42 = wsp.numeric.add (wsp.numeric.lit (1,8,"1","40"),wsp.numeric.lit (1,8,"1","2"))
-    chk ("e08 integral arithmetic in range",same (eqrat (s42,0,42,1),1))
-    chk ("e08 dtype kept",same (wsp.numeric.dtypeof s42,1))
-    chk ("e08 width kept",same (wsp.numeric.widthof s42,8))
+    q = wsp.numeric.lit 0 0 "1" "0.5"
+    fw = wsp.numeric.lit 3 0 "1" "0.5"
+    chk "e08 mixed dtype refuses" (same (wsp.numeric.add q fw) -2)
+    chk "e08 refusal named dtype" (same (streq (wsp.numeric.refusal nil) "dtype") 1)
+    chk "e08 fractional to integral refuses" (same (wsp.numeric.cast 1 8 q) -4)
+    chk "e08 refusal named integral" (same (streq (wsp.numeric.refusal nil) "integral") 1)
+    big = wsp.numeric.lit 1 8 "1" "127"
+    one = wsp.numeric.lit 1 8 "1" "1"
+    chk "e08 overflow refuses range" (same (wsp.numeric.add big one) -3)
+    chk "e08 refusal named range" (same (streq (wsp.numeric.refusal nil) "range") 1)
+    chi = wsp.numeric.add (wsp.numeric.lit 1 8 "1" "40") (wsp.numeric.lit 1 8 "1" "2")
+    chk "e08 integral arithmetic in range" (same (eqrat chi 0 42 1) 1)
+    chk "e08 dtype kept" (same (wsp.numeric.dtypeof chi) 1)
+    chk "e08 width kept" (same (wsp.numeric.widthof chi) 8)
     # E30 arms: rank zero and division by zero
-    sc = wsp.numeric.lit (0,0,"","5")
-    chk ("e30 scalar constructs",ge sc 1)
-    chk ("e30 scalar rank",same (wsp.numeric.rankof sc,0))
-    chk ("e30 scalar cardinality",same (wsp.numeric.cardof sc,1))
-    chk ("e30 scalar value",same (eqrat (sc,0,5,1),1))
-    chk ("e30 scalar needs one value",same (wsp.numeric.lit (0,0,"",""),-6))
-    chk ("e30 refusal named count",same (streq (wsp.numeric.refusal nil,"count"),1))
-    o = wsp.numeric.lit (0,0,"1","1")
-    zw = wsp.numeric.lit (0,0,"1","0")
-    chk ("e30 division by zero refuses",same (wsp.numeric.div (o,zw),-5))
-    chk ("e30 refusal named zero",same (streq (wsp.numeric.refusal nil,"zero"),1))
-    two = wsp.numeric.lit (0,0,"1","2")
-    half = wsp.numeric.div (o,two)
-    chk ("e30 exact division",same (eqrat (half,0,1,2),1))
+    sc = wsp.numeric.lit 0 0 "" "5"
+    chk "e30 scalar constructs" (ge sc 1)
+    chk "e30 scalar rank" (same (wsp.numeric.rankof sc) 0)
+    chk "e30 scalar cardinality" (same (wsp.numeric.cardof sc) 1)
+    chk "e30 scalar value" (same (eqrat sc 0 5 1) 1)
+    chk "e30 scalar needs one value" (same (wsp.numeric.lit 0 0 "" "") -6)
+    chk "e30 refusal named count" (same (streq (wsp.numeric.refusal nil) "count") 1)
+    o = wsp.numeric.lit 0 0 "1" "1"
+    zw = wsp.numeric.lit 0 0 "1" "0"
+    chk "e30 division by zero refuses" (same (wsp.numeric.div o zw) -5)
+    chk "e30 refusal named zero" (same (streq (wsp.numeric.refusal nil) "zero") 1)
+    first = wsp.numeric.lit 0 0 "1" "2"
+    half = wsp.numeric.div o first
+    chk "e30 exact division" (same (eqrat half 0 1 2) 1)
     # E19 F32 payload arm + support discipline (chapter 5)
-    anc = wsp.numeric.lit (3,0,"1","0")
-    dpw = wsp.numeric.lit (0,0,"1","16777216")
-    dqw = wsp.numeric.lit (0,0,"1","1")
-    dp = wsp.numeric.premiseover ("wsconf2 e19 premise p",dpw)
-    dq = wsp.numeric.premiseover ("wsconf2 e19 premise q",dqw)
-    chk ("e19 premises admitted live",same (wsp.agent.premstate dp,1))
-    e1 = wsp.numeric.event (anc,dpw,dp)
-    e2 = wsp.numeric.event (anc,dqw,dq)
-    chk ("e19 events construct",ge e1 1)
-    evtext = appv (appv (itext e1,","),itext e2)
-    rev = wsp.numeric.revision (anc,evtext,"")
-    chk ("e19 revision constructs",ge rev 1)
-    chk ("e19 both events live",same (wsp.numeric.livecount rev,2))
+    anc = wsp.numeric.lit 3 0 "1" "0"
+    dpw = wsp.numeric.lit 0 0 "1" "16777216"
+    dqw = wsp.numeric.lit 0 0 "1" "1"
+    dp = wsp.numeric.premiseover "wsconf2 e19 premise p" dpw
+    dq = wsp.numeric.premiseover "wsconf2 e19 premise q" dqw
+    chk "e19 premises admitted live" (same (wsp.agent.premstate dp) 1)
+    e = wsp.numeric.event anc dpw dp
+    second = wsp.numeric.event anc dqw dq
+    chk "e19 events construct" (ge e 1)
+    evtext = appv (appv (itext e) ",") (itext second)
+    rev = wsp.numeric.revision anc evtext ""
+    chk "e19 revision constructs" (ge rev 1)
+    chk "e19 both events live" (same (wsp.numeric.livecount rev) 2)
     tw = wsp.numeric.total rev
-    chk ("e19 exact total kept",same (eqrat (tw,0,16777217,1),1))
+    chk "e19 exact total kept" (same (eqrat tw 0 16777217 1) 1)
     ob = wsp.numeric.observe rev
-    chk ("e19 observe constructs",ge ob 1)
-    chk ("e19 observed rounds ties to even",same (eqrat (ob,0,16777216,1),1))
-    chk ("e19 observed word",same (wsp.numeric.wordof (ob,0),1266679808))
-    chk ("support total carries both premises",same (wsp.numeric.supportcount tw,2))
-    chk ("support total has p",same (wsp.numeric.supporthas (tw,dp),1))
-    chk ("support total has q",same (wsp.numeric.supporthas (tw,dq),1))
-    chk ("support total usable",same (wsp.numeric.usable tw,1))
-    mz = wsp.numeric.mul (tw,wsp.numeric.lit (0,0,"1","0"))
-    chk ("support kept through zero product",same (wsp.numeric.supportcount mz,2))
-    ghost = compiler.digest.sha256 "wsconf2 never admitted"
-    chk ("premstate unknown is unresolved",same (wsp.agent.premstate ghost,-1))
-    chk ("withdraw lands",same (wsp.agent.withdraw dp,1))
-    chk ("premstate withdrawn",same (wsp.agent.premstate dp,0))
-    chk ("e19 one event survives",same (wsp.numeric.livecount rev,1))
-    chk ("support retained after withdrawal",same (wsp.numeric.supporthas (tw,dp),1))
-    chk ("usable falls with its premise",same (wsp.numeric.usable tw,0))
-    ob2 = wsp.numeric.observe rev
-    chk ("e19 observed after withdrawal exact",same (eqrat (ob2,0,1,1),1))
-    chk ("e19 observed word after withdrawal",same (wsp.numeric.wordof (ob2,0),1065353216))
+    chk "e19 observe constructs" (ge ob 1)
+    chk "e19 observed rounds ties to even" (same (eqrat ob 0 16777216 1) 1)
+    chk "e19 observed word" (same (wsp.numeric.wordof ob 0) 1266679808)
+    chk "support total carries both premises" (same (wsp.numeric.supportcount tw) 2)
+    chk "support total has p" (same (wsp.numeric.supporthas tw dp) 1)
+    chk "support total has q" (same (wsp.numeric.supporthas tw dq) 1)
+    chk "support total usable" (same (wsp.numeric.usable tw) 1)
+    mz = wsp.numeric.mul tw (wsp.numeric.lit 0 0 "1" "0")
+    chk "support kept through zero product" (same (wsp.numeric.supportcount mz) 2)
+    ghost = compiler.digest.sha.full "wsconf2 never admitted"
+    chk "premstate unknown is unresolved" (same (wsp.agent.premstate ghost) -1)
+    chk "withdraw lands" (same (wsp.agent.withdraw dp) 1)
+    chk "premstate withdrawn" (same (wsp.agent.premstate dp) 0)
+    chk "e19 one event survives" (same (wsp.numeric.livecount rev) 1)
+    chk "support retained after withdrawal" (same (wsp.numeric.supporthas tw dp) 1)
+    chk "usable falls with its premise" (same (wsp.numeric.usable tw) 0)
+    third = wsp.numeric.observe rev
+    chk "e19 observed after withdrawal exact" (same (eqrat third 0 1 1) 1)
+    chk "e19 observed word after withdrawal" (same (wsp.numeric.wordof third 0) 1065353216)
     line = "numeric vector: "
-    line = appv (line,itext bc.ok)
-    line = appv (line," ok / ")
-    line = appv (line,itext bc.bad)
-    line = appv (line," FAIL")
+    line = appv line (itext bc.ok)
+    line = appv line " ok / "
+    line = appv line (itext bc.bad)
+    line = appv line " FAIL"
     print line
-    conty u:unit =
+    after u:unit =
         print "FAIL"
         1
-    yesz u:unit =
+    accept u:unit =
         print "PASS"
         0
-    noaa u:unit =
-        conty nil
-    (bool.elim (noaa,yesz,same (bc.bad,0))) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,same bc.bad 0)) nil
 
-os.exit (main nil)
+os.exit (run nil)

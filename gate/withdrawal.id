@@ -10,97 +10,99 @@
 # the displaced seating falls. Staged as lib/wsp/agent.id's
 # battery companion in the compiler tree, like gate/agent.id.
 state = entries ("fails",0)
-expect (ok:bool,label:str) :: i64 =
-    yesa u:unit =
-        print ("ok: " .. label)
-    nob u:unit =
-        print ("FAIL: " .. label)
-        state.fails = state.fails + 1
-        state
-    (bool.elim (nob,yesa,ok)) nil
+expect ok:bool label:str :: i64 =
+    decide u:unit =
+        accept u:unit =
+            print ("ok: " .. label)
+        reject u:unit =
+            print ("FAIL: " .. label)
+            state.fails = state.fails + 1
+            state
+        (bool.elim (reject,accept,ok)) nil
+    decide nil
     0
 
 fixture:i64 =
-    fc = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,2,6,6)
-    fu = wsp.agent.file (0,0,0,0,0,1,6,3,2,"caution")
-    h = wsp.agent.seatfile (2,fu,"",3,2)
-    wsp.agent.setvals (h,0,0,0,0,0,1,6)
-    fs = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-    h = wsp.agent.seatfile (3,fs,"",2,0)
-    wsp.agent.setvals (h,7,7,0,0,0,0,2)
+    fc = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fc "" 3 2
+    wsp.agent.setvals h 5 3 4 4 2 6 6
+    fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
+    h = wsp.agent.seatfile 2 fu "" 3 2
+    wsp.agent.setvals h 0 0 0 0 0 1 6
+    fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seatfile 3 fs "" 2 0
+    wsp.agent.setvals h 7 7 0 0 0 0 2
     1
 
-main:i64 =
-    expect (same (wsp.agent.init nil,1),"withdrawal: the agent initialises")
+run:i64 =
+    expect (same (wsp.agent.init nil) 1) "withdrawal: the agent initialises"
     fixture nil
     # A — replacement keeps the row rule for table-row
     # readers and falls seating citations of the displaced
     # seating.
-    s1 = wsp.agent.step 1
-    o1 = wsp.agent.result 1
-    s2 = wsp.agent.step 2
-    o2 = wsp.agent.result 2
-    s3 = wsp.agent.step 3
-    o3 = wsp.agent.result 3
+    one = wsp.agent.step 1
+    o = wsp.agent.result 1
+    two = wsp.agent.step 2
+    first = wsp.agent.result 2
+    three = wsp.agent.step 3
+    second = wsp.agent.result 3
     ln = wsp.agent.learn nil
-    expect (same (wsp.agent.stands ln,1),"A: the learned seating stands before any reseat")
-    fc2 = wsp.agent.file (5,3,4,4,9,9,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc2,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,9,9,6)
-    expect (same (wsp.agent.stands s1,1),"A: a replacement that leaves row one unchanged leaves its reader standing")
-    expect (same (wsp.agent.stands s2,1),"A: a replacement that leaves row two unchanged leaves its reader standing")
-    expect (same (wsp.agent.stands s3,0),"A: a replacement that changes row three falls its reader")
-    expect (same (wsp.agent.stands ln,0),"A: a seating citation of the displaced seating falls")
+    expect (same (wsp.agent.stands ln) 1) "A: the learned seating stands before any reseat"
+    fc = wsp.agent.file 5 3 4 4 9 9 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fc "" 3 2
+    wsp.agent.setvals h 5 3 4 4 9 9 6
+    expect (same (wsp.agent.stands one) 1) "A: a replacement that leaves row one unchanged leaves its reader standing"
+    expect (same (wsp.agent.stands two) 1) "A: a replacement that leaves row two unchanged leaves its reader standing"
+    expect (same (wsp.agent.stands three) 0) "A: a replacement that changes row three falls its reader"
+    expect (same (wsp.agent.stands ln) 0) "A: a seating citation of the displaced seating falls"
     # B — explicit withdrawal of the current seating falls
     # its table-row readers, direct and transitive.
     fixture nil
-    s1 = wsp.agent.step 1
-    o1 = wsp.agent.result 1
-    s2 = wsp.agent.step 2
-    expect (same (wsp.agent.stands s1,1),"B: step one stands before the withdrawal")
-    expect (same (wsp.agent.stands o1,1),"B: the first result stands before the withdrawal")
-    expect (same (wsp.agent.stands s2,1),"B: step two stands before the withdrawal")
+    one = wsp.agent.step 1
+    o = wsp.agent.result 1
+    two = wsp.agent.step 2
+    expect (same (wsp.agent.stands one) 1) "B: step one stands before the withdrawal"
+    expect (same (wsp.agent.stands o) 1) "B: the first result stands before the withdrawal"
+    expect (same (wsp.agent.stands two) 1) "B: step two stands before the withdrawal"
     d = wsp.agent.seatid (wsp.agent.seating 1)
-    expect (same (wsp.agent.withdraw d,1),"B: the current choice seating withdraws")
-    expect (same (wsp.agent.stands s1,0),"B: a direct table-row citation falls on explicit withdrawal")
-    expect (same (wsp.agent.stands o1,0),"B: a transitive citation one hop out falls on explicit withdrawal")
-    expect (same (wsp.agent.stands s2,0),"B: a transitive citation two hops out falls on explicit withdrawal")
+    expect (same (wsp.agent.withdraw d) 1) "B: the current choice seating withdraws"
+    expect (same (wsp.agent.stands one) 0) "B: a direct table-row citation falls on explicit withdrawal"
+    expect (same (wsp.agent.stands o) 0) "B: a transitive citation one hop out falls on explicit withdrawal"
+    expect (same (wsp.agent.stands two) 0) "B: a transitive citation two hops out falls on explicit withdrawal"
     # C — the withdrawal survives a bundle round trip.
     bundle = wsp.agent.store nil
-    expect ((bundle:len) > 0,"C: the bundle stores")
-    expect (same (wsp.agent.load bundle,1),"C: the bundle loads into a fresh instance")
-    expect (same (wsp.agent.stands s1,0),"C: the withdrawn seating still falls after the reload")
+    expect ((bundle:len) > 0) "C: the bundle stores"
+    expect (same (wsp.agent.load bundle) 1) "C: the bundle loads into a fresh instance"
+    expect (same (wsp.agent.stands one) 0) "C: the withdrawn seating still falls after the reload"
     # D — a later replacement does not resurrect the
     # withdrawn seating's readers, and its own readers stand.
-    fc3 = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc3,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,2,6,6)
-    s1n = wsp.agent.step 1
-    expect (same (wsp.agent.stands s1n,1),"D: a step over the replacement seating stands")
-    expect (same (wsp.agent.stands s1,0),"D: the withdrawn seating's reader stays fallen after a replacement")
+    third = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 third "" 3 2
+    wsp.agent.setvals h 5 3 4 4 2 6 6
+    n = wsp.agent.step 1
+    expect (same (wsp.agent.stands n) 1) "D: a step over the replacement seating stands"
+    expect (same (wsp.agent.stands one) 0) "D: the withdrawn seating's reader stays fallen after a replacement"
     # E — explicit withdrawal falls a seating citation.
-    t1 = wsp.agent.step 1
-    r1 = wsp.agent.result 1
-    t2 = wsp.agent.step 2
-    r2 = wsp.agent.result 2
-    t3 = wsp.agent.step 3
-    r3 = wsp.agent.result 3
-    ln2 = wsp.agent.learn nil
-    expect (same (wsp.agent.stands ln2,1),"E: the learned seating stands before the withdrawal")
+    t = wsp.agent.step 1
+    r = wsp.agent.result 1
+    fourth = wsp.agent.step 2
+    fifth = wsp.agent.result 2
+    sixth = wsp.agent.step 3
+    seventh = wsp.agent.result 3
+    eighth = wsp.agent.learn nil
+    expect (same (wsp.agent.stands eighth) 1) "E: the learned seating stands before the withdrawal"
     d = wsp.agent.seatid (wsp.agent.current 1)
-    expect (same (wsp.agent.withdraw d,1),"E: the learned-from seating withdraws")
-    expect (same (wsp.agent.stands ln2,0),"E: a seating citation falls on explicit withdrawal")
-    expect (same (wsp.agent.stands t1,0),"E: a table-row citation of the same seating falls too")
-    contc u:unit =
+    expect (same (wsp.agent.withdraw d) 1) "E: the learned-from seating withdraws"
+    expect (same (wsp.agent.stands eighth) 0) "E: a seating citation falls on explicit withdrawal"
+    expect (same (wsp.agent.stands t) 0) "E: a table-row citation of the same seating falls too"
+    after u:unit =
         print "withdrawal: OK"
         0
-    yesd u:unit =
+    accept u:unit =
         print "withdrawal: FAIL"
         1
-    noe u:unit =
-        contc nil
-    (bool.elim (noe,yesd,state.fails > 0)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,state.fails > 0)) nil
 
-os.exit (main nil)
+os.exit (run nil)

@@ -13,73 +13,58 @@
 state = entries (("fails",0),("seq",0),("off",0))
 cur = items nil
 pay = items nil
-expect (cond:bool,label:str) :: i64 =
-    conta u:unit =
+expect cond:bool label:str :: i64 =
+    after u:unit =
         state.fails = state.fails + 1
         print ("FAIL " .. label)
         1
-    yesb u:unit =
-        1
-    noc u:unit =
-        conta nil
-    (bool.elim (noc,yesb,cond)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 1),cond)) nil
 
 digits v:i64 :: str =
-    contd u:unit =
+    after u:unit =
         s = ""
         n = v
-        itere (d,s,n) =
-            stepf u:unit =
-                d = n % 10
-                s = (d:char) .. s
-                n = n / 10
-                itere (d,s,n)
-            doneg u:unit =
-                (d,s,n)
-            (bool.elim (doneg,stepf,n > 0)) nil
-        d,s,n = itere (d,s,n)
+        keep state =
+            s,n = state
+            n > 0
+        step state =
+            s,n = state
+            d = n % 10
+            s = (d:char) .. s
+            n = n / 10
+            (s,n)
+        s,n = (s,n) :: iterate keep step
         s
-    yesh u:unit =
-        "0"
-    noi u:unit =
-        contd nil
-    (bool.elim (noi,yesh,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
 fresh:i64 =
     state.off = cur:len
     1
 
 mk delta:i64 :: i64 =
-    r = wsp.agent.begin (7,0,0,0)
+    r = wsp.agent.begin 7 0 0 0
     cur ((cur:len) + 1) = r
     pay r = delta
     r
 
 fin r:i64 :: i64 =
     state.seq = state.seq + 1
-    wsp.agent.seal (r,"retract-1",compiler.digest.sha256 ("retract faces event " .. digits state.seq))
+    wsp.agent.seal r "retract-1" (compiler.digest.sha.full ("retract faces event " .. digits state.seq))
     1
 
 resolve:i64 =
     s = 0
     i = state.off + 1
-    iterj (r,s,i) =
-        stepk u:unit =
-            r = cur i
-            brancho u:unit =
-                yesm u:unit =
-                    s = s + pay r
-                    s
-                non u:unit =
-                    s
-                (bool.elim (non,yesm,same (wsp.agent.stands r,1))) nil
-            s = brancho nil
-            i = i + 1
-            iterj (r,s,i)
-        donel u:unit =
-            (r,s,i)
-        (bool.elim (donel,stepk,le i cur:len)) nil
-    r,s,i = iterj (r,s,i)
+    keep state =
+        s,i = state
+        le i cur:len
+    step state =
+        s,i = state
+        r = cur i
+        s = bool.elim (s,s + pay r,same (wsp.agent.stands r) 1)
+        i = i + 1
+        (s,i)
+    s,i = (s,i) :: iterate keep step
     s
     # ── A one-tensor binary32 model file (builder) ────────────────
 
@@ -88,101 +73,83 @@ fput v:i64 :: i64 =
     fb.bytes ((fb.bytes:len) + 1) = v & 255
     1
 
-fw16 v:i64 :: i64 =
+fw.hex v:i64 :: i64 =
     fput v
     fput (v >> 8)
     1
 
-fw32 v:i64 :: i64 =
-    fw16 v
-    fw16 (v >> 16)
+fw.half v:i64 :: i64 =
+    fw.hex v
+    fw.hex (v >> 16)
     1
 
-fw64 v:i64 :: i64 =
-    fw32 v
-    fw32 ((v >> 32) & 4294967295)
+fw.wide v:i64 :: i64 =
+    fw.half v
+    fw.half ((v >> 32) & 4294967295)
     1
 
 fwtext s:str :: i64 =
-    fw64 s:len
+    fw.wide s:len
     i = 1
-    iterp i =
-        stepq u:unit =
-            fput (s:byte i)
-            i = i + 1
-            iterp i
-        doner u:unit =
-            i
-        (bool.elim (doner,stepq,le i s:len)) nil
-    i = iterp i
+    step i =
+        fput (s:byte i)
+        i = i + 1
+        i
+    i = i :: iterate (i = le i s:len) step
     1
 
 fpack:str =
     out = items nil
-    seqv = fb.bytes
-    iters idxw =
-        stept u:unit =
-            b = seqv idxw
-            out ((out:len) + 1) = b:char
-            idxw = idxw + 1
-            iters idxw
-        doneu u:unit =
-            nil
-        (bool.elim (doneu,stept,le idxw seqv:len)) nil
-    iters 1
+    step b =
+        out ((out:len) + 1) = b:char
+        out
+    fb.bytes :: each step
     s = out:concat
     fb.bytes = items nil
     s
 
 fpad:i64 =
-    iterx u:unit =
-        stepy u:unit =
-            fput 0
-            iterx nil
-        donez u:unit =
-            nil
-        (bool.elim (donez,stepy,differ ((fb.bytes:len) % 32,0))) nil
-    iterx nil
+    nil :: iterate (u:unit = differ ((fb.bytes:len) % 32) 0) (u:unit = fput 0)
     1
 
 fmeta:i64 =
     fwtext "general.architecture"
-    fw32 8
+    fw.half 8
     fwtext "retract"
     fwtext "tokenizer.ggml.tokens"
-    fw32 9
-    fw32 8
-    fw64 0
+    fw.half 9
+    fw.half 8
+    fw.wide 0
     1
 
-file1 word:i64 :: str =
-    fw32 1179993927
-    fw32 3
-    fw64 1
-    fw64 2
+file.one word:i64 :: str =
+    fw.half 1179993927
+    fw.half 3
+    fw.wide 1
+    fw.wide 2
     fmeta nil
     fwtext "w"
-    fw32 1
-    fw64 1
-    fw32 0
-    fw64 0
+    fw.half 1
+    fw.wide 1
+    fw.half 0
+    fw.wide 0
     fpad nil
-    fw32 word
+    fw.half word
     fpack nil
 
-main:i64 =
+run:i64 =
     wsp.agent.init nil
     # ── R22, space arm: three states in the substrate ────────
-    fone = file1 1065353216
-    ftwo = file1 1073741824
-    expect (same (ml.space.seat fone,1),"r22 seat the first table")
-    expect (same (ml.space.standing (1,"twentytwo unrecorded"),-1),"r22 an unrecorded rule answers unavailable")
-    dv = ml.space.derive (1,"twentytwo rule")
-    expect (same (dv,1.0),"r22 derivation value")
-    expect (same (ml.space.standing (1,"twentytwo rule"),1),"r22 a standing derivation answers stands")
-    expect (same (ml.space.seat ftwo,1),"r22 seat the second table")
-    expect (same (ml.space.standing (1,"twentytwo rule"),0),"r22 a moved table answers fallen, not unavailable")
-    expect (same (ml.space.stands (1,"twentytwo rule"),0),"r22 the boolean projection agrees")
+    fone = file.one 1065353216
+    ftwo = file.one 1073741824
+    expect (same (ml.space.seat fone) 1) "r22 seat the first table"
+    expect (same (ml.space.standing 1 "twentytwo unrecorded") -1) "r22 an unrecorded rule answers unavailable"
+    dv = ml.space.derive 1 "twentytwo rule"
+    expect (same dv 1.0) "r22 derivation value"
+    expect (same (ml.space.standing 1 "twentytwo rule") 1) "r22 a standing derivation answers stands"
+    expect (same (ml.space.seat ftwo) 1) "r22 seat the second table"
+    expect (same (ml.space.standing 1 "twentytwo rule") 0) "r22 a moved table answers fallen, not unavailable"
+    expect (same (ml.space.stands 1 "twentytwo rule") 0) "r22 the boolean projection agrees"
     # ── R22, slice arm: the unknown premise ──────────────────
     # A record citing a statement this generation never
     # registered: its standing is unavailable (-1), which the
@@ -190,11 +157,11 @@ main:i64 =
     # but it is not fallen, and the battery asserts the
     # distinction on the three-state face.
     fresh nil
-    u22 = mk 5
-    wsp.agent.citeadd (u22,compiler.digest.sha256 "retract battery twentytwo unregistered statement",2,0)
-    fin u22
-    expect (same (wsp.agent.standing u22,-1),"r22 unknown premise answers unavailable")
-    expect (same (wsp.agent.stands u22,0),"r22 unknown premise does not stand")
+    beta = mk 5
+    wsp.agent.citeadd beta (compiler.digest.sha.full "retract battery twentytwo unregistered statement") 2 0
+    fin beta
+    expect (same (wsp.agent.standing beta) -1) "r22 unknown premise answers unavailable"
+    expect (same (wsp.agent.stands beta) 0) "r22 unknown premise does not stand"
     # ── R22b: the author's worked case — false dominates ─────
     # An event with a valid unconditional base, its own premise
     # unknown, and one captured observation invalid because
@@ -203,32 +170,32 @@ main:i64 =
     # event is ineligible (a known false dominates the
     # unknown), and the result is the base.
     fresh nil
-    pv = wsp.agent.premise ("retract battery worked support",1)
-    v22 = mk 0
-    wsp.agent.citeadd (v22,pv,2,0)
-    fin v22
-    expect (same (wsp.agent.withdraw pv,1),"r22b support withdrawn")
-    expect (same (wsp.agent.standing v22,0),"r22b the observation is known fallen")
-    qw = wsp.agent.premise ("retract battery worked base",1)
-    b22 = mk 0
-    wsp.agent.citeadd (b22,qw,2,0)
-    fin b22
-    e22 = mk 99
-    wsp.agent.citeadd (e22,compiler.digest.sha256 "retract battery worked unknown premise",2,0)
-    wsp.agent.citeadd (e22,wsp.agent.recid v22,3,0)
-    fin e22
-    expect (same (wsp.agent.standing e22,0),"r22b a known false dominates the unknown")
-    expect (same (wsp.agent.stands e22,0),"r22b the event is skipped")
-    expect (same (wsp.agent.stands b22,1),"r22b the base stands")
-    expect (same (resolve nil,0),"r22b the result is the base")
-    contaa u:unit =
+    pv = wsp.agent.premise "retract battery worked support" 1
+    v = mk 0
+    wsp.agent.citeadd v pv 2 0
+    fin v
+    expect (same (wsp.agent.withdraw pv) 1) "r22b support withdrawn"
+    expect (same (wsp.agent.standing v) 0) "r22b the observation is known fallen"
+    qw = wsp.agent.premise "retract battery worked base" 1
+    b = mk 0
+    wsp.agent.citeadd b qw 2 0
+    fin b
+    e = mk 99
+    wsp.agent.citeadd e (compiler.digest.sha.full "retract battery worked unknown premise") 2 0
+    wsp.agent.citeadd e (wsp.agent.recid v) 3 0
+    fin e
+    expect (same (wsp.agent.standing e) 0) "r22b a known false dominates the unknown"
+    expect (same (wsp.agent.stands e) 0) "r22b the event is skipped"
+    expect (same (wsp.agent.stands b) 1) "r22b the base stands"
+    expect (same (resolve nil) 0) "r22b the result is the base"
+    after u:unit =
         print "retract faces battery: PASS"
         0
-    yesab u:unit =
+    accept u:unit =
         print ("retract faces battery: FAIL " .. digits state.fails)
         1
-    noac u:unit =
-        contaa nil
-    (bool.elim (noac,yesab,state.fails > 0)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,state.fails > 0)) nil
 
-os.exit (main nil)
+os.exit (run nil)

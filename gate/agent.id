@@ -19,89 +19,71 @@ put b:i64 :: i64 =
     state.bytes ((state.bytes:len) + 1) = b
     state.bytes:len
 
-w16 n:i64 :: i64 =
+w.hex n:i64 :: i64 =
     put (n & 255)
     put ((n >> 8) & 255)
     0
 
-w32 n:i64 :: i64 =
+w.half n:i64 :: i64 =
     v = n
     i = 1
-    itera (v,i) =
-        stepb u:unit =
-            put (v & 255)
-            v = v >> 8
-            i = i + 1
-            itera (v,i)
-        donec u:unit =
-            (v,i)
-        (bool.elim (donec,stepb,le i 4)) nil
-    v,i = itera (v,i)
+    keep state =
+        v,i = state
+        le i 4
+    step state =
+        v,i = state
+        put (v & 255)
+        v = v >> 8
+        i = i + 1
+        (v,i)
+    v,i = (v,i) :: iterate keep step
     0
 
-w64 n:i64 :: i64 =
+w.wide n:i64 :: i64 =
     v = n
     i = 1
-    iterd (v,i) =
-        stepe u:unit =
-            put (v & 255)
-            v = v >> 8
-            i = i + 1
-            iterd (v,i)
-        donef u:unit =
-            (v,i)
-        (bool.elim (donef,stepe,le i 8)) nil
-    v,i = iterd (v,i)
+    keep state =
+        v,i = state
+        le i 8
+    step state =
+        v,i = state
+        put (v & 255)
+        v = v >> 8
+        i = i + 1
+        (v,i)
+    v,i = (v,i) :: iterate keep step
     0
 
 wtext s:str :: i64 =
-    w64 s:len
+    w.wide s:len
     i = 1
-    iterg i =
-        steph u:unit =
-            put (s:byte i)
-            i = i + 1
-            iterg i
-        donei u:unit =
-            i
-        (bool.elim (donei,steph,le i s:len)) nil
-    i = iterg i
+    step i =
+        put (s:byte i)
+        i = i + 1
+        i
+    i = i :: iterate (i = le i s:len) step
     0
 
 pack:str =
     chars = items nil
-    seqm = state.bytes
-    iterj idxn =
-        stepk u:unit =
-            b = seqm idxn
-            chars ((chars:len) + 1) = b:char
-            idxn = idxn + 1
-            iterj idxn
-        donel u:unit =
-            nil
-        (bool.elim (donel,stepk,le idxn seqm:len)) nil
-    iterj 1
+    step b =
+        chars ((chars:len) + 1) = b:char
+        chars
+    state.bytes :: each step
     chars:concat
 
 pad:i64 =
-    itero u:unit =
-        stepp u:unit =
-            put 0
-            itero nil
-        doneq u:unit =
-            nil
-        (bool.elim (doneq,stepp,differ ((state.bytes:len) % 32,0))) nil
-    itero nil
+    nil :: iterate (u:unit = differ ((state.bytes:len) % 32) 0) (u:unit = put 0)
     0
 
 meta:i64 =
     wtext "general.architecture"
-    w32 4
-    w32 7
+    w.half 4
+    w.half 7
     wtext "tokenizer.ggml.tokens"
-    w32 9
-    w32 8
-    w64 3
+    w.half 9
+    w.half 8
+    w.wide 3
     wtext "a"
     wtext "b"
     wtext "c"
@@ -109,96 +91,79 @@ meta:i64 =
 
 wild:str =
     state.bytes = items nil
-    w32 1179993927
-    w32 3
-    w64 1
-    w64 2
+    w.half 1179993927
+    w.half 3
+    w.wide 1
+    w.wide 2
     meta nil
     wtext "wild"
-    w32 1
-    w64 32
-    w32 6
-    w64 0
+    w.half 1
+    w.wide 32
+    w.half 6
+    w.wide 0
     pad nil
-    w16 32512
+    w.hex 32512
     i = 1
-    iterr i =
-        steps u:unit =
-            put 1
-            i = i + 1
-            iterr i
-        donet u:unit =
-            i
-        (bool.elim (donet,steps,le i 32)) nil
-    i = iterr i
+    step i =
+        put 1
+        i = i + 1
+        i
+    i = i :: iterate (i = le i 32) step
     pack nil
 
-expect (ok:bool,label:str) :: i64 =
-    yesu u:unit =
-        print ("ok: " .. label)
-    nov u:unit =
-        print ("FAIL: " .. label)
-        state.fails = state.fails + 1
-        state
-    (bool.elim (nov,yesu,ok)) nil
+expect ok:bool label:str :: i64 =
+    decide u:unit =
+        accept u:unit =
+            print ("ok: " .. label)
+        reject u:unit =
+            print ("FAIL: " .. label)
+            state.fails = state.fails + 1
+            state
+        (bool.elim (reject,accept,ok)) nil
+    decide nil
     0
 
 digits v:i64 :: str =
-    contw u:unit =
+    after u:unit =
         out = ""
         n:i64 = v
-        iterx (out,n) =
-            stepy u:unit =
-                out = ("0123456789":sub ((n % 10) + 1,(n % 10) + 1)) .. out
-                n = n // 10
-                iterx (out,n)
-            donez u:unit =
-                (out,n)
-            (bool.elim (donez,stepy,n > 0)) nil
-        out,n = iterx (out,n)
+        keep state =
+            out,n = state
+            n > 0
+        step state =
+            out,n = state
+            out = ("0123456789":sub ((n % 10) + 1) ((n % 10) + 1)) .. out
+            n = n // 10
+            (out,n)
+        out,n = (out,n) :: iterate keep step
         out
-    yesaa u:unit =
-        "0"
-    noab u:unit =
-        contw nil
-    (bool.elim (noab,yesaa,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
-flip (s:str,pos:i64,b:i64) :: str =
+flip s:str pos:i64 b:i64 :: str =
     cs = items nil
     i = 1
-    iterac (v,i) =
-        stepad u:unit =
-            v = s:byte i
-            branchah u:unit =
-                yesaf u:unit =
-                    v = b
-                    v
-                noag u:unit =
-                    v
-                (bool.elim (noag,yesaf,same (i,pos))) nil
-            v = branchah nil
-            cs ((cs:len) + 1) = v:char
-            i = i + 1
-            iterac (v,i)
-        doneae u:unit =
-            (v,i)
-        (bool.elim (doneae,stepad,le i s:len)) nil
-    v,i = iterac (v,i)
+    step i =
+        v = s:byte i
+        v = bool.elim (v,b,same i pos)
+        cs ((cs:len) + 1) = v:char
+        i = i + 1
+        i
+    i = i :: iterate (i = le i s:len) step
     cs:concat
     # The fixture of spec section 4, seated through the
     # slice's builder; a correcting re-seat on every call, so
     # each case starts from the same fixture state.
 
 fixture:i64 =
-    fc = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,2,6,6)
-    fu = wsp.agent.file (0,0,0,0,0,1,6,3,2,"caution")
-    h = wsp.agent.seatfile (2,fu,"",3,2)
-    wsp.agent.setvals (h,0,0,0,0,0,1,6)
-    fs = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-    h = wsp.agent.seatfile (3,fs,"",2,0)
-    wsp.agent.setvals (h,7,7,0,0,0,0,2)
+    fc = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fc "" 3 2
+    wsp.agent.setvals h 5 3 4 4 2 6 6
+    fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
+    h = wsp.agent.seatfile 2 fu "" 3 2
+    wsp.agent.setvals h 0 0 0 0 0 1 6
+    fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seatfile 3 fs "" 2 0
+    wsp.agent.setvals h 7 7 0 0 0 0 2
     1
     # The battery's own clean derivation (case B2): the same
     # fixture inputs, no caching or carrying, computed here.
@@ -224,312 +189,308 @@ clean k:i64 :: i64 =
     chosen = 0
     best = 0
     j = 0
-    iterai (sc,cu,chosen,best,j) =
-        stepaj u:unit =
-            sc = cvals ((((k - 1) * 2) + j) + 1)
-            cu = uvals ((((k - 1) * 2) + j) + 1)
-            branchaq u:unit =
-                yesal u:unit =
-                    branchap u:unit =
-                        yesan u:unit =
-                            chosen = j + 1
-                            best = sc
-                            (chosen,best)
-                        noao u:unit =
-                            (chosen,best)
-                        (bool.elim (noao,yesan,or (same (chosen,0)) (sc > best))) nil
-                    chosen,best = branchap nil
-                    (chosen,best)
-                noam u:unit =
-                    (chosen,best)
-                (bool.elim (noam,yesal,le cu 0)) nil
-            chosen,best = branchaq nil
-            j = j + 1
-            iterai (sc,cu,chosen,best,j)
-        doneak u:unit =
-            (sc,cu,chosen,best,j)
-        (bool.elim (doneak,stepaj,j < 2)) nil
-    sc,cu,chosen,best,j = iterai (sc,cu,chosen,best,j)
+    keep state =
+        chosen,j = state
+        j < 2
+    step state =
+        chosen,j = state
+        sc = cvals ((((k - 1) * 2) + j) + 1)
+        cu = uvals ((((k - 1) * 2) + j) + 1)
+        decide u:unit =
+            accept u:unit =
+                decide u:unit =
+                    accept u:unit =
+                        chosen = j + 1
+                        best = sc
+                        (chosen,best)
+                    reject u:unit =
+                        (chosen,best)
+                    (bool.elim (reject,accept,or (same chosen 0) (sc > best))) nil
+                chosen,best = decide nil
+                (chosen,best)
+            reject u:unit =
+                (chosen,best)
+            (bool.elim (reject,accept,le cu 0)) nil
+        chosen,best = decide nil
+        j = j + 1
+        (chosen,j)
+    chosen,j = (chosen,j) :: iterate keep step
     chosen
 
 cleanscore k:i64 :: i64 =
     c = clean k
     cvals (((k - 1) * 2) + c)
 
-inset (r:i64,d:str) :: i64 =
+inset r:i64 d:str :: i64 =
     i = 1
-    iterar i =
-        stepas u:unit =
-            contau u:unit =
+    walk i =
+        step u:unit =
+            after u:unit =
                 i = i + 1
-                iterar i
-            yesav u:unit =
-                1
-            noaw u:unit =
-                contau nil
-            (bool.elim (noaw,yesav,same (wsp.agent.citeof (r,i),d))) nil
-        doneat u:unit =
+                walk i
+            (bool.elim ((u:unit = after nil),(u:unit = 1),same (wsp.agent.citeof r i) d)) nil
+        done u:unit =
             0
-        (bool.elim (doneat,stepas,le i (wsp.agent.ncites r))) nil
-    iterar i
+        (bool.elim (done,step,le i (wsp.agent.ncites r))) nil
+    walk i
 
-main:i64 =
+entry:i64 =
     setup nil
-    expect (same (wsp.agent.init nil,1),"slice: the agent initialises its fixture candidates and facts")
+    expect (same (wsp.agent.init nil) 1) "slice: the agent initialises its fixture candidates and facts"
     fixture nil
     # B1 — seat and derive: the three steps choose read-a,
     # write-a, run-a, and every record's cited identity set
     # equals the citation table of spec section 5.
-    s1 = wsp.agent.step 1
-    expect (same (wsp.agent.choiceof s1,1),"B1: step 1 chooses read-a (5 over 3)")
-    expect (same (wsp.agent.scoreof s1,5),"B1: step 1 score is 5")
-    expect (same (wsp.agent.ncites s1,3),"B1: step 1 cites three premises")
-    expect (same (inset (s1,wsp.agent.seatid (wsp.agent.seating 1)),1),"B1: step 1 cites the choice seating")
-    expect (same (inset (s1,wsp.agent.seatid (wsp.agent.seating 2)),1),"B1: step 1 cites the caution seating")
-    expect (same (inset (s1,wsp.agent.fact 1),1),"B1: step 1 cites P1")
-    o1 = wsp.agent.result 1
-    expect (same (wsp.agent.ncites o1,2),"B1: result O1 cites two premises")
-    expect (same (inset (o1,wsp.agent.recid s1),1),"B1: O1 cites the step 1 output")
-    expect (same (inset (o1,wsp.agent.fact 4),1),"B1: O1 cites the corroborating observation Q1")
-    s2 = wsp.agent.step 2
-    expect (same (wsp.agent.choiceof s2,1),"B1: step 2 chooses write-a (tie 4-4, earliest wins)")
-    expect (same (wsp.agent.scoreof s2,4),"B1: step 2 score is 4")
-    expect (same (wsp.agent.ncites s2,4),"B1: step 2 cites four premises")
-    expect (same (inset (s2,wsp.agent.fact 1),1),"B1: step 2 cites P1")
-    expect (same (inset (s2,wsp.agent.recid o1),1),"B1: step 2 cites O1")
-    o2 = wsp.agent.result 2
-    expect (same (wsp.agent.ncites o2,1),"B1: result O2 cites one premise")
-    expect (same (inset (o2,wsp.agent.recid s2),1),"B1: O2 cites the step 2 output")
-    s3 = wsp.agent.step 3
-    expect (same (wsp.agent.choiceof s3,1),"B1: step 3 chooses run-a (run-b vetoed by caution)")
-    expect (same (wsp.agent.scoreof s3,2),"B1: step 3 score is 2")
-    expect (same (wsp.agent.ncites s3,3),"B1: step 3 cites three premises")
-    expect (same (inset (s3,wsp.agent.fact 2),1),"B1: step 3 cites P2")
-    o3 = wsp.agent.result 3
-    expect (same (wsp.agent.ncites o3,1),"B1: result O3 cites one premise")
-    expect (same (wsp.agent.stands s1,1),"B1: step 1 stands")
-    expect (same (wsp.agent.stands o1,1),"B1: O1 stands")
-    expect (same (wsp.agent.stands s2,1),"B1: step 2 stands")
-    expect (same (wsp.agent.stands o2,1),"B1: O2 stands")
-    expect (same (wsp.agent.stands s3,1),"B1: step 3 stands")
-    expect (same (wsp.agent.stands o3,1),"B1: O3 stands")
+    one = wsp.agent.step 1
+    expect (same (wsp.agent.choiceof one) 1) "B1: step 1 chooses read-a (5 over 3)"
+    expect (same (wsp.agent.scoreof one) 5) "B1: step 1 score is 5"
+    expect (same (wsp.agent.ncites one) 3) "B1: step 1 cites three premises"
+    expect (same (inset one (wsp.agent.seatid (wsp.agent.seating 1))) 1) "B1: step 1 cites the choice seating"
+    expect (same (inset one (wsp.agent.seatid (wsp.agent.seating 2))) 1) "B1: step 1 cites the caution seating"
+    expect (same (inset one (wsp.agent.fact 1)) 1) "B1: step 1 cites P1"
+    o = wsp.agent.result 1
+    expect (same (wsp.agent.ncites o) 2) "B1: result O1 cites two premises"
+    expect (same (inset o (wsp.agent.recid one)) 1) "B1: O1 cites the step 1 output"
+    expect (same (inset o (wsp.agent.fact 4)) 1) "B1: O1 cites the corroborating observation Q1"
+    two = wsp.agent.step 2
+    expect (same (wsp.agent.choiceof two) 1) "B1: step 2 chooses write-a (tie 4-4, earliest wins)"
+    expect (same (wsp.agent.scoreof two) 4) "B1: step 2 score is 4"
+    expect (same (wsp.agent.ncites two) 4) "B1: step 2 cites four premises"
+    expect (same (inset two (wsp.agent.fact 1)) 1) "B1: step 2 cites P1"
+    expect (same (inset two (wsp.agent.recid o)) 1) "B1: step 2 cites O1"
+    first = wsp.agent.result 2
+    expect (same (wsp.agent.ncites first) 1) "B1: result O2 cites one premise"
+    expect (same (inset first (wsp.agent.recid two)) 1) "B1: O2 cites the step 2 output"
+    three = wsp.agent.step 3
+    expect (same (wsp.agent.choiceof three) 1) "B1: step 3 chooses run-a (run-b vetoed by caution)"
+    expect (same (wsp.agent.scoreof three) 2) "B1: step 3 score is 2"
+    expect (same (wsp.agent.ncites three) 3) "B1: step 3 cites three premises"
+    expect (same (inset three (wsp.agent.fact 2)) 1) "B1: step 3 cites P2"
+    second = wsp.agent.result 3
+    expect (same (wsp.agent.ncites second) 1) "B1: result O3 cites one premise"
+    expect (same (wsp.agent.stands one) 1) "B1: step 1 stands"
+    expect (same (wsp.agent.stands o) 1) "B1: O1 stands"
+    expect (same (wsp.agent.stands two) 1) "B1: step 2 stands"
+    expect (same (wsp.agent.stands first) 1) "B1: O2 stands"
+    expect (same (wsp.agent.stands three) 1) "B1: step 3 stands"
+    expect (same (wsp.agent.stands second) 1) "B1: O3 stands"
     # B2 — clean-room equality: the battery's own derivation
     # of the same inputs chooses the same calls, same scores.
-    expect (same (clean 1,wsp.agent.choiceof s1),"B2: clean derivation agrees on step 1")
-    expect (same (clean 2,wsp.agent.choiceof s2),"B2: clean derivation agrees on step 2")
-    expect (same (clean 3,wsp.agent.choiceof s3),"B2: clean derivation agrees on step 3")
-    expect (same (cleanscore 1,5),"B2: clean score for step 1 is the hand value 5")
-    expect (same (cleanscore 2,4),"B2: clean score for step 2 is the hand value 4")
-    expect (same (cleanscore 3,2),"B2: clean score for step 3 is the hand value 2")
+    expect (same (clean 1) (wsp.agent.choiceof one)) "B2: clean derivation agrees on step 1"
+    expect (same (clean 2) (wsp.agent.choiceof two)) "B2: clean derivation agrees on step 2"
+    expect (same (clean 3) (wsp.agent.choiceof three)) "B2: clean derivation agrees on step 3"
+    expect (same (cleanscore 1) 5) "B2: clean score for step 1 is the hand value 5"
+    expect (same (cleanscore 2) 4) "B2: clean score for step 2 is the hand value 4"
+    expect (same (cleanscore 3) 2) "B2: clean score for step 3 is the hand value 2"
     # B9 — the loop, end to end: the executed sequence is
     # exactly the three calls, and a task-complete record
     # citing O3 closes the run.
-    expect (same (wsp.agent.calls nil,3),"B9: exactly three calls executed")
-    expect (same (wsp.agent.call 1,"read-a"),"B9: first call is read-a")
-    expect (same (wsp.agent.call 2,"write-a"),"B9: second call is write-a")
-    expect (same (wsp.agent.call 3,"run-a"),"B9: third call is run-a")
+    expect (same (wsp.agent.calls nil) 3) "B9: exactly three calls executed"
+    expect (same (wsp.agent.call 1) "read-a") "B9: first call is read-a"
+    expect (same (wsp.agent.call 2) "write-a") "B9: second call is write-a"
+    expect (same (wsp.agent.call 3) "run-a") "B9: third call is run-a"
     tk = wsp.agent.task nil
-    expect (same (wsp.agent.ncites tk,1),"B9: the task record cites one premise")
-    expect (same (inset (tk,wsp.agent.recid o3),1),"B9: the task record cites O3")
-    expect (same (wsp.agent.stands tk,1),"B9: the task record stands")
+    expect (same (wsp.agent.ncites tk) 1) "B9: the task record cites one premise"
+    expect (same (inset tk (wsp.agent.recid second)) 1) "B9: the task record cites O3"
+    expect (same (wsp.agent.stands tk) 1) "B9: the task record stands"
     # B3 — a reweight falls its reader, with the exact
     # re-derived choice; readers of untouched rows stand.
-    fc2 = wsp.agent.file (1,3,4,4,2,6,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc2,"",3,2)
-    wsp.agent.setvals (h,1,3,4,4,2,6,6)
-    expect (same (wsp.agent.stands s1,0),"B3: the read-row reweight falls step 1")
-    expect (same (wsp.agent.stands s2,1),"B3: step 2 standing unchanged (its row untouched)")
-    expect (same (wsp.agent.stands s3,1),"B3: step 3 standing unchanged (its row untouched)")
-    s1b = wsp.agent.step 1
-    expect (same (wsp.agent.choiceof s1b,2),"B3: re-derivation chooses read-b (3 over 1)")
-    expect (same (wsp.agent.scoreof s1b,3),"B3: re-derived score is exactly 3")
-    expect (same (wsp.agent.stands s1b,1),"B3: the re-derived step stands")
+    fc = wsp.agent.file 1 3 4 4 2 6 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fc "" 3 2
+    wsp.agent.setvals h 1 3 4 4 2 6 6
+    expect (same (wsp.agent.stands one) 0) "B3: the read-row reweight falls step 1"
+    expect (same (wsp.agent.stands two) 1) "B3: step 2 standing unchanged (its row untouched)"
+    expect (same (wsp.agent.stands three) 1) "B3: step 3 standing unchanged (its row untouched)"
+    b = wsp.agent.step 1
+    expect (same (wsp.agent.choiceof b) 2) "B3: re-derivation chooses read-b (3 over 1)"
+    expect (same (wsp.agent.scoreof b) 3) "B3: re-derived score is exactly 3"
+    expect (same (wsp.agent.stands b) 1) "B3: the re-derived step stands"
     fixture nil
     # B4 — an unread reweight leaves everything standing
     # and republishes nothing.
     n = wsp.agent.nrecords nil
-    fs2 = wsp.agent.file (1,2,0,0,0,0,2,2,0,"spare")
-    h = wsp.agent.seatfile (3,fs2,"",2,0)
-    wsp.agent.setvals (h,1,2,0,0,0,0,2)
-    expect (same (wsp.agent.stands s1,1),"B4: step 1 still stands")
-    expect (same (wsp.agent.stands s2,1),"B4: step 2 still stands")
-    expect (same (wsp.agent.stands s3,1),"B4: step 3 still stands")
-    expect (same (wsp.agent.stands tk,1),"B4: the task record still stands")
-    expect (same (wsp.agent.nrecords nil,n),"B4: no record is republished")
+    fs = wsp.agent.file 1 2 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seatfile 3 fs "" 2 0
+    wsp.agent.setvals h 1 2 0 0 0 0 2
+    expect (same (wsp.agent.stands one) 1) "B4: step 1 still stands"
+    expect (same (wsp.agent.stands two) 1) "B4: step 2 still stands"
+    expect (same (wsp.agent.stands three) 1) "B4: step 3 still stands"
+    expect (same (wsp.agent.stands tk) 1) "B4: the task record still stands"
+    expect (same (wsp.agent.nrecords nil) n) "B4: no record is republished"
     fixture nil
     # B6 — a shape-only change moves identity and falls
     # every derivation citing the table.
     dbefore = wsp.agent.sdigest (wsp.agent.seating 1)
-    fc3 = wsp.agent.file (5,3,4,4,2,6,6,2,3,"choice")
-    h = wsp.agent.seatfile (1,fc3,"",2,3)
-    wsp.agent.setvals (h,5,3,4,4,2,6,6)
-    expect (differ (wsp.agent.sdigest (wsp.agent.seating 1),dbefore),"B6: the reshaped seating's identity differs")
-    expect (same (wsp.agent.stands s1,0),"B6: step 1 falls on the shape change")
-    expect (same (wsp.agent.stands s2,0),"B6: step 2 falls on the shape change")
-    expect (same (wsp.agent.stands s3,0),"B6: step 3 falls on the shape change")
+    third = wsp.agent.file 5 3 4 4 2 6 6 2 3 "choice"
+    h = wsp.agent.seatfile 1 third "" 2 3
+    wsp.agent.setvals h 5 3 4 4 2 6 6
+    expect (differ (wsp.agent.sdigest (wsp.agent.seating 1)) dbefore) "B6: the reshaped seating's identity differs"
+    expect (same (wsp.agent.stands one) 0) "B6: step 1 falls on the shape change"
+    expect (same (wsp.agent.stands two) 0) "B6: step 2 falls on the shape change"
+    expect (same (wsp.agent.stands three) 0) "B6: step 3 falls on the shape change"
     fixture nil
     # B7 — same-length corruption is caught at read-back:
     # the seat refuses by name, nothing registers, nothing
     # publishes. Byte 194 is the second byte of the first
     # seated value's word in the builder's layout.
     n = wsp.agent.nrecords nil
-    good = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-    bad = flip (good,194,1)
-    expect (same (bad:len,good:len),"B7: the corrupted seating has the same length")
-    r = wsp.agent.seatfile (1,bad,wsp.agent.sdigest (wsp.agent.seating 1),3,2)
-    expect (same (r,-2),"B7: the corrupted seat is refused")
-    expect (same (wsp.agent.refusal nil,"readback digest"),"B7: the refusal names the read-back digest check")
-    expect (same (wsp.agent.nrecords nil,n),"B7: nothing publishes")
-    expect (same (wsp.agent.stands s1,1),"B7: the standing derivation is undisturbed")
+    good = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+    bad = flip good 194 1
+    expect (same bad:len good:len) "B7: the corrupted seating has the same length"
+    r = wsp.agent.seatfile 1 bad (wsp.agent.sdigest (wsp.agent.seating 1)) 3 2
+    expect (same r -2) "B7: the corrupted seat is refused"
+    expect (same (wsp.agent.refusal nil) "readback digest") "B7: the refusal names the read-back digest check"
+    expect (same (wsp.agent.nrecords nil) n) "B7: nothing publishes"
+    expect (same (wsp.agent.stands one) 1) "B7: the standing derivation is undisturbed"
     # B8 — failure publishes nothing: a non-finite table is
     # refused at seat by the resident producer.
     n = wsp.agent.nrecords nil
-    r = wsp.agent.seatfile (1,wild nil,"",32,0)
-    expect (same (r,-1),"B8: the non-finite file is refused at seat")
-    expect (same (wsp.agent.nrecords nil,n),"B8: nothing publishes")
+    r = wsp.agent.seatfile 1 (wild nil) "" 32 0
+    expect (same r -1) "B8: the non-finite file is refused at seat"
+    expect (same (wsp.agent.nrecords nil) n) "B8: nothing publishes"
     # B15 — the rule version is a premise: both versions'
     # records publish and stand side by side.
     n = wsp.agent.nrecords nil
-    s1v2 = wsp.agent.stepv (1,"derive-2")
-    expect (same (wsp.agent.nrecords nil,n + 1),"B15: the second rule version publishes its own record")
-    expect (same (wsp.agent.stands s1v2,1),"B15: the derive-2 record stands")
-    expect (same (wsp.agent.stands s1,1),"B15: the derive-1 record still stands")
+    v = wsp.agent.stepv 1 "derive-2"
+    expect (same (wsp.agent.nrecords nil) (n + 1)) "B15: the second rule version publishes its own record"
+    expect (same (wsp.agent.stands v) 1) "B15: the derive-2 record stands"
+    expect (same (wsp.agent.stands one) 1) "B15: the derive-1 record still stands"
     # B14 — an unknown tool is never guessed: the winning
     # candidate's tool leaves the surface, the step
     # publishes UNKNOWN and halts by name, no call executes.
-    wsp.agent.retool (1,2,"jump")
-    fc4 = wsp.agent.file (1,9,4,4,2,6,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc4,"",3,2)
-    wsp.agent.setvals (h,1,9,4,4,2,6,6)
+    wsp.agent.retool 1 2 "jump"
+    four = wsp.agent.file 1 9 4 4 2 6 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 four "" 3 2
+    wsp.agent.setvals h 1 9 4 4 2 6 6
     nc = wsp.agent.calls nil
     u = wsp.agent.step 1
-    expect (same (wsp.agent.kind u,5),"B14: the step publishes UNKNOWN")
-    expect (same (wsp.agent.halt nil,"tool outside the surface"),"B14: the halt names the unknown tool")
-    expect (same (wsp.agent.calls nil,nc),"B14: no call executes")
-    wsp.agent.retool (1,2,"read")
+    expect (same (wsp.agent.kind u) 5) "B14: the step publishes UNKNOWN"
+    expect (same (wsp.agent.halt nil) "tool outside the surface") "B14: the halt names the unknown tool"
+    expect (same (wsp.agent.calls nil) nc) "B14: no call executes"
+    wsp.agent.retool 1 2 "read"
     fixture nil
     # B13 — lookup counts, exactly: 5, 6, 5 for the steps,
     # 9 for learning. The same run serves B5 below.
-    c0 = wsp.agent.count nil
-    a1 = wsp.agent.step 1
-    expect (same (wsp.agent.count nil - c0,5),"B13: step 1 performs exactly 5 lookups")
-    b1 = wsp.agent.result 1
-    c0 = wsp.agent.count nil
-    a2 = wsp.agent.step 2
-    expect (same (wsp.agent.count nil - c0,6),"B13: step 2 performs exactly 6 lookups")
-    b2 = wsp.agent.result 2
-    c0 = wsp.agent.count nil
-    a3 = wsp.agent.step 3
-    expect (same (wsp.agent.count nil - c0,5),"B13: step 3 performs exactly 5 lookups")
-    b3 = wsp.agent.result 3
-    c0 = wsp.agent.count nil
+    zero = wsp.agent.count nil
+    a = wsp.agent.step 1
+    expect (same (wsp.agent.count nil - zero) 5) "B13: step 1 performs exactly 5 lookups"
+    fourth = wsp.agent.result 1
+    zero = wsp.agent.count nil
+    fifth = wsp.agent.step 2
+    expect (same (wsp.agent.count nil - zero) 6) "B13: step 2 performs exactly 6 lookups"
+    sixth = wsp.agent.result 2
+    zero = wsp.agent.count nil
+    seventh = wsp.agent.step 3
+    expect (same (wsp.agent.count nil - zero) 5) "B13: step 3 performs exactly 5 lookups"
+    eighth = wsp.agent.result 3
+    zero = wsp.agent.count nil
     ln = wsp.agent.learn nil
-    expect (ln > 0,"B13: learning publishes the learned seating")
-    expect (same (wsp.agent.count nil - c0,9),"B13: learning performs exactly 9 lookups")
-    expect (same (wsp.agent.ncites ln,4),"B13: the learned seating cites the original table and three outcomes")
+    expect (ln > 0) "B13: learning publishes the learned seating"
+    expect (same (wsp.agent.count nil - zero) 9) "B13: learning performs exactly 9 lookups"
+    expect (same (wsp.agent.ncites ln) 4) "B13: the learned seating cites the original table and three outcomes"
     # Section 7 — under the learned seating the same
     # sequence is chosen, with scores 6, 5, 3.
     wsp.agent.activate (wsp.agent.learnedseating nil)
-    r1 = wsp.agent.step 1
-    expect (same (wsp.agent.choiceof r1,1),"learning: re-derived step 1 still chooses read-a")
-    expect (same (wsp.agent.scoreof r1,6),"learning: re-derived step 1 scores 6")
-    r2 = wsp.agent.step 2
-    expect (same (wsp.agent.choiceof r2,1),"learning: re-derived step 2 still chooses write-a")
-    expect (same (wsp.agent.scoreof r2,5),"learning: re-derived step 2 scores 5")
-    r3 = wsp.agent.step 3
-    expect (same (wsp.agent.choiceof r3,1),"learning: re-derived step 3 still chooses run-a (run-b still vetoed)")
-    expect (same (wsp.agent.scoreof r3,3),"learning: re-derived step 3 scores 3")
+    ninth = wsp.agent.step 1
+    expect (same (wsp.agent.choiceof ninth) 1) "learning: re-derived step 1 still chooses read-a"
+    expect (same (wsp.agent.scoreof ninth) 6) "learning: re-derived step 1 scores 6"
+    tenth = wsp.agent.step 2
+    expect (same (wsp.agent.choiceof tenth) 1) "learning: re-derived step 2 still chooses write-a"
+    expect (same (wsp.agent.scoreof tenth) 5) "learning: re-derived step 2 scores 5"
+    prior = wsp.agent.step 3
+    expect (same (wsp.agent.choiceof prior) 1) "learning: re-derived step 3 still chooses run-a (run-b still vetoed)"
+    expect (same (wsp.agent.scoreof prior) 3) "learning: re-derived step 3 scores 3"
     wsp.agent.activate (wsp.agent.current 1)
     # B5 — a corrected fact retracts exactly its cone.
-    expect (same (wsp.agent.withdraw (wsp.agent.fact 3),1),"B5: P3 withdraws")
-    expect (same (wsp.agent.stands a1,1),"B5: withdrawing P3 retracts nothing (step 1 stands)")
-    expect (same (wsp.agent.stands b1,1),"B5: withdrawing P3 retracts nothing (O1 stands)")
-    expect (same (wsp.agent.stands a2,1),"B5: withdrawing P3 retracts nothing (step 2 stands)")
-    expect (same (wsp.agent.stands b2,1),"B5: withdrawing P3 retracts nothing (O2 stands)")
-    expect (same (wsp.agent.stands a3,1),"B5: withdrawing P3 retracts nothing (step 3 stands)")
-    expect (same (wsp.agent.stands b3,1),"B5: withdrawing P3 retracts nothing (O3 stands)")
-    expect (same (wsp.agent.stands ln,1),"B5: withdrawing P3 retracts nothing (the learned seating stands)")
-    expect (same (wsp.agent.withdraw (wsp.agent.fact 1),1),"B5: P1 withdraws")
-    expect (same (wsp.agent.stands a1,0),"B5: P1's cone retracts step 1")
-    expect (same (wsp.agent.stands b1,0),"B5: P1's cone retracts O1")
-    expect (same (wsp.agent.stands a2,0),"B5: P1's cone retracts step 2")
-    expect (same (wsp.agent.stands b2,0),"B5: P1's cone retracts O2")
-    expect (same (wsp.agent.stands ln,0),"B5: P1's cone retracts the learned seating")
-    expect (same (wsp.agent.stands a3,1),"B5: step 3 stands throughout (it never cited P1)")
-    expect (same (wsp.agent.stands b3,1),"B5: O3 stands throughout")
-    expect (same (wsp.agent.stands tk,1),"B5: the first run's task record stands throughout")
-    wsp.agent.premise ("the target file is f",1)
+    expect (same (wsp.agent.withdraw (wsp.agent.fact 3)) 1) "B5: P3 withdraws"
+    expect (same (wsp.agent.stands a) 1) "B5: withdrawing P3 retracts nothing (step 1 stands)"
+    expect (same (wsp.agent.stands fourth) 1) "B5: withdrawing P3 retracts nothing (O1 stands)"
+    expect (same (wsp.agent.stands fifth) 1) "B5: withdrawing P3 retracts nothing (step 2 stands)"
+    expect (same (wsp.agent.stands sixth) 1) "B5: withdrawing P3 retracts nothing (O2 stands)"
+    expect (same (wsp.agent.stands seventh) 1) "B5: withdrawing P3 retracts nothing (step 3 stands)"
+    expect (same (wsp.agent.stands eighth) 1) "B5: withdrawing P3 retracts nothing (O3 stands)"
+    expect (same (wsp.agent.stands ln) 1) "B5: withdrawing P3 retracts nothing (the learned seating stands)"
+    expect (same (wsp.agent.withdraw (wsp.agent.fact 1)) 1) "B5: P1 withdraws"
+    expect (same (wsp.agent.stands a) 0) "B5: P1's cone retracts step 1"
+    expect (same (wsp.agent.stands fourth) 0) "B5: P1's cone retracts O1"
+    expect (same (wsp.agent.stands fifth) 0) "B5: P1's cone retracts step 2"
+    expect (same (wsp.agent.stands sixth) 0) "B5: P1's cone retracts O2"
+    expect (same (wsp.agent.stands ln) 0) "B5: P1's cone retracts the learned seating"
+    expect (same (wsp.agent.stands seventh) 1) "B5: step 3 stands throughout (it never cited P1)"
+    expect (same (wsp.agent.stands eighth) 1) "B5: O3 stands throughout"
+    expect (same (wsp.agent.stands tk) 1) "B5: the first run's task record stands throughout"
+    wsp.agent.premise "the target file is f" 1
     # B10 — a contradicted observation retracts its cone.
     fixture nil
-    c1 = wsp.agent.step 1
-    d1 = wsp.agent.result 1
-    c2 = wsp.agent.step 2
-    d2 = wsp.agent.result 2
-    c3 = wsp.agent.step 3
-    d3 = wsp.agent.result 3
-    ln2 = wsp.agent.learn nil
-    expect (same (wsp.agent.contradict nil,1),"B10: the contradicting observation arrives")
-    expect (same (wsp.agent.stands d1,0),"B10: Q1's cone retracts O1")
-    expect (same (wsp.agent.stands c2,0),"B10: Q1's cone retracts step 2")
-    expect (same (wsp.agent.stands d2,0),"B10: Q1's cone retracts O2")
-    expect (same (wsp.agent.stands ln2,0),"B10: Q1's cone retracts the learned seating")
-    expect (same (wsp.agent.stands c1,1),"B10: step 1 stands (it never cited Q1)")
-    expect (same (wsp.agent.stands c3,1),"B10: step 3 stands")
-    expect (same (wsp.agent.stands d3,1),"B10: O3 stands")
+    c = wsp.agent.step 1
+    d = wsp.agent.result 1
+    next = wsp.agent.step 2
+    other = wsp.agent.result 2
+    extra = wsp.agent.step 3
+    inner = wsp.agent.result 3
+    outer = wsp.agent.learn nil
+    expect (same (wsp.agent.contradict nil) 1) "B10: the contradicting observation arrives"
+    expect (same (wsp.agent.stands d) 0) "B10: Q1's cone retracts O1"
+    expect (same (wsp.agent.stands next) 0) "B10: Q1's cone retracts step 2"
+    expect (same (wsp.agent.stands other) 0) "B10: Q1's cone retracts O2"
+    expect (same (wsp.agent.stands outer) 0) "B10: Q1's cone retracts the learned seating"
+    expect (same (wsp.agent.stands c) 1) "B10: step 1 stands (it never cited Q1)"
+    expect (same (wsp.agent.stands extra) 1) "B10: step 3 stands"
+    expect (same (wsp.agent.stands inner) 1) "B10: O3 stands"
     nc = wsp.agent.calls nil
-    u2 = wsp.agent.step 2
-    expect (same (wsp.agent.kind u2,5),"B10: re-deriving step 2 publishes UNKNOWN")
-    expect (same (wsp.agent.halt nil,"result premise fallen"),"B10: the halt names the fallen result premise")
-    expect (same (wsp.agent.calls nil,nc),"B10: no write executes on an uncorroborated read")
+    upper = wsp.agent.step 2
+    expect (same (wsp.agent.kind upper) 5) "B10: re-deriving step 2 publishes UNKNOWN"
+    expect (same (wsp.agent.halt nil) "result premise fallen") "B10: the halt names the fallen result premise"
+    expect (same (wsp.agent.calls nil) nc) "B10: no write executes on an uncorroborated read"
     # B12 — compactness accounting: 14 parameters, wire by
     # the section 9 formula per table, payload <= wire.
-    expect (same (wsp.agent.params nil,14),"B12: the parameter count is exactly 14")
-    fc = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-    expect (same (wsp.agent.wireof 1,(8 * (fc:len)) // 6),"B12: choice wire bits per weight equal the formula")
-    fu = wsp.agent.file (0,0,0,0,0,1,6,3,2,"caution")
-    expect (same (wsp.agent.wireof 2,(8 * (fu:len)) // 6),"B12: caution wire bits per weight equal the formula")
-    fs = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-    expect (same (wsp.agent.wireof 3,(8 * (fs:len)) // 2),"B12: spare wire bits per weight equal the formula")
-    expect (same (wsp.agent.payload nil,32),"B12: payload is 32 bits per weight")
-    expect (le (wsp.agent.payload nil) (wsp.agent.wireof 1),"B12: payload <= wire")
+    expect (same (wsp.agent.params nil) 14) "B12: the parameter count is exactly 14"
+    lower = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+    expect (same (wsp.agent.wireof 1) ((8 * (lower:len)) // 6)) "B12: choice wire bits per weight equal the formula"
+    fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
+    expect (same (wsp.agent.wireof 2) ((8 * (fu:len)) // 6)) "B12: caution wire bits per weight equal the formula"
+    left = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    expect (same (wsp.agent.wireof 3) ((8 * (left:len)) // 2)) "B12: spare wire bits per weight equal the formula"
+    expect (same (wsp.agent.payload nil) 32) "B12: payload is 32 bits per weight"
+    expect (le (wsp.agent.payload nil) (wsp.agent.wireof 1)) "B12: payload <= wire"
     print ((((((("accounting: params " .. digits (wsp.agent.params nil)) .. ", payload ") .. digits (wsp.agent.payload nil)) .. ", wire ") .. digits (wsp.agent.wireof 1)) .. ", carrier ") .. digits (wsp.agent.carrier nil))
     # B11 — learning persists: the bundle loads into a
     # fresh instance and every standings answer over the
     # enumerated records is identical.
     vec = items nil
-    vec 1 = wsp.agent.stands c1
-    vec 2 = wsp.agent.stands d1
-    vec 3 = wsp.agent.stands c2
-    vec 4 = wsp.agent.stands d2
-    vec 5 = wsp.agent.stands c3
-    vec 6 = wsp.agent.stands d3
-    vec 7 = wsp.agent.stands ln2
-    vec 8 = wsp.agent.stands u2
+    vec 1 = wsp.agent.stands c
+    vec 2 = wsp.agent.stands d
+    vec 3 = wsp.agent.stands next
+    vec 4 = wsp.agent.stands other
+    vec 5 = wsp.agent.stands extra
+    vec 6 = wsp.agent.stands inner
+    vec 7 = wsp.agent.stands outer
+    vec 8 = wsp.agent.stands upper
     nr = wsp.agent.nrecords nil
     bundle = wsp.agent.store nil
-    expect ((bundle:len) > 0,"B11: the learned bundle stores")
-    expect (same (wsp.agent.load bundle,1),"B11: the learned bundle loads into a fresh instance")
-    expect (same (wsp.agent.nrecords nil,nr),"B11: the record count is identical after the reload")
-    expect (same (wsp.agent.stands c1,vec 1),"B11: step 1 standing identical after reload")
-    expect (same (wsp.agent.stands d1,vec 2),"B11: O1 standing identical after reload")
-    expect (same (wsp.agent.stands c2,vec 3),"B11: step 2 standing identical after reload")
-    expect (same (wsp.agent.stands d2,vec 4),"B11: O2 standing identical after reload")
-    expect (same (wsp.agent.stands c3,vec 5),"B11: step 3 standing identical after reload")
-    expect (same (wsp.agent.stands d3,vec 6),"B11: O3 standing identical after reload")
-    expect (same (wsp.agent.stands ln2,vec 7),"B11: the learned seating standing identical after reload")
-    expect (same (wsp.agent.stands u2,vec 8),"B11: the UNKNOWN record standing identical after reload")
+    expect ((bundle:len) > 0) "B11: the learned bundle stores"
+    expect (same (wsp.agent.load bundle) 1) "B11: the learned bundle loads into a fresh instance"
+    expect (same (wsp.agent.nrecords nil) nr) "B11: the record count is identical after the reload"
+    expect (same (wsp.agent.stands c) (vec 1)) "B11: step 1 standing identical after reload"
+    expect (same (wsp.agent.stands d) (vec 2)) "B11: O1 standing identical after reload"
+    expect (same (wsp.agent.stands next) (vec 3)) "B11: step 2 standing identical after reload"
+    expect (same (wsp.agent.stands other) (vec 4)) "B11: O2 standing identical after reload"
+    expect (same (wsp.agent.stands extra) (vec 5)) "B11: step 3 standing identical after reload"
+    expect (same (wsp.agent.stands inner) (vec 6)) "B11: O3 standing identical after reload"
+    expect (same (wsp.agent.stands outer) (vec 7)) "B11: the learned seating standing identical after reload"
+    expect (same (wsp.agent.stands upper) (vec 8)) "B11: the UNKNOWN record standing identical after reload"
     print ("bundle bytes: " .. digits bundle:len)
     print ("learned choice digest: " .. wsp.agent.sdigest (wsp.agent.learnedseating nil))
     print "bundle:"
     print bundle
-    contax u:unit =
+    after u:unit =
         print "battery: OK - the agent derives its choices from its weights, learns by reweighting under premises, and retracts exactly the cone of a corrected premise"
         0
-    yesay u:unit =
+    accept u:unit =
         print "battery: FAIL"
         1
-    noaz u:unit =
-        contax nil
-    (bool.elim (noaz,yesay,state.fails > 0)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,state.fails > 0)) nil
 
-os.exit (main nil)
+os.exit (entry nil)

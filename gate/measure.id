@@ -14,248 +14,207 @@ phase:i64 = 1
 xsize:i64 = 1
 
 digits v:i64 :: str =
-    conta u:unit =
+    after u:unit =
         out = ""
         n:i64 = v
-        iterb (out,n) =
-            stepc u:unit =
-                out = ("0123456789":sub ((n % 10) + 1,(n % 10) + 1)) .. out
-                n = n // 10
-                iterb (out,n)
-            doned u:unit =
-                (out,n)
-            (bool.elim (doned,stepc,n > 0)) nil
-        out,n = iterb (out,n)
+        keep state =
+            out,n = state
+            n > 0
+        step state =
+            out,n = state
+            out = ("0123456789":sub ((n % 10) + 1) ((n % 10) + 1)) .. out
+            n = n // 10
+            (out,n)
+        out,n = (out,n) :: iterate keep step
         out
-    yese u:unit =
-        "0"
-    nof u:unit =
-        conta nil
-    (bool.elim (nof,yese,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
-base (kind:i64,j:i64,caution:i64) :: i64 =
-    contg u:unit =
-        conth u:unit =
-            conti u:unit =
-                contj u:unit =
+base kind:i64 j:i64 caution:i64 :: i64 =
+    after u:unit =
+        after u:unit =
+            after u:unit =
+                after u:unit =
                     6
-                yesk u:unit =
-                    2
-                nol u:unit =
-                    contj nil
-                (bool.elim (nol,yesk,same (j % 2,0))) nil
-            yesm u:unit =
-                4
-            non u:unit =
-                conti nil
-            (bool.elim (non,yesm,same (kind,2))) nil
-        yeso u:unit =
-            contq u:unit =
+                (bool.elim ((u:unit = after nil),(u:unit = 2),same (j % 2) 0)) nil
+            (bool.elim ((u:unit = after nil),(u:unit = 4),same kind 2)) nil
+        accept u:unit =
+            after u:unit =
                 3
-            yesr u:unit =
-                5
-            nos u:unit =
-                contq nil
-            (bool.elim (nos,yesr,same (j % 2,0))) nil
-        nop u:unit =
-            conth nil
-        (bool.elim (nop,yeso,same (kind,1))) nil
-    yest u:unit =
-        contv u:unit =
+            (bool.elim ((u:unit = after nil),(u:unit = 5),same (j % 2) 0)) nil
+        reject u:unit =
+            after nil
+        (bool.elim (reject,accept,same kind 1)) nil
+    accept u:unit =
+        after u:unit =
             0
-        yesw u:unit =
-            j % 2
-        nox u:unit =
-            contv nil
-        (bool.elim (nox,yesw,same (kind,3))) nil
-    nou u:unit =
-        contg nil
-    (bool.elim (nou,yest,same (caution,1))) nil
+        (bool.elim ((u:unit = after nil),(u:unit = j % 2),same kind 3)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,same caution 1)) nil
 
 csvof caution:i64 :: str =
     out = ""
     rep = 0
-    itery (kind,j,out,rep) =
-        stepz u:unit =
-            kind = 1
-            iterab (j,out,kind) =
-                stepac u:unit =
-                    j = 0
-                    iterae (out,j) =
-                        stepaf u:unit =
-                            branchaj u:unit =
-                                yesah u:unit =
-                                    out = out .. ","
-                                    out
-                                noai u:unit =
-                                    out
-                                (bool.elim (noai,yesah,differ (out,""))) nil
-                            out = branchaj nil
-                            out = out .. digits (base (kind,j,caution))
-                            j = j + 1
-                            iterae (out,j)
-                        doneag u:unit =
-                            (out,j)
-                        (bool.elim (doneag,stepaf,j < 20)) nil
-                    out,j = iterae (out,j)
-                    kind = kind + 1
-                    iterab (j,out,kind)
-                donead u:unit =
-                    (j,out,kind)
-                (bool.elim (donead,stepac,le kind 3)) nil
-            j,out,kind = iterab (j,out,kind)
-            rep = rep + 1
-            itery (kind,j,out,rep)
-        doneaa u:unit =
-            (kind,j,out,rep)
-        (bool.elim (doneaa,stepz,rep < 10)) nil
-    kind,j,out,rep = itery (kind,j,out,rep)
+    keep state =
+        j,out,rep = state
+        rep < 10
+    step state =
+        j,out,rep = state
+        kind = 1
+        keep state =
+            out,kind = state
+            le kind 3
+        step state =
+            out,kind = state
+            j = 0
+            keep state =
+                out,j = state
+                j < 20
+            step state =
+                out,j = state
+                out = bool.elim (out,out .. ",",differ out "")
+                out = out .. digits (base kind j caution)
+                j = j + 1
+                (out,j)
+            out,j = (out,j) :: iterate keep step
+            kind = kind + 1
+            (out,kind)
+        out,kind = (out,kind) :: iterate keep step
+        rep = rep + 1
+        (j,out,rep)
+    j,out,rep = (j,out,rep) :: iterate keep step
     out
 
-main:i64 =
+run:i64 =
     wsp.agent.init nil
-    brancham u:unit =
-        yesak u:unit =
-            fc = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-            h = wsp.agent.seatfile (1,fc,"",3,2)
-            wsp.agent.setvals (h,5,3,4,4,2,6,6)
-            fu = wsp.agent.file (0,0,0,0,0,1,6,3,2,"caution")
-            h = wsp.agent.seatfile (2,fu,"",3,2)
-            wsp.agent.setvals (h,0,0,0,0,0,1,6)
-            fs = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-            h = wsp.agent.seatfile (3,fs,"",2,0)
-            wsp.agent.setvals (h,7,7,0,0,0,0,2)
+    decide u:unit =
+        accept u:unit =
+            fc = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+            h = wsp.agent.seatfile 1 fc "" 3 2
+            wsp.agent.setvals h 5 3 4 4 2 6 6
+            fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
+            h = wsp.agent.seatfile 2 fu "" 3 2
+            wsp.agent.setvals h 0 0 0 0 0 1 6
+            fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+            h = wsp.agent.seatfile 3 fs "" 2 0
+            wsp.agent.setvals h 7 7 0 0 0 0 2
             (fc,h,fu,fs,cc,cu)
-        noal u:unit =
+        reject u:unit =
             cc = csvof 0
-            fc = wsp.agent.filecsv (cc,600,30,20,"choice")
-            h = wsp.agent.seatfile (1,fc,"",30,20)
-            wsp.agent.setcsv (h,cc,600)
+            fc = wsp.agent.filecsv cc 600 30 20 "choice"
+            h = wsp.agent.seatfile 1 fc "" 30 20
+            wsp.agent.setcsv h cc 600
             cu = csvof 1
-            fu = wsp.agent.filecsv (cu,600,30,20,"caution")
-            h = wsp.agent.seatfile (2,fu,"",30,20)
-            wsp.agent.setcsv (h,cu,600)
-            fs = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-            h = wsp.agent.seatfile (3,fs,"",2,0)
-            wsp.agent.setvals (h,7,7,0,0,0,0,2)
+            fu = wsp.agent.filecsv cu 600 30 20 "caution"
+            h = wsp.agent.seatfile 2 fu "" 30 20
+            wsp.agent.setcsv h cu 600
+            fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+            h = wsp.agent.seatfile 3 fs "" 2 0
+            wsp.agent.setvals h 7 7 0 0 0 0 2
             (fc,h,fu,fs,cc,cu)
-        (bool.elim (noal,yesak,same (xsize nil,1))) nil
-    fc,h,fu,fs,cc,cu = brancham nil
+        (bool.elim (reject,accept,same (xsize nil) 1)) nil
+    fc,h,fu,fs,cc,cu = decide nil
     ops = 0
-    branchav u:unit =
-        yesan u:unit =
+    pick u:unit =
+        accept u:unit =
             n = 3000
-            branchar u:unit =
-                yesap u:unit =
-                    n = 300
-                    n
-                noaq u:unit =
-                    n
-                (bool.elim (noaq,yesap,same (xsize nil,10))) nil
-            n = branchar nil
+            n = bool.elim (n,300,same (xsize nil) 10)
             i = 0
-            iteras (i,ops) =
-                stepat u:unit =
-                    wsp.agent.step 1
-                    i = i + 1
-                    ops = ops + 1
-                    iteras (i,ops)
-                doneau u:unit =
-                    (i,ops)
-                (bool.elim (doneau,stepat,i < n)) nil
-            i,ops = iteras (i,ops)
+            keep state =
+                i,ops = state
+                i < n
+            step state =
+                i,ops = state
+                wsp.agent.step 1
+                i = i + 1
+                ops = ops + 1
+                (i,ops)
+            i,ops = (i,ops) :: iterate keep step
             (n,i,ops)
-        noao u:unit =
+        reject u:unit =
             (n,i,ops)
-        (bool.elim (noao,yesan,same (phase nil,1))) nil
-    n,i,ops = branchav nil
-    branchbe u:unit =
-        yesaw u:unit =
-            s1 = wsp.agent.step 1
-            o1 = wsp.agent.result 1
-            s2 = wsp.agent.step 2
-            o2 = wsp.agent.result 2
-            s3 = wsp.agent.step 3
-            o3 = wsp.agent.result 3
+        (bool.elim (reject,accept,same (phase nil) 1)) nil
+    n,i,ops = pick nil
+    select u:unit =
+        accept u:unit =
+            one = wsp.agent.step 1
+            o = wsp.agent.result 1
+            two = wsp.agent.step 2
+            first = wsp.agent.result 2
+            three = wsp.agent.step 3
+            second = wsp.agent.result 3
             tk = wsp.agent.task nil
             n = 3000
-            branchba u:unit =
-                yesay u:unit =
-                    n = 300
-                    n
-                noaz u:unit =
-                    n
-                (bool.elim (noaz,yesay,same (xsize nil,10))) nil
-            n = branchba nil
+            n = bool.elim (n,300,same (xsize nil) 10)
             i = 0
-            iterbb (t,i,ops) =
-                stepbc u:unit =
-                    t = 0
-                    t = t + wsp.agent.stands s1
-                    t = t + wsp.agent.stands o1
-                    t = t + wsp.agent.stands s2
-                    t = t + wsp.agent.stands o2
-                    t = t + wsp.agent.stands s3
-                    t = t + wsp.agent.stands o3
-                    t = t + wsp.agent.stands tk
-                    i = i + 1
-                    ops = ops + 1
-                    iterbb (t,i,ops)
-                donebd u:unit =
-                    (t,i,ops)
-                (bool.elim (donebd,stepbc,i < n)) nil
-            t,i,ops = iterbb (t,i,ops)
-            (s1,o1,s2,o2,s3,o3,tk,n,i,t,ops)
-        noax u:unit =
-            (s1,o1,s2,o2,s3,o3,tk,n,i,t,ops)
-        (bool.elim (noax,yesaw,same (phase nil,2))) nil
-    s1,o1,s2,o2,s3,o3,tk,n,i,t,ops = branchbe nil
-    branchbq u:unit =
-        yesbf u:unit =
-            branchbp u:unit =
-                yesbh u:unit =
-                    vf = wsp.agent.file (4,3,4,4,2,6,6,3,2,"choice")
+            keep state =
+                i,ops = state
+                i < n
+            step state =
+                i,ops = state
+                t = 0
+                t = t + wsp.agent.stands one
+                t = t + wsp.agent.stands o
+                t = t + wsp.agent.stands two
+                t = t + wsp.agent.stands first
+                t = t + wsp.agent.stands three
+                t = t + wsp.agent.stands second
+                t = t + wsp.agent.stands tk
+                i = i + 1
+                ops = ops + 1
+                (i,ops)
+            i,ops = (i,ops) :: iterate keep step
+            (one,o,two,first,three,second,tk,n,i,t,ops)
+        reject u:unit =
+            (one,o,two,first,three,second,tk,n,i,t,ops)
+        (bool.elim (reject,accept,same (phase nil) 2)) nil
+    one,o,two,first,three,second,tk,n,i,t,ops = select nil
+    route u:unit =
+        accept u:unit =
+            decide u:unit =
+                accept u:unit =
+                    vf = wsp.agent.file 4 3 4 4 2 6 6 3 2 "choice"
                     n = 300
                     i = 0
-                    iterbj (h,i,ops) =
-                        stepbk u:unit =
-                            h = wsp.agent.seatfile (1,vf,"",3,2)
-                            wsp.agent.setvals (h,4,3,4,4,2,6,6)
-                            wsp.agent.step 1
-                            i = i + 1
-                            ops = ops + 1
-                            iterbj (h,i,ops)
-                        donebl u:unit =
-                            (h,i,ops)
-                        (bool.elim (donebl,stepbk,i < n)) nil
-                    h,i,ops = iterbj (h,i,ops)
+                    keep state =
+                        i,ops = state
+                        i < n
+                    step state =
+                        i,ops = state
+                        h = wsp.agent.seatfile 1 vf "" 3 2
+                        wsp.agent.setvals h 4 3 4 4 2 6 6
+                        wsp.agent.step 1
+                        i = i + 1
+                        ops = ops + 1
+                        (i,ops)
+                    i,ops = (i,ops) :: iterate keep step
                     (vf,n,i,h,ops,cc)
-                nobi u:unit =
+                reject u:unit =
                     cc = csvof 0
-                    vf = wsp.agent.filecsv (cc,600,30,20,"choice")
+                    vf = wsp.agent.filecsv cc 600 30 20 "choice"
                     n = 30
                     i = 0
-                    iterbm (h,i,ops) =
-                        stepbn u:unit =
-                            h = wsp.agent.seatfile (1,vf,"",30,20)
-                            wsp.agent.setcsv (h,cc,600)
-                            wsp.agent.step 1
-                            i = i + 1
-                            ops = ops + 1
-                            iterbm (h,i,ops)
-                        donebo u:unit =
-                            (h,i,ops)
-                        (bool.elim (donebo,stepbn,i < n)) nil
-                    h,i,ops = iterbm (h,i,ops)
+                    keep state =
+                        i,ops = state
+                        i < n
+                    step state =
+                        i,ops = state
+                        h = wsp.agent.seatfile 1 vf "" 30 20
+                        wsp.agent.setcsv h cc 600
+                        wsp.agent.step 1
+                        i = i + 1
+                        ops = ops + 1
+                        (i,ops)
+                    i,ops = (i,ops) :: iterate keep step
                     (vf,n,i,h,ops,cc)
-                (bool.elim (nobi,yesbh,same (xsize nil,1))) nil
-            vf,n,i,h,ops,cc = branchbp nil
+                (bool.elim (reject,accept,same (xsize nil) 1)) nil
+            vf,n,i,h,ops,cc = decide nil
             (vf,n,i,h,ops,cc)
-        nobg u:unit =
+        reject u:unit =
             (vf,n,i,h,ops,cc)
-        (bool.elim (nobg,yesbf,same (phase nil,3))) nil
-    vf,n,i,h,ops,cc = branchbq nil
+        (bool.elim (reject,accept,same (phase nil) 3)) nil
+    vf,n,i,h,ops,cc = route nil
     print ("ops: " .. digits ops)
     0
 
-os.exit (main nil)
+os.exit (run nil)

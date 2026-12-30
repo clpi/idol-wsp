@@ -41,10 +41,10 @@ kind = items nil
 ca = items nil
 cb = items nil
 ccw = items nil
-t1o = items nil
-t1l = items nil
-t2o = items nil
-t2l = items nil
+t.one.o = items nil
+t.one.l = items nil
+t.two.o = items nil
+t.two.l = items nil
 tb = items nil
 # per-call evaluation state: the generation mark of the
 # reached nodes, their primal values, their ideal
@@ -71,143 +71,55 @@ gmp = items nil
 # a refusal leaves its code there and in the return
 # value where the return type carries it
 why:i64 =
-    conta u:unit =
+    after u:unit =
         st.why
-    yesb u:unit =
-        0
-    noc u:unit =
-        conta nil
-    (bool.elim (noc,yesb,same (st.why,nil))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 0),same st.why nil)) nil
 
 refusal:str =
     c = why nil
-    contd u:unit =
-        conte u:unit =
-            contf u:unit =
-                contg u:unit =
-                    conth u:unit =
-                        conti u:unit =
-                            contj u:unit =
-                                contk u:unit =
-                                    contl u:unit =
-                                        contm u:unit =
-                                            contn u:unit =
-                                                conto u:unit =
-                                                    contp u:unit =
-                                                        contq u:unit =
-                                                            contr u:unit =
-                                                                conts u:unit =
-                                                                    contt u:unit =
-                                                                        contu u:unit =
-                                                                            contv u:unit =
-                                                                                contw u:unit =
-                                                                                    contx u:unit =
+    after u:unit =
+        after u:unit =
+            after u:unit =
+                after u:unit =
+                    after u:unit =
+                        after u:unit =
+                            after u:unit =
+                                after u:unit =
+                                    after u:unit =
+                                        after u:unit =
+                                            after u:unit =
+                                                after u:unit =
+                                                    after u:unit =
+                                                        after u:unit =
+                                                            after u:unit =
+                                                                after u:unit =
+                                                                    after u:unit =
+                                                                        after u:unit =
+                                                                            after u:unit =
+                                                                                after u:unit =
+                                                                                    after u:unit =
                                                                                         ""
-                                                                                    yesy u:unit =
-                                                                                        "scalar"
-                                                                                    noz u:unit =
-                                                                                        contx nil
-                                                                                    (bool.elim (noz,yesy,same (c,-21))) nil
-                                                                                yesaa u:unit =
-                                                                                    "effect"
-                                                                                noab u:unit =
-                                                                                    contw nil
-                                                                                (bool.elim (noab,yesaa,same (c,-20))) nil
-                                                                            yesac u:unit =
-                                                                                "branch"
-                                                                            noad u:unit =
-                                                                                contv nil
-                                                                            (bool.elim (noad,yesac,same (c,-19))) nil
-                                                                        yesae u:unit =
-                                                                            "integer"
-                                                                        noaf u:unit =
-                                                                            contu nil
-                                                                        (bool.elim (noaf,yesae,same (c,-18))) nil
-                                                                    yesag u:unit =
-                                                                        "withdrawn"
-                                                                    noah u:unit =
-                                                                        contt nil
-                                                                    (bool.elim (noah,yesag,same (c,-17))) nil
-                                                                yesai u:unit =
-                                                                    "premises"
-                                                                noaj u:unit =
-                                                                    conts nil
-                                                                (bool.elim (noaj,yesai,same (c,-16))) nil
-                                                            yesak u:unit =
-                                                                "text"
-                                                            noal u:unit =
-                                                                contr nil
-                                                            (bool.elim (noal,yesak,same (c,-15))) nil
-                                                        yesam u:unit =
-                                                            "resource"
-                                                        noan u:unit =
-                                                            contq nil
-                                                        (bool.elim (noan,yesam,same (c,-14))) nil
-                                                    yesao u:unit =
-                                                        "anchor"
-                                                    noap u:unit =
-                                                        contp nil
-                                                    (bool.elim (noap,yesao,same (c,-13))) nil
-                                                yesaq u:unit =
-                                                    "unknown"
-                                                noar u:unit =
-                                                    conto nil
-                                                (bool.elim (noar,yesaq,same (c,-12))) nil
-                                            yesas u:unit =
-                                                "contract"
-                                            noat u:unit =
-                                                contn nil
-                                            (bool.elim (noat,yesas,same (c,-11))) nil
-                                        yesau u:unit =
-                                            "broadcast"
-                                        noav u:unit =
-                                            contm nil
-                                        (bool.elim (noav,yesau,same (c,-10))) nil
-                                    yesaw u:unit =
-                                        "axis"
-                                    noax u:unit =
-                                        contl nil
-                                    (bool.elim (noax,yesaw,same (c,-9))) nil
-                                yesay u:unit =
-                                    "coordinate"
-                                noaz u:unit =
-                                    contk nil
-                                (bool.elim (noaz,yesay,same (c,-8))) nil
-                            yesba u:unit =
-                                "extent"
-                            nobb u:unit =
-                                contj nil
-                            (bool.elim (nobb,yesba,same (c,-7))) nil
-                        yesbc u:unit =
-                            "count"
-                        nobd u:unit =
-                            conti nil
-                        (bool.elim (nobd,yesbc,same (c,-6))) nil
-                    yesbe u:unit =
-                        "zero"
-                    nobf u:unit =
-                        conth nil
-                    (bool.elim (nobf,yesbe,same (c,-5))) nil
-                yesbg u:unit =
-                    "integral"
-                nobh u:unit =
-                    contg nil
-                (bool.elim (nobh,yesbg,same (c,-4))) nil
-            yesbi u:unit =
-                "range"
-            nobj u:unit =
-                contf nil
-            (bool.elim (nobj,yesbi,same (c,-3))) nil
-        yesbk u:unit =
-            "dtype"
-        nobl u:unit =
-            conte nil
-        (bool.elim (nobl,yesbk,same (c,-2))) nil
-    yesbm u:unit =
-        "shape"
-    nobn u:unit =
-        contd nil
-    (bool.elim (nobn,yesbm,same (c,-1))) nil
+                                                                                    (bool.elim ((u:unit = after nil),(u:unit = "scalar"),same c -21)) nil
+                                                                                (bool.elim ((u:unit = after nil),(u:unit = "effect"),same c -20)) nil
+                                                                            (bool.elim ((u:unit = after nil),(u:unit = "branch"),same c -19)) nil
+                                                                        (bool.elim ((u:unit = after nil),(u:unit = "integer"),same c -18)) nil
+                                                                    (bool.elim ((u:unit = after nil),(u:unit = "withdrawn"),same c -17)) nil
+                                                                (bool.elim ((u:unit = after nil),(u:unit = "premises"),same c -16)) nil
+                                                            (bool.elim ((u:unit = after nil),(u:unit = "text"),same c -15)) nil
+                                                        (bool.elim ((u:unit = after nil),(u:unit = "resource"),same c -14)) nil
+                                                    (bool.elim ((u:unit = after nil),(u:unit = "anchor"),same c -13)) nil
+                                                (bool.elim ((u:unit = after nil),(u:unit = "unknown"),same c -12)) nil
+                                            (bool.elim ((u:unit = after nil),(u:unit = "contract"),same c -11)) nil
+                                        (bool.elim ((u:unit = after nil),(u:unit = "broadcast"),same c -10)) nil
+                                    (bool.elim ((u:unit = after nil),(u:unit = "axis"),same c -9)) nil
+                                (bool.elim ((u:unit = after nil),(u:unit = "coordinate"),same c -8)) nil
+                            (bool.elim ((u:unit = after nil),(u:unit = "extent"),same c -7)) nil
+                        (bool.elim ((u:unit = after nil),(u:unit = "count"),same c -6)) nil
+                    (bool.elim ((u:unit = after nil),(u:unit = "zero"),same c -5)) nil
+                (bool.elim ((u:unit = after nil),(u:unit = "integral"),same c -4)) nil
+            (bool.elim ((u:unit = after nil),(u:unit = "range"),same c -3)) nil
+        (bool.elim ((u:unit = after nil),(u:unit = "dtype"),same c -2)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "shape"),same c -1)) nil
 
 fail code:i64 :: i64 =
     st.why = code
@@ -222,232 +134,190 @@ blen:i64 = tb:len
 
 wtext s:str :: i64 =
     j = 1
-    iterbo j =
-        stepbp u:unit =
-            putb (s:byte j)
-            j = j + 1
-            iterbo j
-        donebq u:unit =
-            j
-        (bool.elim (donebq,stepbp,le j s:len)) nil
-    j = iterbo j
+    step j =
+        putb (s:byte j)
+        j = j + 1
+        j
+    j = j :: iterate (j = le j s:len) step
     s:len
 
-piece (off:i64,len:i64) :: str =
+piece off:i64 len:i64 :: str =
     out = ""
     j = 0
-    iterbr (b,out,j) =
-        stepbs u:unit =
-            b = tb ((off + j) + 1)
-            out = appv (out,b:char)
-            j = j + 1
-            iterbr (b,out,j)
-        donebt u:unit =
-            (b,out,j)
-        (bool.elim (donebt,stepbs,j < len)) nil
-    b,out,j = iterbr (b,out,j)
+    keep state =
+        out,j = state
+        j < len
+    step state =
+        out,j = state
+        b = tb ((off + j) + 1)
+        out = appv out b:char
+        j = j + 1
+        (out,j)
+    out,j = (out,j) :: iterate keep step
     out
     # append one string to another through a parameter-only
     # face (the D-FORM-safe form for concatenation)
 
-appv (a:str,v:str) :: str = a .. v
+appv a:str v:str :: str = a .. v
 
-streq (a:str,b:str) :: i64 =
-    contbu u:unit =
+streq a:str b:str :: i64 =
+    after u:unit =
         i = 1
-        iterbv i =
-            stepbw u:unit =
-                contby u:unit =
+        walk i =
+            step u:unit =
+                after u:unit =
                     i = i + 1
-                    iterbv i
-                yesbz u:unit =
-                    0
-                noca u:unit =
-                    contby nil
-                (bool.elim (noca,yesbz,differ (a:byte i,b:byte i))) nil
-            donebx u:unit =
+                    walk i
+                (bool.elim ((u:unit = after nil),(u:unit = 0),differ (a:byte i) (b:byte i))) nil
+            done u:unit =
                 1
-            (bool.elim (donebx,stepbw,le i a:len)) nil
-        iterbv i
-    yescb u:unit =
-        0
-    nocc u:unit =
-        contbu nil
-    (bool.elim (nocc,yescb,differ (a:len,b:len))) nil
+            (bool.elim (done,step,le i a:len)) nil
+        walk i
+    (bool.elim ((u:unit = after nil),(u:unit = 0),differ a:len b:len)) nil
 
 digits v:i64 :: str =
-    contcd u:unit =
+    after u:unit =
         out = ""
         n = v
-        iterce (d,out,n) =
-            stepcf u:unit =
-                d = 48 + (n % 10)
-                out = appv (d:char,out)
-                n = n // 10
-                iterce (d,out,n)
-            donecg u:unit =
-                (d,out,n)
-            (bool.elim (donecg,stepcf,n > 0)) nil
-        d,out,n = iterce (d,out,n)
+        keep state =
+            out,n = state
+            n > 0
+        step state =
+            out,n = state
+            d = 48 + (n % 10)
+            out = appv d:char out
+            n = n // 10
+            (out,n)
+        out,n = (out,n) :: iterate keep step
         out
-    yesch u:unit =
-        "0"
-    noci u:unit =
-        contcd nil
-    (bool.elim (noci,yesch,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
 itext v:i64 :: str =
-    contcj u:unit =
+    after u:unit =
         digits v
         # a substring built byte by byte: this home's own sub
         # face (expression subtraction) shadows the string edge
         # of the same name inside the home, so no string is
         # ever cut with that edge here
-    yesck u:unit =
-        appv ("-",digits (0 - v))
-    nocl u:unit =
-        contcj nil
-    (bool.elim (nocl,yesck,v < 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = appv "-" (digits (0 - v))),v < 0)) nil
 
-substr (s:str,a:i64,b:i64) :: str =
+sub.str s:str a:i64 b:i64 :: str =
     out = ""
     i = a
-    itercm (c,out,i) =
-        stepcn u:unit =
-            c = s:byte i
-            out = appv (out,c:char)
-            i = i + 1
-            itercm (c,out,i)
-        doneco u:unit =
-            (c,out,i)
-        (bool.elim (doneco,stepcn,le i b)) nil
-    c,out,i = itercm (c,out,i)
+    keep state =
+        out,i = state
+        le i b
+    step state =
+        out,i = state
+        c = s:byte i
+        out = appv out c:char
+        i = i + 1
+        (out,i)
+    out,i = (out,i) :: iterate keep step
     out
     # ---- text reading: split a comma text into the token
     # table (the agent home's split idiom, one output table)
 
-split2 (s:str,sep:i64) :: i64 =
+split.two s:str sep:i64 :: i64 =
     n = 0
     mark = 1
     i = 1
     empty = ""
-    itercp (n,mark,i) =
-        stepcq u:unit =
-            branchcw u:unit =
-                yescs u:unit =
-                    n = n + 1
-                    yescu u:unit =
+    keep state =
+        n,mark,i = state
+        le i s:len
+    step state =
+        n,mark,i = state
+        decide u:unit =
+            accept u:unit =
+                n = n + 1
+                decide u:unit =
+                    accept u:unit =
                         tok n = empty
                         tok
-                    nocv u:unit =
-                        tok n = substr (s,mark,i - 1)
+                    reject u:unit =
+                        tok n = sub.str s mark (i - 1)
                         tok
-                    (bool.elim (nocv,yescu,same (i,mark))) nil
-                    mark = i + 1
-                    (n,mark)
-                noct u:unit =
-                    (n,mark)
-                (bool.elim (noct,yescs,same (s:byte i,sep))) nil
-            n,mark = branchcw nil
-            i = i + 1
-            itercp (n,mark,i)
-        donecr u:unit =
-            (n,mark,i)
-        (bool.elim (donecr,stepcq,le i s:len)) nil
-    n,mark,i = itercp (n,mark,i)
-    branchcz u:unit =
-        yescx u:unit =
+                    (bool.elim (reject,accept,same i mark)) nil
+                decide nil
+                mark = i + 1
+                (n,mark)
+            reject u:unit =
+                (n,mark)
+            (bool.elim (reject,accept,same (s:byte i) sep)) nil
+        n,mark = decide nil
+        i = i + 1
+        (n,mark,i)
+    n,mark,i = (n,mark,i) :: iterate keep step
+    decide u:unit =
+        accept u:unit =
             n = n + 1
-            tok n = substr (s,mark,s:len)
+            tok n = sub.str s mark s:len
             n
-        nocy u:unit =
+        reject u:unit =
             n
-        (bool.elim (nocy,yescx,ge s:len mark)) nil
-    n = branchcz nil
+        (bool.elim (reject,accept,ge s:len mark)) nil
+    n = decide nil
     st.ntok = n
     n
 
 tokof j:i64 :: str =
-    contda u:unit =
-        contdb u:unit =
+    after u:unit =
+        after u:unit =
             tok j
-        yesdc u:unit =
-            ""
-        nodd u:unit =
-            contdb nil
-        (bool.elim (nodd,yesdc,j > st.ntok)) nil
-    yesde u:unit =
-        ""
-    nodf u:unit =
-        contda nil
-    (bool.elim (nodf,yesde,j < 1)) nil
+        (bool.elim ((u:unit = after nil),(u:unit = ""),j > st.ntok)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = ""),j < 1)) nil
 
 isint s:str :: i64 =
-    contdg u:unit =
+    after u:unit =
         i = 1
-        contdh i =
-            iterdi (b,i) =
-                stepdj u:unit =
+        after i =
+            walk i =
+                step u:unit =
                     b = s:byte i
-                    contdl u:unit =
-                        contdm u:unit =
+                    after u:unit =
+                        after u:unit =
                             i = i + 1
-                            iterdi (b,i)
-                        yesdn u:unit =
-                            0
-                        nodo u:unit =
-                            contdm nil
-                        (bool.elim (nodo,yesdn,b > 57)) nil
-                    yesdp u:unit =
-                        0
-                    nodq u:unit =
-                        contdl nil
-                    (bool.elim (nodq,yesdp,b < 48)) nil
-                donedk u:unit =
+                            walk i
+                        (bool.elim ((u:unit = after nil),(u:unit = 0),b > 57)) nil
+                    (bool.elim ((u:unit = after nil),(u:unit = 0),b < 48)) nil
+                done u:unit =
                     1
-                (bool.elim (donedk,stepdj,le i s:len)) nil
-            iterdi (b,i)
-        yesdr u:unit =
-            contdt u:unit =
+                (bool.elim (done,step,le i s:len)) nil
+            walk i
+        accept u:unit =
+            after u:unit =
                 i = 2
-                contdh i
-            yesdu u:unit =
-                0
-            nodv u:unit =
-                contdt nil
-            (bool.elim (nodv,yesdu,same (s:len,1))) nil
-        nods u:unit =
-            contdh i
-        (bool.elim (nods,yesdr,same (s:byte 1,45))) nil
-    yesdw u:unit =
-        0
-    nodx u:unit =
-        contdg nil
-    (bool.elim (nodx,yesdw,same (s:len,0))) nil
+                after i
+            (bool.elim ((u:unit = after nil),(u:unit = 0),same s:len 1)) nil
+        reject u:unit =
+            after i
+        (bool.elim (reject,accept,same (s:byte 1) 45)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 0),same s:len 0)) nil
 
-atoi2 s:str :: i64 =
+atoi.two s:str :: i64 =
     v = 0
     i = 1
     neg = 0
-    branchea u:unit =
-        yesdy u:unit =
+    decide u:unit =
+        accept u:unit =
             neg = 1
             i = 2
             (neg,i)
-        nodz u:unit =
+        reject u:unit =
             (neg,i)
-        (bool.elim (nodz,yesdy,same (s:byte 1,45))) nil
-    neg,i = branchea nil
-    itereb (v,i) =
-        stepec u:unit =
-            v = (v * 10) + ((s:byte i) - 48)
-            i = i + 1
-            itereb (v,i)
-        doneed u:unit =
-            (v,i)
-        (bool.elim (doneed,stepec,le i s:len)) nil
-    v,i = itereb (v,i)
-    contee u:unit =
+        (bool.elim (reject,accept,same (s:byte 1) 45)) nil
+    neg,i = decide nil
+    keep state =
+        v,i = state
+        le i s:len
+    step state =
+        v,i = state
+        v = (v * 10) + ((s:byte i) - 48)
+        i = i + 1
+        (v,i)
+    v,i = (v,i) :: iterate keep step
+    after u:unit =
         v
         # ---- coordinates. Flat index to coordinates over the
         # extents staged in de slots 1..rank, axis order. The
@@ -459,126 +329,96 @@ atoi2 s:str :: i64 =
         # reversal is spelled as two upward copies around an
         # upward walk (the numeric home's decomp, carried here
         # in this home's own scratch).
-    yesef u:unit =
-        0 - v
-    noeg u:unit =
-        contee nil
-    (bool.elim (noeg,yesef,same (neg,1))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 0 - v),same neg 1)) nil
 
-decomp (flat:i64,rank:i64) :: i64 =
+decomp flat:i64 rank:i64 :: i64 =
     p = 1
-    itereh p =
-        stepei u:unit =
-            er p = de ((rank - p) + 1)
-            p = p + 1
-            itereh p
-        doneej u:unit =
-            p
-        (bool.elim (doneej,stepei,le p rank)) nil
-    p = itereh p
+    step p =
+        er p = de ((rank - p) + 1)
+        p = p + 1
+        p
+    p = p :: iterate (p = le p rank) step
     rem = flat
     p = 1
-    iterek (ext,co,rem,p) =
-        stepel u:unit =
-            ext = er p
-            co = 0
-            branchep u:unit =
-                yesen u:unit =
-                    co = rem % ext
-                    rem = rem // ext
-                    (co,rem)
-                noeo u:unit =
-                    (co,rem)
-                (bool.elim (noeo,yesen,differ (ext,0))) nil
-            co,rem = branchep nil
-            dr p = co
-            p = p + 1
-            iterek (ext,co,rem,p)
-        doneem u:unit =
-            (ext,co,rem,p)
-        (bool.elim (doneem,stepel,le p rank)) nil
-    ext,co,rem,p = iterek (ext,co,rem,p)
+    keep state =
+        rem,p = state
+        le p rank
+    advance state =
+        rem,p = state
+        ext = er p
+        co = 0
+        decide u:unit =
+            accept u:unit =
+                co = rem % ext
+                rem = rem // ext
+                (co,rem)
+            reject u:unit =
+                (co,rem)
+            (bool.elim (reject,accept,differ ext 0)) nil
+        co,rem = decide nil
+        dr p = co
+        p = p + 1
+        (rem,p)
+    rem,p = (rem,p) :: iterate keep advance
     p = 1
-    itereq p =
-        steper u:unit =
-            dc p = dr ((rank - p) + 1)
-            p = p + 1
-            itereq p
-        donees u:unit =
-            p
-        (bool.elim (donees,steper,le p rank)) nil
-    p = itereq p
+    update p =
+        dc p = dr ((rank - p) + 1)
+        p = p + 1
+        p
+    p = p :: iterate (p = le p rank) update
     0
     # stage a weight's extents in de and decompose a flat
     # index over them; dc holds the coordinates, the rank
     # is returned
 
-coords (flat:i64,w:i64) :: i64 =
+coords flat:i64 w:i64 :: i64 =
     rank = wsp.numeric.rankof w
     j = 1
-    iteret j =
-        stepeu u:unit =
-            de j = wsp.numeric.dimof (w,j - 1)
-            j = j + 1
-            iteret j
-        doneev u:unit =
-            j
-        (bool.elim (doneev,stepeu,le j rank)) nil
-    j = iteret j
-    dcr = decomp (flat,rank)
+    step j =
+        de j = wsp.numeric.dimof w (j - 1)
+        j = j + 1
+        j
+    j = j :: iterate (j = le j rank) step
+    dcr = decomp flat rank
     rank
     # the coords text of the coordinates currently in dc
 
 dctext rank:i64 :: str =
-    t = ""
+    first = ""
     j = 1
-    iterew (t,j) =
-        stepex u:unit =
-            branchfb u:unit =
-                yesez u:unit =
-                    t = appv (t,",")
-                    t
-                nofa u:unit =
-                    t
-                (bool.elim (nofa,yesez,j > 1)) nil
-            t = branchfb nil
-            t = appv (t,itext (dc j))
-            j = j + 1
-            iterew (t,j)
-        doneey u:unit =
-            (t,j)
-        (bool.elim (doneey,stepex,le j rank)) nil
-    t,j = iterew (t,j)
-    t
+    keep state =
+        first,j = state
+        le j rank
+    step state =
+        first,j = state
+        first = (bool.elim ((u:unit = first),(u:unit = appv first ","),j > 1)) nil
+        first = appv first (itext (dc j))
+        j = j + 1
+        (first,j)
+    first,j = (first,j) :: iterate keep step
+    first
     # the coords text of a flat index into a weight
 
-coordtext (flat:i64,w:i64) :: str =
-    rank = coords (flat,w)
+coordtext flat:i64 w:i64 :: str =
+    rank = coords flat w
     dctext rank
     # the dims text of a weight ("" at rank zero)
 
 dimtextof w:i64 :: str =
-    t = ""
+    first = ""
     rank = wsp.numeric.rankof w
     j = 1
-    iterfc (t,j) =
-        stepfd u:unit =
-            branchfh u:unit =
-                yesff u:unit =
-                    t = appv (t,",")
-                    t
-                nofg u:unit =
-                    t
-                (bool.elim (nofg,yesff,j > 1)) nil
-            t = branchfh nil
-            t = appv (t,itext (wsp.numeric.dimof (w,j - 1)))
-            j = j + 1
-            iterfc (t,j)
-        donefe u:unit =
-            (t,j)
-        (bool.elim (donefe,stepfd,le j rank)) nil
-    t,j = iterfc (t,j)
-    t
+    keep state =
+        first,j = state
+        le j rank
+    step state =
+        first,j = state
+        first = (bool.elim ((u:unit = first),(u:unit = appv first ","),j > 1)) nil
+        first = appv first (itext (wsp.numeric.dimof w (j - 1)))
+        j = j + 1
+        (first,j)
+    first,j = (first,j) :: iterate keep step
+    first
     # a zero Q weight of a weight's shape, carrying no
     # support of its own
 
@@ -586,187 +426,135 @@ zerow w:i64 :: i64 =
     dims = dimtextof w
     card = wsp.numeric.cardof w
     vals = ""
-    branchfn u:unit =
-        yesfi u:unit =
+    decide u:unit =
+        accept u:unit =
             vals = "0"
             k = 2
-            iterfk (vals,k) =
-                stepfl u:unit =
-                    vals = appv (vals,",0")
-                    k = k + 1
-                    iterfk (vals,k)
-                donefm u:unit =
-                    (vals,k)
-                (bool.elim (donefm,stepfl,le k card)) nil
-            vals,k = iterfk (vals,k)
+            keep state =
+                vals,k = state
+                le k card
+            step state =
+                vals,k = state
+                vals = appv vals ",0"
+                k = k + 1
+                (vals,k)
+            vals,k = (vals,k) :: iterate keep step
             (vals,k)
-        nofj u:unit =
+        reject u:unit =
             (vals,k)
-        (bool.elim (nofj,yesfi,card > 0)) nil
-    vals,k = branchfn nil
-    wsp.numeric.lit (0,0,dims,vals)
+        (bool.elim (reject,accept,card > 0)) nil
+    vals,k = decide nil
+    wsp.numeric.lit 0 0 dims vals
 
 negw x:i64 :: i64 =
     z = zerow x
-    contfo u:unit =
-        wsp.numeric.sub (z,x)
+    after u:unit =
+        wsp.numeric.sub z x
         # ---- constructors. A node is appended only over
         # existing children, so a child's handle is always
         # smaller than its parent's.
-    yesfp u:unit =
-        z
-    nofq u:unit =
-        contfo nil
-    (bool.elim (nofq,yesfp,z < 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = z),z < 0)) nil
 
-mknode (k:i64,a:i64,b:i64,cw:i64,t1:str,t2:str) :: i64 =
-    o1 = blen nil
-    l1 = wtext t1
-    o2 = blen nil
-    l2 = wtext t2
+mknode k:i64 a:i64 b:i64 cw:i64 one:str two:str :: i64 =
+    o = blen nil
+    l = wtext one
+    first = blen nil
+    second = wtext two
     h = (kind:len) + 1
     kind h = k
     ca h = a
     cb h = b
     ccw h = cw
-    t1o h = o1
-    t1l h = l1
-    t2o h = o2
-    t2l h = l2
+    t.one.o h = o
+    t.one.l h = l
+    t.two.o h = first
+    t.two.l h = second
     h
 
 childok x:i64 :: i64 =
-    contfr u:unit =
-        contfs u:unit =
+    after u:unit =
+        after u:unit =
             1
-        yesft u:unit =
-            0
-        nofu u:unit =
-            contfs nil
-        (bool.elim (nofu,yesft,x > (kind:len))) nil
-    yesfv u:unit =
-        0
-    nofw u:unit =
-        contfr nil
-    (bool.elim (nofw,yesfv,x < 1)) nil
+        (bool.elim ((u:unit = after nil),(u:unit = 0),x > (kind:len))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 0),x < 1)) nil
 
 input:i64 =
     st.why = 0
-    mknode (1,0,0,0,"","")
+    mknode 1 0 0 0 "" ""
 
 constant w:i64 :: i64 =
     st.why = 0
-    contfx u:unit =
-        mknode (2,0,0,w,"","")
-    yesfy u:unit =
-        fail -1
-    nofz u:unit =
-        contfx nil
-    (bool.elim (nofz,yesfy,w < 1)) nil
+    after u:unit =
+        mknode 2 0 0 w "" ""
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),w < 1)) nil
 
-binode (k:i64,a:i64,b:i64) :: i64 =
-    contga u:unit =
-        contgb u:unit =
-            mknode (k,a,b,0,"","")
-        yesgc u:unit =
-            fail -1
-        nogd u:unit =
-            contgb nil
-        (bool.elim (nogd,yesgc,same (childok b,0))) nil
-    yesge u:unit =
-        fail -1
-    nogf u:unit =
-        contga nil
-    (bool.elim (nogf,yesge,same (childok a,0))) nil
+binode k:i64 a:i64 b:i64 :: i64 =
+    after u:unit =
+        after u:unit =
+            mknode k a b 0 "" ""
+        (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok b) 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
 
-add (a:i64,b:i64) :: i64 =
+add a:i64 b:i64 :: i64 =
     st.why = 0
-    binode (3,a,b)
+    binode 3 a b
 
-sub (a:i64,b:i64) :: i64 =
+sub a:i64 b:i64 :: i64 =
     st.why = 0
-    binode (4,a,b)
+    binode 4 a b
 
-mul (a:i64,b:i64) :: i64 =
+mul a:i64 b:i64 :: i64 =
     st.why = 0
-    binode (5,a,b)
+    binode 5 a b
 
-div (a:i64,b:i64) :: i64 =
+div a:i64 b:i64 :: i64 =
     st.why = 0
-    binode (6,a,b)
+    binode 6 a b
 
-scale (a:i64,s:i64) :: i64 =
+scale a:i64 s:i64 :: i64 =
     st.why = 0
-    binode (7,a,s)
+    binode 7 a s
 
-read (a:i64,coords:str) :: i64 =
+read a:i64 coords:str :: i64 =
     st.why = 0
-    contgg u:unit =
-        mknode (8,a,0,0,coords,"")
-    yesgh u:unit =
-        fail -1
-    nogi u:unit =
-        contgg nil
-    (bool.elim (nogi,yesgh,same (childok a,0))) nil
+    after u:unit =
+        mknode 8 a 0 0 coords ""
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
 
-replace (a:i64,coords:str,x:i64) :: i64 =
+replace a:i64 coords:str x:i64 :: i64 =
     st.why = 0
-    contgj u:unit =
-        contgk u:unit =
-            mknode (9,a,x,0,coords,"")
-        yesgl u:unit =
-            fail -1
-        nogm u:unit =
-            contgk nil
-        (bool.elim (nogm,yesgl,same (childok x,0))) nil
-    yesgn u:unit =
-        fail -1
-    nogo u:unit =
-        contgj nil
-    (bool.elim (nogo,yesgn,same (childok a,0))) nil
+    after u:unit =
+        after u:unit =
+            mknode 9 a x 0 coords ""
+        (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok x) 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
 
-broadcast (a:i64,dims:str,map:str) :: i64 =
+broadcast a:i64 dims:str map:str :: i64 =
     st.why = 0
-    contgp u:unit =
-        mknode (10,a,0,0,dims,map)
-    yesgq u:unit =
-        fail -1
-    nogr u:unit =
-        contgp nil
-    (bool.elim (nogr,yesgq,same (childok a,0))) nil
+    after u:unit =
+        mknode 10 a 0 0 dims map
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
 
-contract (a:i64,b:i64,axes:str,axes2:str) :: i64 =
+contract a:i64 b:i64 axes:str two:str :: i64 =
     st.why = 0
-    binode2 (11,a,b,axes,axes2)
+    binode.two 11 a b axes two
 
-binode2 (k:i64,a:i64,b:i64,t1:str,t2:str) :: i64 =
-    contgs u:unit =
-        contgt u:unit =
-            mknode (k,a,b,0,t1,t2)
-        yesgu u:unit =
-            fail -1
-        nogv u:unit =
-            contgt nil
-        (bool.elim (nogv,yesgu,same (childok b,0))) nil
-    yesgw u:unit =
-        fail -1
-    nogx u:unit =
-        contgs nil
-    (bool.elim (nogx,yesgw,same (childok a,0))) nil
+binode.two k:i64 a:i64 b:i64 one:str two:str :: i64 =
+    after u:unit =
+        after u:unit =
+            mknode k a b 0 one two
+        (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok b) 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
 
 branch a:i64 :: i64 =
     st.why = 0
-    contgy u:unit =
-        mknode (12,a,0,0,"","")
-    yesgz u:unit =
-        fail -1
-    noha u:unit =
-        contgy nil
-    (bool.elim (noha,yesgz,same (childok a,0))) nil
+    after u:unit =
+        mknode 12 a 0 0 "" ""
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok a) 0)) nil
 
 draw:i64 =
     st.why = 0
-    mknode (13,0,0,0,"","")
+    mknode 13 0 0 0 "" ""
     # ---- reachability and the structural refusal walk.
     # The generation mark keeps a call's reached set
     # without clearing: gm holds the generation in which
@@ -781,102 +569,83 @@ draw:i64 =
 
 reach e:i64 :: i64 =
     gen = 0
-    branchhd u:unit =
-        yeshb u:unit =
-            gen = st.gen
-            gen
-        nohc u:unit =
-            gen
-        (bool.elim (nohc,yeshb,differ (st.gen,nil))) nil
-    gen = branchhd nil
+    gen = bool.elim (gen,st.gen,differ st.gen nil)
     gen = gen + 1
     st.gen = gen
     i = (gm:len) + 1
-    iterhe i =
-        stephf u:unit =
-            gm i = 0
-            i = i + 1
-            iterhe i
-        donehg u:unit =
-            i
-        (bool.elim (donehg,stephf,le i e)) nil
-    i = iterhe i
+    step i =
+        gm i = 0
+        i = i + 1
+        i
+    i = i :: iterate (i = le i e) step
     stk = items nil
     sp = 0
     sp = sp + 1
     stk sp = e
-    iterhh (n,sp,a,b) =
-        stephi u:unit =
-            n = stk sp
-            sp = sp - 1
-            branchhs u:unit =
-                yeshk u:unit =
-                    gm n = gen
-                    a = ca n
-                    branchho u:unit =
-                        yeshm u:unit =
-                            sp = sp + 1
-                            stk sp = a
-                            sp
-                        nohn u:unit =
-                            sp
-                        (bool.elim (nohn,yeshm,ge a 1)) nil
-                    sp = branchho nil
-                    b = cb n
-                    branchhr u:unit =
-                        yeshp u:unit =
-                            sp = sp + 1
-                            stk sp = b
-                            sp
-                        nohq u:unit =
-                            sp
-                        (bool.elim (nohq,yeshp,ge b 1)) nil
-                    sp = branchhr nil
-                    (a,sp,b)
-                nohl u:unit =
-                    (a,sp,b)
-                (bool.elim (nohl,yeshk,differ (gm n,gen))) nil
-            a,sp,b = branchhs nil
-            iterhh (n,sp,a,b)
-        donehj u:unit =
-            (n,sp,a,b)
-        (bool.elim (donehj,stephi,ge sp 1)) nil
-    n,sp,a,b = iterhh (n,sp,a,b)
+    keep state =
+        sp,a,b = state
+        ge sp 1
+    advance state =
+        sp,a,b = state
+        n = stk sp
+        sp = sp - 1
+        decide u:unit =
+            accept u:unit =
+                gm n = gen
+                a = ca n
+                decide u:unit =
+                    accept u:unit =
+                        sp = sp + 1
+                        stk sp = a
+                        sp
+                    reject u:unit =
+                        sp
+                    (bool.elim (reject,accept,ge a 1)) nil
+                sp = decide nil
+                b = cb n
+                pick u:unit =
+                    accept u:unit =
+                        sp = sp + 1
+                        stk sp = b
+                        sp
+                    reject u:unit =
+                        sp
+                    (bool.elim (reject,accept,ge b 1)) nil
+                sp = pick nil
+                (a,sp,b)
+            reject u:unit =
+                (a,sp,b)
+            (bool.elim (reject,accept,differ (gm n) gen)) nil
+        a,sp,b = decide nil
+        (sp,a,b)
+    sp,a,b = (sp,a,b) :: iterate keep advance
     0
 
 structcheck e:i64 :: i64 =
     n = 1
-    iterht n =
-        stephu u:unit =
-            conthw u:unit =
+    walk n =
+        step u:unit =
+            after u:unit =
                 n = n + 1
-                iterht n
-            yeshx u:unit =
-                conthz u:unit =
-                    contia u:unit =
-                        conthw nil
-                    yesib u:unit =
-                        fail -20
-                    noic u:unit =
-                        contia nil
-                    (bool.elim (noic,yesib,same (kind n,13))) nil
-                yesid u:unit =
-                    fail -19
-                noie u:unit =
-                    conthz nil
-                (bool.elim (noie,yesid,same (kind n,12))) nil
-            nohy u:unit =
-                conthw nil
-            (bool.elim (nohy,yeshx,same (gm n,st.gen))) nil
-        donehv u:unit =
+                walk n
+            accept u:unit =
+                after u:unit =
+                    after u:unit =
+                        after nil
+                    (bool.elim ((u:unit = after nil),(u:unit = fail -20),same (kind n) 13)) nil
+                (bool.elim ((u:unit = after nil),(u:unit = fail -19),same (kind n) 12)) nil
+            reject u:unit =
+                after nil
+            (bool.elim (reject,accept,same (gm n) st.gen)) nil
+        done u:unit =
             0
             # a child's value in the walk in progress: mode 0 is
             # the primal table, mode 1 the ideal table
-        (bool.elim (donehv,stephu,le n e)) nil
-    iterht n
+        (bool.elim (done,step,le n e)) nil
+    walk n
 
-valof (mode:i64,node:i64) :: i64 =
-    contif u:unit =
+valof mode:i64 node:i64 :: i64 =
+    after u:unit =
         iv node
         # ---- the two evaluations, one ascending walk each.
         # Mode 0 is the primal evaluation under the chapter's
@@ -884,204 +653,102 @@ valof (mode:i64,node:i64) :: i64 =
         # leaves lifted to Q, every interior node evaluated at
         # dtype Q. A numeric face's refusal is the walk's
         # refusal, returned unchanged.
-    yesig u:unit =
-        pv node
-    noih u:unit =
-        contif nil
-    (bool.elim (noih,yesig,same (mode,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = pv node),same mode 0)) nil
 
-walk (e:i64,w:i64,mode:i64) :: i64 =
+walk e:i64 w:i64 mode:i64 :: i64 =
     n = 1
-    iterii (k,v,s,a,bv,n) =
-        stepij u:unit =
-            contil (k,v,s,a,bv) =
+    walk v s a bv n =
+        step u:unit =
+            after k v s a bv =
                 n = n + 1
-                iterii (k,v,s,a,bv,n)
-            yesim u:unit =
+                walk v s a bv n
+            accept u:unit =
                 k = kind n
                 v = 0
-                branchit u:unit =
-                    yesio u:unit =
-                        branchis u:unit =
-                            yesiq u:unit =
-                                v = w
-                                v
-                            noir u:unit =
-                                v = wsp.numeric.cast (0,0,w)
-                                v
-                            (bool.elim (noir,yesiq,same (mode,0))) nil
-                        v = branchis nil
+                decide u:unit =
+                    accept u:unit =
+                        v = (bool.elim ((u:unit = wsp.numeric.cast 0 0 w),(u:unit = w),same mode 0)) nil
                         v
-                    noip u:unit =
+                    reject u:unit =
                         v
-                    (bool.elim (noip,yesio,same (k,1))) nil
-                v = branchit nil
-                branchiz u:unit =
-                    yesiu u:unit =
-                        branchiy u:unit =
-                            yesiw u:unit =
-                                v = ccw n
-                                v
-                            noix u:unit =
-                                v = wsp.numeric.cast (0,0,ccw n)
-                                v
-                            (bool.elim (noix,yesiw,same (mode,0))) nil
-                        v = branchiy nil
+                    (bool.elim (reject,accept,same k 1)) nil
+                v = decide nil
+                pick u:unit =
+                    accept u:unit =
+                        v = (bool.elim ((u:unit = wsp.numeric.cast 0 0 (ccw n)),(u:unit = ccw n),same mode 0)) nil
                         v
-                    noiv u:unit =
+                    reject u:unit =
                         v
-                    (bool.elim (noiv,yesiu,same (k,2))) nil
-                v = branchiz nil
-                branchjc u:unit =
-                    yesja u:unit =
-                        v = wsp.numeric.add (valof (mode,ca n),valof (mode,cb n))
-                        v
-                    nojb u:unit =
-                        v
-                    (bool.elim (nojb,yesja,same (k,3))) nil
-                v = branchjc nil
-                branchjf u:unit =
-                    yesjd u:unit =
-                        v = wsp.numeric.sub (valof (mode,ca n),valof (mode,cb n))
-                        v
-                    noje u:unit =
-                        v
-                    (bool.elim (noje,yesjd,same (k,4))) nil
-                v = branchjf nil
-                branchji u:unit =
-                    yesjg u:unit =
-                        v = wsp.numeric.mul (valof (mode,ca n),valof (mode,cb n))
-                        v
-                    nojh u:unit =
-                        v
-                    (bool.elim (nojh,yesjg,same (k,5))) nil
-                v = branchji nil
-                branchjl u:unit =
-                    yesjj u:unit =
-                        v = wsp.numeric.div (valof (mode,ca n),valof (mode,cb n))
-                        v
-                    nojk u:unit =
-                        v
-                    (bool.elim (nojk,yesjj,same (k,6))) nil
-                v = branchjl nil
-                contjm (s,a,bv,v) =
-                    branchjp u:unit =
-                        yesjn u:unit =
-                            v = wsp.numeric.read (valof (mode,ca n),piece (t1o n,t1l n))
-                            v
-                        nojo u:unit =
-                            v
-                        (bool.elim (nojo,yesjn,same (k,8))) nil
-                    v = branchjp nil
-                    branchjs u:unit =
-                        yesjq u:unit =
-                            v = wsp.numeric.replace (valof (mode,ca n),piece (t1o n,t1l n),valof (mode,cb n))
-                            v
-                        nojr u:unit =
-                            v
-                        (bool.elim (nojr,yesjq,same (k,9))) nil
-                    v = branchjs nil
-                    branchjv u:unit =
-                        yesjt u:unit =
-                            v = wsp.numeric.broadcast (valof (mode,ca n),piece (t1o n,t1l n),piece (t2o n,t2l n))
-                            v
-                        noju u:unit =
-                            v
-                        (bool.elim (noju,yesjt,same (k,10))) nil
-                    v = branchjv nil
-                    branchjy u:unit =
-                        yesjw u:unit =
-                            v = wsp.numeric.contract (valof (mode,ca n),valof (mode,cb n),piece (t1o n,t1l n),piece (t2o n,t2l n))
-                            v
-                        nojx u:unit =
-                            v
-                        (bool.elim (nojx,yesjw,same (k,11))) nil
-                    v = branchjy nil
-                    contjz u:unit =
-                        yeska u:unit =
-                            pv n = v
-                            pv
-                        nokb u:unit =
-                            iv n = v
-                            iv
-                        (bool.elim (nokb,yeska,same (mode,0))) nil
-                        contil (k,v,s,a,bv)
-                    yeskc u:unit =
-                        v
-                    nokd u:unit =
-                        contjz nil
-                    (bool.elim (nokd,yeskc,v < 0)) nil
-                yeske u:unit =
-                    s = valof (mode,cb n)
-                    contkg u:unit =
-                        contkh u:unit =
-                            a = valof (mode,ca n)
-                            bv = wsp.numeric.broadcast (s,dimtextof a,"")
-                            contki u:unit =
-                                v = wsp.numeric.mul (bv,a)
-                                contjm (s,a,bv,v)
-                            yeskj u:unit =
-                                bv
-                            nokk u:unit =
-                                contki nil
-                            (bool.elim (nokk,yeskj,bv < 0)) nil
-                        yeskl u:unit =
-                            fail -1
-                        nokm u:unit =
-                            contkh nil
-                        (bool.elim (nokm,yeskl,differ (wsp.numeric.rankof s,0))) nil
-                    yeskn u:unit =
-                        s
-                    noko u:unit =
-                        contkg nil
-                    (bool.elim (noko,yeskn,s < 0)) nil
-                nokf u:unit =
-                    contjm (s,a,bv,v)
-                (bool.elim (nokf,yeske,same (k,7))) nil
-            noin u:unit =
-                contil (k,v,s,a,bv)
-            (bool.elim (noin,yesim,same (gm n,st.gen))) nil
-        doneik u:unit =
-            valof (mode,e)
-        (bool.elim (doneik,stepij,le n e)) nil
-    iterii (k,v,s,a,bv,n)
+                    (bool.elim (reject,accept,same k 2)) nil
+                v = pick nil
+                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.add (valof mode (ca n)) (valof mode (cb n))),same k 3)) nil
+                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.sub (valof mode (ca n)) (valof mode (cb n))),same k 4)) nil
+                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.mul (valof mode (ca n)) (valof mode (cb n))),same k 5)) nil
+                v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.div (valof mode (ca n)) (valof mode (cb n))),same k 6)) nil
+                after s a bv v =
+                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.read (valof mode (ca n)) (piece (t.one.o n) (t.one.l n))),same k 8)) nil
+                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.replace (valof mode (ca n)) (piece (t.one.o n) (t.one.l n)) (valof mode (cb n))),same k 9)) nil
+                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.broadcast (valof mode (ca n)) (piece (t.one.o n) (t.one.l n)) (piece (t.two.o n) (t.two.l n))),same k 10)) nil
+                    v = (bool.elim ((u:unit = v),(u:unit = wsp.numeric.contract (valof mode (ca n)) (valof mode (cb n)) (piece (t.one.o n) (t.one.l n)) (piece (t.two.o n) (t.two.l n))),same k 11)) nil
+                    after u:unit =
+                        decide u:unit =
+                            accept u:unit =
+                                pv n = v
+                                pv
+                            reject u:unit =
+                                iv n = v
+                                iv
+                            (bool.elim (reject,accept,same mode 0)) nil
+                        decide nil
+                        after k v s a bv
+                    (bool.elim ((u:unit = after nil),(u:unit = v),v < 0)) nil
+                accept u:unit =
+                    s = valof mode (cb n)
+                    after u:unit =
+                        after u:unit =
+                            a = valof mode (ca n)
+                            bv = wsp.numeric.broadcast s (dimtextof a) ""
+                            after u:unit =
+                                v = wsp.numeric.mul bv a
+                                after s a bv v
+                            (bool.elim ((u:unit = after nil),(u:unit = bv),bv < 0)) nil
+                        (bool.elim ((u:unit = after nil),(u:unit = fail -1),differ (wsp.numeric.rankof s) 0)) nil
+                    (bool.elim ((u:unit = after nil),(u:unit = s),s < 0)) nil
+                reject u:unit =
+                    after s a bv v
+                (bool.elim (reject,accept,same k 7)) nil
+            reject u:unit =
+                after k v s a bv
+            (bool.elim (reject,accept,same (gm n) st.gen)) nil
+        done u:unit =
+            valof mode e
+        (bool.elim (done,step,le n e)) nil
+    walk v s a bv n
 
-primal (e:i64,w:i64) :: i64 =
+primal e:i64 w:i64 :: i64 =
     st.why = 0
-    contkp u:unit =
+    after u:unit =
         c = reach e
         c = structcheck e
-        contkq u:unit =
-            v = walk (e,w,0)
-            contkr u:unit =
+        after u:unit =
+            v = walk e w 0
+            after u:unit =
                 v
-            yesks u:unit =
-                fail v
-            nokt u:unit =
-                contkr nil
-            (bool.elim (nokt,yesks,v < 0)) nil
-        yesku u:unit =
-            c
-        nokv u:unit =
-            contkq nil
-        (bool.elim (nokv,yesku,differ (c,0))) nil
-    yeskw u:unit =
-        fail -1
-    nokx u:unit =
-        contkp nil
-    (bool.elim (nokx,yeskw,same (childok e,0))) nil
+            (bool.elim ((u:unit = after nil),(u:unit = fail v),v < 0)) nil
+        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok e) 0)) nil
 
-ideal (e:i64,w:i64) :: i64 =
+ideal e:i64 w:i64 :: i64 =
     st.why = 0
-    contky u:unit =
+    after u:unit =
         dt = wsp.numeric.dtypeof w
-        contkz u:unit =
-            contla u:unit =
+        after u:unit =
+            after u:unit =
                 c = reach e
                 c = structcheck e
-                contlb u:unit =
-                    v = walk (e,w,1)
-                    contlc u:unit =
+                after u:unit =
+                    v = walk e w 1
+                    after u:unit =
                         v
                         # ---- the adjoint pass. Adjoints are Q weights of the
                         # node's ideal shape, distributed in descending handle
@@ -1090,244 +757,146 @@ ideal (e:i64,w:i64) :: i64 =
                         # arithmetic is the numeric home's faces at dtype Q.
                         # accumulate one contribution into a child's adjoint;
                         # returns 0 or the contribution's refusal code
-                    yesld u:unit =
-                        fail v
-                    nole u:unit =
-                        contlc nil
-                    (bool.elim (nole,yesld,v < 0)) nil
-                yeslf u:unit =
-                    c
-                nolg u:unit =
-                    contlb nil
-                (bool.elim (nolg,yeslf,differ (c,0))) nil
-            yeslh u:unit =
-                fail -18
-            noli u:unit =
-                contla nil
-            (bool.elim (noli,yeslh,same (dt,2))) nil
-        yeslj u:unit =
-            fail -18
-        nolk u:unit =
-            contkz nil
-        (bool.elim (nolk,yeslj,same (dt,1))) nil
-    yesll u:unit =
-        fail -1
-    nolm u:unit =
-        contky nil
-    (bool.elim (nolm,yesll,same (childok e,0))) nil
+                    (bool.elim ((u:unit = after nil),(u:unit = fail v),v < 0)) nil
+                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+            (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 2)) nil
+        (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 1)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok e) 0)) nil
 
-acc (child:i64,term:i64) :: i64 =
-    contln u:unit =
+acc child:i64 term:i64 :: i64 =
+    after u:unit =
         cur = adj child
-        contlo u:unit =
-            v = wsp.numeric.add (cur,term)
-            contlp u:unit =
+        after u:unit =
+            v = wsp.numeric.add cur term
+            after u:unit =
                 adj child = v
                 0
                 # the scalar child's adjoint under scale: the sum over
                 # the value child's coordinates of adjoint times the
                 # value child's ideal value at that coordinate
-            yeslq u:unit =
-                v
-            nolr u:unit =
-                contlp nil
-            (bool.elim (nolr,yeslq,v < 0)) nil
-        yesls u:unit =
+            (bool.elim ((u:unit = after nil),(u:unit = v),v < 0)) nil
+        accept u:unit =
             adj child = term
             0
-        nolt u:unit =
-            contlo nil
-        (bool.elim (nolt,yesls,same (cur,0))) nil
-    yeslu u:unit =
-        term
-    nolv u:unit =
-        contln nil
-    (bool.elim (nolv,yeslu,term < 0)) nil
+        reject u:unit =
+            after nil
+        (bool.elim (reject,accept,same cur 0)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = term),term < 0)) nil
 
-scaladj (a:i64,x:i64) :: i64 =
-    acc0 = wsp.numeric.lit (0,0,"","0")
-    contlw u:unit =
+scaladj a:i64 x:i64 :: i64 =
+    acc = wsp.numeric.lit 0 0 "" "0"
+    after u:unit =
         card = wsp.numeric.cardof x
         flat = 0
-        iterlx (ct,r1,r2,term,acc0,flat) =
-            steply u:unit =
-                ct = coordtext (flat,x)
-                r1 = wsp.numeric.read (a,ct)
-                contma u:unit =
-                    r2 = wsp.numeric.read (x,ct)
-                    contmb u:unit =
-                        term = wsp.numeric.mul (r1,r2)
-                        contmc u:unit =
-                            acc0 = wsp.numeric.add (acc0,term)
-                            contmd u:unit =
+        walk acc flat =
+            step u:unit =
+                ct = coordtext flat x
+                one = wsp.numeric.read a ct
+                after u:unit =
+                    two = wsp.numeric.read x ct
+                    after u:unit =
+                        term = wsp.numeric.mul one two
+                        after u:unit =
+                            acc = wsp.numeric.add acc term
+                            after u:unit =
                                 flat = flat + 1
-                                iterlx (ct,r1,r2,term,acc0,flat)
-                            yesme u:unit =
-                                acc0
-                            nomf u:unit =
-                                contmd nil
-                            (bool.elim (nomf,yesme,acc0 < 0)) nil
-                        yesmg u:unit =
-                            term
-                        nomh u:unit =
-                            contmc nil
-                        (bool.elim (nomh,yesmg,term < 0)) nil
-                    yesmi u:unit =
-                        r2
-                    nomj u:unit =
-                        contmb nil
-                    (bool.elim (nomj,yesmi,r2 < 0)) nil
-                yesmk u:unit =
-                    r1
-                noml u:unit =
-                    contma nil
-                (bool.elim (noml,yesmk,r1 < 0)) nil
-            donelz u:unit =
-                acc0
+                                walk acc flat
+                            (bool.elim ((u:unit = after nil),(u:unit = acc),acc < 0)) nil
+                        (bool.elim ((u:unit = after nil),(u:unit = term),term < 0)) nil
+                    (bool.elim ((u:unit = after nil),(u:unit = two),two < 0)) nil
+                (bool.elim ((u:unit = after nil),(u:unit = one),one < 0)) nil
+            done u:unit =
+                acc
                 # the broadcast child's adjoint: at each source
                 # coordinate, the sum of the adjoint over every target
                 # coordinate that projects to it
-            (bool.elim (donelz,steply,flat < card)) nil
-        iterlx (ct,r1,r2,term,acc0,flat)
-    yesmm u:unit =
-        acc0
-    nomn u:unit =
-        contlw nil
-    (bool.elim (nomn,yesmm,acc0 < 0)) nil
+            (bool.elim (done,step,flat < card)) nil
+        walk acc flat
+    (bool.elim ((u:unit = after nil),(u:unit = acc),acc < 0)) nil
 
-bcastadj (n:i64,a:i64) :: i64 =
+bcastadj n:i64 a:i64 :: i64 =
     src = iv (ca n)
     accw = zerow src
-    contmo u:unit =
-        cnt = split2 (piece (t2o n,t2l n),44)
+    after u:unit =
+        cnt = split.two (piece (t.two.o n) (t.two.l n)) 44
         j = 1
-        itermp (t,j) =
-            stepmq u:unit =
-                t = tokof j
-                contms u:unit =
-                    gmp j = atoi2 t
+        walk j =
+            step u:unit =
+                first = tokof j
+                after u:unit =
+                    gmp j = atoi.two first
                     j = j + 1
-                    itermp (t,j)
-                yesmt u:unit =
-                    fail -15
-                nomu u:unit =
-                    contms nil
-                (bool.elim (nomu,yesmt,same (isint t,0))) nil
-            donemr u:unit =
+                    walk j
+                (bool.elim ((u:unit = after nil),(u:unit = fail -15),same (isint first) 0)) nil
+            done u:unit =
                 srank = wsp.numeric.rankof src
                 card = wsp.numeric.cardof a
                 flat = 0
-                itermv (r,j,ttext,stext,co,val,cur,nv,accw,flat) =
-                    stepmw u:unit =
-                        r = coords (flat,a)
+                walk co accw flat =
+                    step u:unit =
+                        r = coords flat a
                         j = 1
-                        itermy j =
-                            stepmz u:unit =
-                                gac j = dc j
-                                j = j + 1
-                                itermy j
-                            donena u:unit =
-                                j
-                            (bool.elim (donena,stepmz,le j r)) nil
-                        j = itermy j
+                        step j =
+                            gac j = dc j
+                            j = j + 1
+                            j
+                        j = j :: iterate (j = le j r) step
                         ttext = dctext r
                         stext = ""
                         j = 1
-                        iternb (co,stext,j) =
-                            stepnc u:unit =
-                                co = 0
-                                branchng u:unit =
-                                    yesne u:unit =
-                                        co = gac (gmp j + 1)
-                                        co
-                                    nonf u:unit =
-                                        co
-                                    (bool.elim (nonf,yesne,differ (wsp.numeric.dimof (src,j - 1),1))) nil
-                                co = branchng nil
-                                branchnj u:unit =
-                                    yesnh u:unit =
-                                        stext = appv (stext,",")
-                                        stext
-                                    noni u:unit =
-                                        stext
-                                    (bool.elim (noni,yesnh,j > 1)) nil
-                                stext = branchnj nil
-                                stext = appv (stext,itext co)
-                                j = j + 1
-                                iternb (co,stext,j)
-                            donend u:unit =
-                                (co,stext,j)
-                            (bool.elim (donend,stepnc,le j srank)) nil
-                        co,stext,j = iternb (co,stext,j)
-                        val = wsp.numeric.read (a,ttext)
-                        contnk u:unit =
-                            cur = wsp.numeric.read (accw,stext)
-                            contnl u:unit =
-                                nv = wsp.numeric.add (cur,val)
-                                contnm u:unit =
-                                    accw = wsp.numeric.replace (accw,stext,nv)
-                                    contnn u:unit =
+                        keep state =
+                            stext,j = state
+                            le j srank
+                        advance state =
+                            stext,j = state
+                            co = 0
+                            co = bool.elim (co,gac (gmp j + 1),differ (wsp.numeric.dimof src (j - 1)) 1)
+                            stext = (bool.elim ((u:unit = stext),(u:unit = appv stext ","),j > 1)) nil
+                            stext = appv stext (itext co)
+                            j = j + 1
+                            (stext,j)
+                        stext,j = (stext,j) :: iterate keep advance
+                        val = wsp.numeric.read a ttext
+                        after u:unit =
+                            cur = wsp.numeric.read accw stext
+                            after u:unit =
+                                nv = wsp.numeric.add cur val
+                                after u:unit =
+                                    accw = wsp.numeric.replace accw stext nv
+                                    after u:unit =
                                         flat = flat + 1
-                                        itermv (r,j,ttext,stext,co,val,cur,nv,accw,flat)
-                                    yesno u:unit =
-                                        accw
-                                    nonp u:unit =
-                                        contnn nil
-                                    (bool.elim (nonp,yesno,accw < 0)) nil
-                                yesnq u:unit =
-                                    nv
-                                nonr u:unit =
-                                    contnm nil
-                                (bool.elim (nonr,yesnq,nv < 0)) nil
-                            yesns u:unit =
-                                cur
-                            nont u:unit =
-                                contnl nil
-                            (bool.elim (nont,yesns,cur < 0)) nil
-                        yesnu u:unit =
-                            val
-                        nonv u:unit =
-                            contnk nil
-                        (bool.elim (nonv,yesnu,val < 0)) nil
-                    donemx u:unit =
+                                        walk co accw flat
+                                    (bool.elim ((u:unit = after nil),(u:unit = accw),accw < 0)) nil
+                                (bool.elim ((u:unit = after nil),(u:unit = nv),nv < 0)) nil
+                            (bool.elim ((u:unit = after nil),(u:unit = cur),cur < 0)) nil
+                        (bool.elim ((u:unit = after nil),(u:unit = val),val < 0)) nil
+                    done u:unit =
                         accw
                         # is axis j in the parsed axis table selected by which
                         # (0 for gka with count na, 1 for gkb with count nb)
-                    (bool.elim (donemx,stepmw,flat < card)) nil
-                itermv (r,j,ttext,stext,co,val,cur,nv,accw,flat)
-            (bool.elim (donemr,stepmq,le j cnt)) nil
-        itermp (t,j)
-    yesnw u:unit =
-        accw
-    nonx u:unit =
-        contmo nil
-    (bool.elim (nonx,yesnw,accw < 0)) nil
+                    (bool.elim (done,step,flat < card)) nil
+                walk co accw flat
+            (bool.elim (done,step,le j cnt)) nil
+        walk j
+    (bool.elim ((u:unit = after nil),(u:unit = accw),accw < 0)) nil
 
-inaxes (which:i64,cnt:i64,j:i64) :: i64 =
+inaxes which:i64 cnt:i64 j:i64 :: i64 =
     k = 1
-    iterny k =
-        stepnz u:unit =
-            contob u:unit =
+    walk k =
+        step u:unit =
+            after u:unit =
                 k = k + 1
-                iterny k
-            yesoc u:unit =
-                contoe u:unit =
-                    contob nil
-                yesof u:unit =
-                    1
-                noog u:unit =
-                    contoe nil
-                (bool.elim (noog,yesof,same (gka k,j))) nil
-            nood u:unit =
-                contoh u:unit =
-                    contob nil
-                yesoi u:unit =
-                    1
-                nooj u:unit =
-                    contoh nil
-                (bool.elim (nooj,yesoi,same (gkb k,j))) nil
-            (bool.elim (nood,yesoc,same (which,0))) nil
-        doneoa u:unit =
+                walk k
+            accept u:unit =
+                after u:unit =
+                    after nil
+                (bool.elim ((u:unit = after nil),(u:unit = 1),same (gka k) j)) nil
+            reject u:unit =
+                after u:unit =
+                    after nil
+                (bool.elim ((u:unit = after nil),(u:unit = 1),same (gkb k) j)) nil
+            (bool.elim (reject,accept,same which 0)) nil
+        done u:unit =
             0
             # one side's adjoint under contract: side 0 is the
             # first child's, side 1 the second's. At each of the
@@ -1335,512 +904,350 @@ inaxes (which:i64,cnt:i64,j:i64) :: i64 =
             # coordinates whose contracted coordinates agree, of
             # the adjoint at the combined output coordinate times
             # the other child's ideal value there.
-        (bool.elim (doneoa,stepnz,le k cnt)) nil
-    iterny k
+        (bool.elim (done,step,le k cnt)) nil
+    walk k
 
-contractadj (n:i64,a:i64,side:i64) :: i64 =
+contractadj n:i64 a:i64 side:i64 :: i64 =
     wa = iv (ca n)
     wb = iv (cb n)
     mine = wa
     other = wb
-    branchom u:unit =
-        yesok u:unit =
+    decide u:unit =
+        accept u:unit =
             mine = wb
             other = wa
             (mine,other)
-        nool u:unit =
+        reject u:unit =
             (mine,other)
-        (bool.elim (nool,yesok,same (side,1))) nil
-    mine,other = branchom nil
-    na = split2 (piece (t1o n,t1l n),44)
+        (bool.elim (reject,accept,same side 1)) nil
+    mine,other = decide nil
+    na = split.two (piece (t.one.o n) (t.one.l n)) 44
     j = 1
-    iteron (t,j) =
-        stepoo u:unit =
-            t = tokof j
-            contoq u:unit =
-                gka j = atoi2 t
+    walk first j =
+        step u:unit =
+            first = tokof j
+            after u:unit =
+                gka j = atoi.two first
                 j = j + 1
-                iteron (t,j)
-            yesor u:unit =
-                fail -15
-            noos u:unit =
-                contoq nil
-            (bool.elim (noos,yesor,same (isint t,0))) nil
-        doneop u:unit =
-            nb = split2 (piece (t2o n,t2l n),44)
+                walk first j
+            (bool.elim ((u:unit = after nil),(u:unit = fail -15),same (isint first) 0)) nil
+        done u:unit =
+            nb = split.two (piece (t.two.o n) (t.two.l n)) 44
             j = 1
-            iterot (t,j) =
-                stepou u:unit =
-                    t = tokof j
-                    contow u:unit =
-                        gkb j = atoi2 t
+            walk j =
+                step u:unit =
+                    first = tokof j
+                    after u:unit =
+                        gkb j = atoi.two first
                         j = j + 1
-                        iterot (t,j)
-                    yesox u:unit =
-                        fail -15
-                    nooy u:unit =
-                        contow nil
-                    (bool.elim (nooy,yesox,same (isint t,0))) nil
-                doneov u:unit =
+                        walk j
+                    (bool.elim ((u:unit = after nil),(u:unit = fail -15),same (isint first) 0)) nil
+                done u:unit =
                     res = zerow mine
-                    contoz u:unit =
+                    after u:unit =
                         ranka = wsp.numeric.rankof wa
                         rankb = wsp.numeric.rankof wb
                         carda = wsp.numeric.cardof wa
                         cardb = wsp.numeric.cardof wb
                         fa = 0
-                        iterpa (ra,j,atext,fb,rb,btext,agree,k2,ka1,kb1,outtext,first,t1,otext,mtext,t2,term,cur,nv,res,fa) =
-                            steppb u:unit =
-                                ra = coords (fa,wa)
-                                j = 1
-                                iterpd j =
-                                    steppe u:unit =
-                                        gac j = dc j
+                        keep state =
+                            rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa = state
+                            fa < carda
+                        step state =
+                            rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa = state
+                            ra = coords fa wa
+                            j = 1
+                            step j =
+                                gac j = dc j
+                                j = j + 1
+                                j
+                            j = j :: iterate (j = le j ra) step
+                            atext = dctext ra
+                            fb = 0
+                            walk text one otext mtext third term cur nv res fb =
+                                step u:unit =
+                                    rb = coords fb wb
+                                    j = 1
+                                    step j =
+                                        gbc j = dc j
                                         j = j + 1
-                                        iterpd j
-                                    donepf u:unit =
                                         j
-                                    (bool.elim (donepf,steppe,le j ra)) nil
-                                j = iterpd j
-                                atext = dctext ra
-                                fb = 0
-                                iterpg (rb,j,btext,agree,k2,ka1,kb1,outtext,first,t1,otext,mtext,t2,term,cur,nv,res,fb) =
-                                    stepph u:unit =
-                                        rb = coords (fb,wb)
-                                        j = 1
-                                        iterpj j =
-                                            steppk u:unit =
-                                                gbc j = dc j
-                                                j = j + 1
-                                                iterpj j
-                                            donepl u:unit =
-                                                j
-                                            (bool.elim (donepl,steppk,le j rb)) nil
-                                        j = iterpj j
-                                        btext = dctext rb
-                                        agree = 1
-                                        k2 = 1
-                                        iterpm (ka1,kb1,agree,k2) =
-                                            steppn u:unit =
-                                                ka1 = gka k2
-                                                kb1 = gkb k2
-                                                branchpr u:unit =
-                                                    yespp u:unit =
-                                                        agree = 0
-                                                        agree
-                                                    nopq u:unit =
-                                                        agree
-                                                    (bool.elim (nopq,yespp,differ (gac (ka1 + 1),gbc (kb1 + 1)))) nil
-                                                agree = branchpr nil
-                                                k2 = k2 + 1
-                                                iterpm (ka1,kb1,agree,k2)
-                                            donepo u:unit =
-                                                (ka1,kb1,agree,k2)
-                                            (bool.elim (donepo,steppn,le k2 na)) nil
-                                        ka1,kb1,agree,k2 = iterpm (ka1,kb1,agree,k2)
-                                        contps (outtext,first,j,t1,otext,mtext,t2,term,cur,nv,res) =
-                                            fb = fb + 1
-                                            iterpg (rb,j,btext,agree,k2,ka1,kb1,outtext,first,t1,otext,mtext,t2,term,cur,nv,res,fb)
-                                        yespt u:unit =
-                                            outtext = ""
-                                            first = 1
-                                            j = 0
-                                            iterpv (outtext,first,j) =
-                                                steppw u:unit =
-                                                    branchqd u:unit =
-                                                        yespy u:unit =
-                                                            branchqc u:unit =
-                                                                yesqa u:unit =
-                                                                    outtext = appv (outtext,",")
-                                                                    outtext
-                                                                noqb u:unit =
-                                                                    outtext
-                                                                (bool.elim (noqb,yesqa,same (first,0))) nil
-                                                            outtext = branchqc nil
-                                                            first = 0
-                                                            outtext = appv (outtext,itext (gac (j + 1)))
-                                                            (outtext,first)
-                                                        nopz u:unit =
-                                                            (outtext,first)
-                                                        (bool.elim (nopz,yespy,same (inaxes (0,na,j),0))) nil
-                                                    outtext,first = branchqd nil
-                                                    j = j + 1
-                                                    iterpv (outtext,first,j)
-                                                donepx u:unit =
-                                                    (outtext,first,j)
-                                                (bool.elim (donepx,steppw,j < ranka)) nil
-                                            outtext,first,j = iterpv (outtext,first,j)
-                                            j = 0
-                                            iterqe (outtext,first,j) =
-                                                stepqf u:unit =
-                                                    branchqm u:unit =
-                                                        yesqh u:unit =
-                                                            branchql u:unit =
-                                                                yesqj u:unit =
-                                                                    outtext = appv (outtext,",")
-                                                                    outtext
-                                                                noqk u:unit =
-                                                                    outtext
-                                                                (bool.elim (noqk,yesqj,same (first,0))) nil
-                                                            outtext = branchql nil
-                                                            first = 0
-                                                            outtext = appv (outtext,itext (gbc (j + 1)))
-                                                            (outtext,first)
-                                                        noqi u:unit =
-                                                            (outtext,first)
-                                                        (bool.elim (noqi,yesqh,same (inaxes (1,nb,j),0))) nil
-                                                    outtext,first = branchqm nil
-                                                    j = j + 1
-                                                    iterqe (outtext,first,j)
-                                                doneqg u:unit =
-                                                    (outtext,first,j)
-                                                (bool.elim (doneqg,stepqf,j < rankb)) nil
-                                            outtext,first,j = iterqe (outtext,first,j)
-                                            t1 = wsp.numeric.read (a,outtext)
-                                            contqn u:unit =
-                                                otext = btext
-                                                mtext = atext
-                                                branchqq u:unit =
-                                                    yesqo u:unit =
-                                                        otext = atext
-                                                        mtext = btext
-                                                        (otext,mtext)
-                                                    noqp u:unit =
-                                                        (otext,mtext)
-                                                    (bool.elim (noqp,yesqo,same (side,1))) nil
-                                                otext,mtext = branchqq nil
-                                                t2 = wsp.numeric.read (other,otext)
-                                                contqr u:unit =
-                                                    term = wsp.numeric.mul (t1,t2)
-                                                    contqs u:unit =
-                                                        cur = wsp.numeric.read (res,mtext)
-                                                        contqt u:unit =
-                                                            nv = wsp.numeric.add (cur,term)
-                                                            contqu u:unit =
-                                                                res = wsp.numeric.replace (res,mtext,nv)
-                                                                contqv u:unit =
-                                                                    contps (outtext,first,j,t1,otext,mtext,t2,term,cur,nv,res)
-                                                                yesqw u:unit =
-                                                                    res
-                                                                noqx u:unit =
-                                                                    contqv nil
-                                                                (bool.elim (noqx,yesqw,res < 0)) nil
-                                                            yesqy u:unit =
-                                                                nv
-                                                            noqz u:unit =
-                                                                contqu nil
-                                                            (bool.elim (noqz,yesqy,nv < 0)) nil
-                                                        yesra u:unit =
-                                                            cur
-                                                        norb u:unit =
-                                                            contqt nil
-                                                        (bool.elim (norb,yesra,cur < 0)) nil
-                                                    yesrc u:unit =
-                                                        term
-                                                    nord u:unit =
-                                                        contqs nil
-                                                    (bool.elim (nord,yesrc,term < 0)) nil
-                                                yesre u:unit =
-                                                    t2
-                                                norf u:unit =
-                                                    contqr nil
-                                                (bool.elim (norf,yesre,t2 < 0)) nil
-                                            yesrg u:unit =
-                                                t1
-                                            norh u:unit =
-                                                contqn nil
-                                            (bool.elim (norh,yesrg,t1 < 0)) nil
-                                        nopu u:unit =
-                                            contps (outtext,first,j,t1,otext,mtext,t2,term,cur,nv,res)
-                                        (bool.elim (nopu,yespt,same (agree,1))) nil
-                                    donepi u:unit =
-                                        fa = fa + 1
-                                        iterpa (ra,j,atext,fb,rb,btext,agree,k2,ka1,kb1,outtext,first,t1,otext,mtext,t2,term,cur,nv,res,fa)
-                                    (bool.elim (donepi,stepph,fb < cardb)) nil
-                                iterpg (rb,j,btext,agree,k2,ka1,kb1,outtext,first,t1,otext,mtext,t2,term,cur,nv,res,fb)
-                            donepc u:unit =
-                                res
-                            (bool.elim (donepc,steppb,fa < carda)) nil
-                        iterpa (ra,j,atext,fb,rb,btext,agree,k2,ka1,kb1,outtext,first,t1,otext,mtext,t2,term,cur,nv,res,fa)
-                    yesri u:unit =
+                                    j = j :: iterate (j = le j rb) step
+                                    btext = dctext rb
+                                    agree = 1
+                                    two = 1
+                                    advance two =
+                                        ka = gka two
+                                        kb = gkb two
+                                        agree = bool.elim (agree,0,differ (gac (ka + 1)) (gbc (kb + 1)))
+                                        two = two + 1
+                                        two
+                                    two = two :: iterate (two = le two na) advance
+                                    after text second j one otext mtext third term cur nv res =
+                                        fb = fb + 1
+                                        walk text one otext mtext third term cur nv res fb
+                                    accept u:unit =
+                                        text = ""
+                                        second = 1
+                                        j = 0
+                                        keep state =
+                                            text,j = state
+                                            j < ranka
+                                        step state =
+                                            text,j = state
+                                            decide u:unit =
+                                                accept u:unit =
+                                                    text = (bool.elim ((u:unit = text),(u:unit = appv text ","),same second 0)) nil
+                                                    second = 0
+                                                    text = appv text (itext (gac (j + 1)))
+                                                    (text,second)
+                                                reject u:unit =
+                                                    (text,second)
+                                                (bool.elim (reject,accept,same (inaxes 0 na j) 0)) nil
+                                            text,second = decide nil
+                                            j = j + 1
+                                            (text,j)
+                                        text,j = (text,j) :: iterate keep step
+                                        j = 0
+                                        more tuple =
+                                            text,j = tuple
+                                            j < rankb
+                                        advance tuple =
+                                            text,j = tuple
+                                            decide u:unit =
+                                                accept u:unit =
+                                                    text = (bool.elim ((u:unit = text),(u:unit = appv text ","),same second 0)) nil
+                                                    second = 0
+                                                    text = appv text (itext (gbc (j + 1)))
+                                                    (text,second)
+                                                reject u:unit =
+                                                    (text,second)
+                                                (bool.elim (reject,accept,same (inaxes 1 nb j) 0)) nil
+                                            text,second = decide nil
+                                            j = j + 1
+                                            (text,j)
+                                        text,j = (text,j) :: iterate more advance
+                                        one = wsp.numeric.read a text
+                                        after u:unit =
+                                            otext = btext
+                                            mtext = atext
+                                            decide u:unit =
+                                                accept u:unit =
+                                                    otext = atext
+                                                    mtext = btext
+                                                    (otext,mtext)
+                                                reject u:unit =
+                                                    (otext,mtext)
+                                                (bool.elim (reject,accept,same side 1)) nil
+                                            otext,mtext = decide nil
+                                            third = wsp.numeric.read other otext
+                                            after u:unit =
+                                                term = wsp.numeric.mul one third
+                                                after u:unit =
+                                                    cur = wsp.numeric.read res mtext
+                                                    after u:unit =
+                                                        nv = wsp.numeric.add cur term
+                                                        after u:unit =
+                                                            res = wsp.numeric.replace res mtext nv
+                                                            after u:unit =
+                                                                after text second j one otext mtext third term cur nv res
+                                                            (bool.elim ((u:unit = after nil),(u:unit = res),res < 0)) nil
+                                                        (bool.elim ((u:unit = after nil),(u:unit = nv),nv < 0)) nil
+                                                    (bool.elim ((u:unit = after nil),(u:unit = cur),cur < 0)) nil
+                                                (bool.elim ((u:unit = after nil),(u:unit = term),term < 0)) nil
+                                            (bool.elim ((u:unit = after nil),(u:unit = third),third < 0)) nil
+                                        (bool.elim ((u:unit = after nil),(u:unit = one),one < 0)) nil
+                                    reject u:unit =
+                                        after text second j one otext mtext third term cur nv res
+                                    (bool.elim (reject,accept,same agree 1)) nil
+                                done u:unit =
+                                    fa = fa + 1
+                                    (rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa)
+                                (bool.elim (done,step,fb < cardb)) nil
+                            walk text one otext mtext third term cur nv res fb
+                        rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa = (rb,btext,two,text,one,otext,mtext,third,term,cur,nv,res,fa) :: iterate keep step
                         res
-                    norj u:unit =
-                        contoz nil
-                    (bool.elim (norj,yesri,res < 0)) nil
-                (bool.elim (doneov,stepou,le j nb)) nil
-            iterot (t,j)
-        (bool.elim (doneop,stepoo,le j na)) nil
-    iteron (t,j)
+                    (bool.elim ((u:unit = after nil),(u:unit = res),res < 0)) nil
+                (bool.elim (done,step,le j nb)) nil
+            walk j
+        (bool.elim (done,step,le j na)) nil
+    walk first j
 
 adjpass e:i64 :: i64 =
     n = 1
-    iterrk n =
-        steprl u:unit =
-            yesrn u:unit =
+    step n =
+        decide u:unit =
+            accept u:unit =
                 adj n = 0
                 adj
-            noro u:unit =
+            reject u:unit =
                 nil
-            (bool.elim (noro,yesrn,same (gm n,st.gen))) nil
-            n = n + 1
-            iterrk n
-        donerm u:unit =
-            n
-        (bool.elim (donerm,steprl,le n e)) nil
-    n = iterrk n
-    seed = wsp.numeric.lit (0,0,"","1")
-    contrp u:unit =
+            (bool.elim (reject,accept,same (gm n) st.gen)) nil
+        decide nil
+        n = n + 1
+        n
+    n = n :: iterate (n = le n e) step
+    seed = wsp.numeric.lit 0 0 "" "1"
+    after u:unit =
         adj e = seed
         st.gacc = 0
         n = e
-        iterrq (a,k,v,c,t,d2,m6,bv,z,z0,n) =
-            steprr u:unit =
-                contrt (a,k,v,c,t,d2,m6,bv,z,z0) =
+        walk a v c first two six bv z zero n =
+            step u:unit =
+                after a k v c first two six bv z zero =
                     n = n - 1
-                    iterrq (a,k,v,c,t,d2,m6,bv,z,z0,n)
-                yesru u:unit =
+                    walk a v c first two six bv z zero n
+                accept u:unit =
                     a = adj n
-                    contrw (k,v,c,t,d2,m6,bv,z,z0) =
-                        contrt (a,k,v,c,t,d2,m6,bv,z,z0)
-                    yesrx u:unit =
+                    after k v c first two six bv z zero =
+                        after a k v c first two six bv z zero
+                    accept u:unit =
                         k = kind n
-                        contrz v =
-                            contsa c =
-                                contsb c =
-                                    contsc c =
-                                        contsd (t,c,d2,m6) =
-                                            contse (bv,c) =
-                                                contsf (z,c) =
-                                                    contsg (c,z0) =
-                                                        contsh c =
-                                                            contsi c =
-                                                                contrw (k,v,c,t,d2,m6,bv,z,z0)
-                                                            yessj u:unit =
-                                                                c = acc (ca n,contractadj (n,a,0))
-                                                                contsl u:unit =
-                                                                    c = acc (cb n,contractadj (n,a,1))
-                                                                    contsm u:unit =
-                                                                        contsi c
-                                                                    yessn u:unit =
-                                                                        c
-                                                                    noso u:unit =
-                                                                        contsm nil
-                                                                    (bool.elim (noso,yessn,differ (c,0))) nil
-                                                                yessp u:unit =
-                                                                    c
-                                                                nosq u:unit =
-                                                                    contsl nil
-                                                                (bool.elim (nosq,yessp,differ (c,0))) nil
-                                                            nosk u:unit =
-                                                                contsi c
-                                                            (bool.elim (nosk,yessj,same (k,11))) nil
-                                                        yessr u:unit =
-                                                            c = acc (ca n,bcastadj (n,a))
-                                                            contst u:unit =
-                                                                contsh c
-                                                            yessu u:unit =
-                                                                c
-                                                            nosv u:unit =
-                                                                contst nil
-                                                            (bool.elim (nosv,yessu,differ (c,0))) nil
-                                                        noss u:unit =
-                                                            contsh c
-                                                        (bool.elim (noss,yessr,same (k,10))) nil
-                                                    yessw u:unit =
-                                                        c = acc (cb n,wsp.numeric.read (a,piece (t1o n,t1l n)))
-                                                        contsy u:unit =
-                                                            z0 = wsp.numeric.lit (0,0,"","0")
-                                                            contsz u:unit =
-                                                                c = acc (ca n,wsp.numeric.replace (a,piece (t1o n,t1l n),z0))
-                                                                contta u:unit =
-                                                                    contsg (c,z0)
-                                                                yestb u:unit =
-                                                                    c
-                                                                notc u:unit =
-                                                                    contta nil
-                                                                (bool.elim (notc,yestb,differ (c,0))) nil
-                                                            yestd u:unit =
-                                                                z0
-                                                            note u:unit =
-                                                                contsz nil
-                                                            (bool.elim (note,yestd,z0 < 0)) nil
-                                                        yestf u:unit =
-                                                            c
-                                                        notg u:unit =
-                                                            contsy nil
-                                                        (bool.elim (notg,yestf,differ (c,0))) nil
-                                                    nosx u:unit =
-                                                        contsg (c,z0)
-                                                    (bool.elim (nosx,yessw,same (k,9))) nil
-                                                yesth u:unit =
+                        after v =
+                            after c =
+                                after c =
+                                    after c =
+                                        after first c two six =
+                                            after bv c =
+                                                after z c =
+                                                    after c zero =
+                                                        after c =
+                                                            after c =
+                                                                after k v c first two six bv z zero
+                                                            accept u:unit =
+                                                                c = acc (ca n) (contractadj n a 0)
+                                                                after u:unit =
+                                                                    c = acc (cb n) (contractadj n a 1)
+                                                                    after u:unit =
+                                                                        after c
+                                                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                            reject u:unit =
+                                                                after c
+                                                            (bool.elim (reject,accept,same k 11)) nil
+                                                        accept u:unit =
+                                                            c = acc (ca n) (bcastadj n a)
+                                                            after u:unit =
+                                                                after c
+                                                            (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                        reject u:unit =
+                                                            after c
+                                                        (bool.elim (reject,accept,same k 10)) nil
+                                                    accept u:unit =
+                                                        c = acc (cb n) (wsp.numeric.read a (piece (t.one.o n) (t.one.l n)))
+                                                        after u:unit =
+                                                            zero = wsp.numeric.lit 0 0 "" "0"
+                                                            after u:unit =
+                                                                c = acc (ca n) (wsp.numeric.replace a (piece (t.one.o n) (t.one.l n)) zero)
+                                                                after u:unit =
+                                                                    after c zero
+                                                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                            (bool.elim ((u:unit = after nil),(u:unit = zero),zero < 0)) nil
+                                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                    reject u:unit =
+                                                        after c zero
+                                                    (bool.elim (reject,accept,same k 9)) nil
+                                                accept u:unit =
                                                     z = zerow (iv (ca n))
-                                                    conttj u:unit =
-                                                        c = acc (ca n,wsp.numeric.replace (z,piece (t1o n,t1l n),a))
-                                                        conttk u:unit =
-                                                            contsf (z,c)
-                                                        yestl u:unit =
-                                                            c
-                                                        notm u:unit =
-                                                            conttk nil
-                                                        (bool.elim (notm,yestl,differ (c,0))) nil
-                                                    yestn u:unit =
-                                                        z
-                                                    noto u:unit =
-                                                        conttj nil
-                                                    (bool.elim (noto,yestn,z < 0)) nil
-                                                noti u:unit =
-                                                    contsf (z,c)
-                                                (bool.elim (noti,yesth,same (k,8))) nil
-                                            yestp u:unit =
-                                                bv = wsp.numeric.broadcast (iv (cb n),dimtextof (iv (ca n)),"")
-                                                conttr u:unit =
-                                                    c = acc (ca n,wsp.numeric.mul (a,bv))
-                                                    contts u:unit =
-                                                        c = acc (cb n,scaladj (a,iv (ca n)))
-                                                        conttt u:unit =
-                                                            contse (bv,c)
-                                                        yestu u:unit =
-                                                            c
-                                                        notv u:unit =
-                                                            conttt nil
-                                                        (bool.elim (notv,yestu,differ (c,0))) nil
-                                                    yestw u:unit =
-                                                        c
-                                                    notx u:unit =
-                                                        contts nil
-                                                    (bool.elim (notx,yestw,differ (c,0))) nil
-                                                yesty u:unit =
-                                                    bv
-                                                notz u:unit =
-                                                    conttr nil
-                                                (bool.elim (notz,yesty,bv < 0)) nil
-                                            notq u:unit =
-                                                contse (bv,c)
-                                            (bool.elim (notq,yestp,same (k,7))) nil
-                                        yesua u:unit =
-                                            t = wsp.numeric.div (iv (ca n),iv (cb n))
-                                            contuc u:unit =
-                                                c = acc (ca n,wsp.numeric.div (a,iv (cb n)))
-                                                contud u:unit =
-                                                    d2 = wsp.numeric.div (t,iv (cb n))
-                                                    contue u:unit =
-                                                        m6 = wsp.numeric.mul (a,d2)
-                                                        contuf u:unit =
-                                                            c = acc (cb n,negw m6)
-                                                            contug u:unit =
-                                                                contsd (t,c,d2,m6)
-                                                            yesuh u:unit =
-                                                                c
-                                                            noui u:unit =
-                                                                contug nil
-                                                            (bool.elim (noui,yesuh,differ (c,0))) nil
-                                                        yesuj u:unit =
-                                                            m6
-                                                        nouk u:unit =
-                                                            contuf nil
-                                                        (bool.elim (nouk,yesuj,m6 < 0)) nil
-                                                    yesul u:unit =
-                                                        d2
-                                                    noum u:unit =
-                                                        contue nil
-                                                    (bool.elim (noum,yesul,d2 < 0)) nil
-                                                yesun u:unit =
-                                                    c
-                                                nouo u:unit =
-                                                    contud nil
-                                                (bool.elim (nouo,yesun,differ (c,0))) nil
-                                            yesup u:unit =
-                                                t
-                                            nouq u:unit =
-                                                contuc nil
-                                            (bool.elim (nouq,yesup,t < 0)) nil
-                                        noub u:unit =
-                                            contsd (t,c,d2,m6)
-                                        (bool.elim (noub,yesua,same (k,6))) nil
-                                    yesur u:unit =
-                                        c = acc (ca n,wsp.numeric.mul (a,iv (cb n)))
-                                        contut u:unit =
-                                            c = acc (cb n,wsp.numeric.mul (a,iv (ca n)))
-                                            contuu u:unit =
-                                                contsc c
-                                            yesuv u:unit =
-                                                c
-                                            nouw u:unit =
-                                                contuu nil
-                                            (bool.elim (nouw,yesuv,differ (c,0))) nil
-                                        yesux u:unit =
-                                            c
-                                        nouy u:unit =
-                                            contut nil
-                                        (bool.elim (nouy,yesux,differ (c,0))) nil
-                                    nous u:unit =
-                                        contsc c
-                                    (bool.elim (nous,yesur,same (k,5))) nil
-                                yesuz u:unit =
-                                    c = acc (ca n,a)
-                                    contvb u:unit =
-                                        c = acc (cb n,negw a)
-                                        contvc u:unit =
-                                            contsb c
-                                        yesvd u:unit =
-                                            c
-                                        nove u:unit =
-                                            contvc nil
-                                        (bool.elim (nove,yesvd,differ (c,0))) nil
-                                    yesvf u:unit =
-                                        c
-                                    novg u:unit =
-                                        contvb nil
-                                    (bool.elim (novg,yesvf,differ (c,0))) nil
-                                nova u:unit =
-                                    contsb c
-                                (bool.elim (nova,yesuz,same (k,4))) nil
-                            yesvh u:unit =
-                                c = acc (ca n,a)
-                                contvj u:unit =
-                                    c = acc (cb n,a)
-                                    contvk u:unit =
-                                        contsa c
-                                    yesvl u:unit =
-                                        c
-                                    novm u:unit =
-                                        contvk nil
-                                    (bool.elim (novm,yesvl,differ (c,0))) nil
-                                yesvn u:unit =
-                                    c
-                                novo u:unit =
-                                    contvj nil
-                                (bool.elim (novo,yesvn,differ (c,0))) nil
-                            novi u:unit =
-                                contsa c
-                            (bool.elim (novi,yesvh,same (k,3))) nil
-                        yesvp u:unit =
-                            contvr v =
-                                contrz v
-                            yesvs u:unit =
+                                                    after u:unit =
+                                                        c = acc (ca n) (wsp.numeric.replace z (piece (t.one.o n) (t.one.l n)) a)
+                                                        after u:unit =
+                                                            after z c
+                                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                    (bool.elim ((u:unit = after nil),(u:unit = z),z < 0)) nil
+                                                reject u:unit =
+                                                    after z c
+                                                (bool.elim (reject,accept,same k 8)) nil
+                                            accept u:unit =
+                                                bv = wsp.numeric.broadcast (iv (cb n)) (dimtextof (iv (ca n))) ""
+                                                after u:unit =
+                                                    c = acc (ca n) (wsp.numeric.mul a bv)
+                                                    after u:unit =
+                                                        c = acc (cb n) (scaladj a (iv (ca n)))
+                                                        after u:unit =
+                                                            after bv c
+                                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                (bool.elim ((u:unit = after nil),(u:unit = bv),bv < 0)) nil
+                                            reject u:unit =
+                                                after bv c
+                                            (bool.elim (reject,accept,same k 7)) nil
+                                        accept u:unit =
+                                            first = wsp.numeric.div (iv (ca n)) (iv (cb n))
+                                            after u:unit =
+                                                c = acc (ca n) (wsp.numeric.div a (iv (cb n)))
+                                                after u:unit =
+                                                    two = wsp.numeric.div first (iv (cb n))
+                                                    after u:unit =
+                                                        six = wsp.numeric.mul a two
+                                                        after u:unit =
+                                                            c = acc (cb n) (negw six)
+                                                            after u:unit =
+                                                                after first c two six
+                                                            (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                                        (bool.elim ((u:unit = after nil),(u:unit = six),six < 0)) nil
+                                                    (bool.elim ((u:unit = after nil),(u:unit = two),two < 0)) nil
+                                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                            (bool.elim ((u:unit = after nil),(u:unit = first),first < 0)) nil
+                                        reject u:unit =
+                                            after first c two six
+                                        (bool.elim (reject,accept,same k 6)) nil
+                                    accept u:unit =
+                                        c = acc (ca n) (wsp.numeric.mul a (iv (cb n)))
+                                        after u:unit =
+                                            c = acc (cb n) (wsp.numeric.mul a (iv (ca n)))
+                                            after u:unit =
+                                                after c
+                                            (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                    reject u:unit =
+                                        after c
+                                    (bool.elim (reject,accept,same k 5)) nil
+                                accept u:unit =
+                                    c = acc (ca n) a
+                                    after u:unit =
+                                        c = acc (cb n) (negw a)
+                                        after u:unit =
+                                            after c
+                                        (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                reject u:unit =
+                                    after c
+                                (bool.elim (reject,accept,same k 4)) nil
+                            accept u:unit =
+                                c = acc (ca n) a
+                                after u:unit =
+                                    c = acc (cb n) a
+                                    after u:unit =
+                                        after c
+                                    (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+                            reject u:unit =
+                                after c
+                            (bool.elim (reject,accept,same k 3)) nil
+                        accept u:unit =
+                            after v =
+                                after v
+                            accept u:unit =
                                 st.gacc = a
-                                contvr v
-                            novt u:unit =
-                                v = wsp.numeric.add (st.gacc,a)
-                                contvu u:unit =
+                                after v
+                            reject u:unit =
+                                v = wsp.numeric.add st.gacc a
+                                after u:unit =
                                     st.gacc = v
-                                    contvr v
-                                yesvv u:unit =
-                                    v
-                                novw u:unit =
-                                    contvu nil
-                                (bool.elim (novw,yesvv,v < 0)) nil
-                            (bool.elim (novt,yesvs,same (st.gacc,0))) nil
-                        novq u:unit =
-                            contrz v
-                        (bool.elim (novq,yesvp,same (k,1))) nil
-                    nory u:unit =
-                        contrw (k,v,c,t,d2,m6,bv,z,z0)
-                    (bool.elim (nory,yesrx,differ (a,0))) nil
-                norv u:unit =
-                    contrt (a,k,v,c,t,d2,m6,bv,z,z0)
-                (bool.elim (norv,yesru,same (gm n,st.gen))) nil
-            doners u:unit =
+                                    after v
+                                (bool.elim ((u:unit = after nil),(u:unit = v),v < 0)) nil
+                            (bool.elim (reject,accept,same st.gacc 0)) nil
+                        reject u:unit =
+                            after v
+                        (bool.elim (reject,accept,same k 1)) nil
+                    reject u:unit =
+                        after k v c first two six bv z zero
+                    (bool.elim (reject,accept,differ a 0)) nil
+                reject u:unit =
+                    after a k v c first two six bv z zero
+                (bool.elim (reject,accept,same (gm n) st.gen)) nil
+            done u:unit =
                 0
                 # ---- Grad: the exact rational gradient of the ideal
                 # interpretation at lift(w), over a successful primal.
@@ -1850,134 +1257,66 @@ adjpass e:i64 :: i64 =
                 # payload is zero and whose support is the closed
                 # union of the input's and every captured constant's
                 # support (spec section 6).
-            (bool.elim (doners,steprr,ge n 1)) nil
-        iterrq (a,k,v,c,t,d2,m6,bv,z,z0,n)
-    yesvx u:unit =
-        seed
-    novy u:unit =
-        contrp nil
-    (bool.elim (novy,yesvx,seed < 0)) nil
+            (bool.elim (done,step,ge n 1)) nil
+        walk a v c first two six bv z zero n
+    (bool.elim ((u:unit = after nil),(u:unit = seed),seed < 0)) nil
 
-grad (e:i64,w:i64) :: i64 =
+grad e:i64 w:i64 :: i64 =
     st.why = 0
-    contvz u:unit =
+    after u:unit =
         dt = wsp.numeric.dtypeof w
-        contwa u:unit =
-            contwb u:unit =
+        after u:unit =
+            after u:unit =
                 c = reach e
                 c = structcheck e
-                contwc u:unit =
-                    p = walk (e,w,0)
-                    contwd u:unit =
-                        contwe u:unit =
-                            q = walk (e,w,1)
-                            contwf u:unit =
+                after u:unit =
+                    p = walk e w 0
+                    after u:unit =
+                        after u:unit =
+                            q = walk e w 1
+                            after u:unit =
                                 c = adjpass e
-                                contwg u:unit =
+                                after u:unit =
                                     g = st.gacc
-                                    contwh g =
-                                        bv = wsp.numeric.broadcast (p,dimtextof w,"")
-                                        contwi u:unit =
-                                            zq = wsp.numeric.cast (0,0,bv)
-                                            contwj u:unit =
-                                                z = wsp.numeric.sub (zq,zq)
-                                                contwk u:unit =
-                                                    r = wsp.numeric.add (g,z)
-                                                    contwl u:unit =
-                                                        wq = wsp.numeric.cast (0,0,w)
-                                                        contwm u:unit =
-                                                            wz = wsp.numeric.sub (wq,wq)
-                                                            contwn u:unit =
-                                                                r = wsp.numeric.add (r,wz)
-                                                                contwo u:unit =
+                                    after g =
+                                        bv = wsp.numeric.broadcast p (dimtextof w) ""
+                                        after u:unit =
+                                            zq = wsp.numeric.cast 0 0 bv
+                                            after u:unit =
+                                                z = wsp.numeric.sub zq zq
+                                                after u:unit =
+                                                    r = wsp.numeric.add g z
+                                                    after u:unit =
+                                                        wq = wsp.numeric.cast 0 0 w
+                                                        after u:unit =
+                                                            wz = wsp.numeric.sub wq wq
+                                                            after u:unit =
+                                                                r = wsp.numeric.add r wz
+                                                                after u:unit =
                                                                     r
-                                                                yeswp u:unit =
-                                                                    fail r
-                                                                nowq u:unit =
-                                                                    contwo nil
-                                                                (bool.elim (nowq,yeswp,r < 0)) nil
-                                                            yeswr u:unit =
-                                                                fail wz
-                                                            nows u:unit =
-                                                                contwn nil
-                                                            (bool.elim (nows,yeswr,wz < 0)) nil
-                                                        yeswt u:unit =
-                                                            fail wq
-                                                        nowu u:unit =
-                                                            contwm nil
-                                                        (bool.elim (nowu,yeswt,wq < 0)) nil
-                                                    yeswv u:unit =
-                                                        fail r
-                                                    noww u:unit =
-                                                        contwl nil
-                                                    (bool.elim (noww,yeswv,r < 0)) nil
-                                                yeswx u:unit =
-                                                    fail z
-                                                nowy u:unit =
-                                                    contwk nil
-                                                (bool.elim (nowy,yeswx,z < 0)) nil
-                                            yeswz u:unit =
-                                                fail zq
-                                            noxa u:unit =
-                                                contwj nil
-                                            (bool.elim (noxa,yeswz,zq < 0)) nil
-                                        yesxb u:unit =
-                                            fail bv
-                                        noxc u:unit =
-                                            contwi nil
-                                        (bool.elim (noxc,yesxb,bv < 0)) nil
-                                    yesxd u:unit =
+                                                                (bool.elim ((u:unit = after nil),(u:unit = fail r),r < 0)) nil
+                                                            (bool.elim ((u:unit = after nil),(u:unit = fail wz),wz < 0)) nil
+                                                        (bool.elim ((u:unit = after nil),(u:unit = fail wq),wq < 0)) nil
+                                                    (bool.elim ((u:unit = after nil),(u:unit = fail r),r < 0)) nil
+                                                (bool.elim ((u:unit = after nil),(u:unit = fail z),z < 0)) nil
+                                            (bool.elim ((u:unit = after nil),(u:unit = fail zq),zq < 0)) nil
+                                        (bool.elim ((u:unit = after nil),(u:unit = fail bv),bv < 0)) nil
+                                    accept u:unit =
                                         g = zerow w
-                                        contxf u:unit =
-                                            contwh g
-                                        yesxg u:unit =
-                                            fail g
-                                        noxh u:unit =
-                                            contxf nil
-                                        (bool.elim (noxh,yesxg,g < 0)) nil
-                                    noxe u:unit =
-                                        contwh g
-                                    (bool.elim (noxe,yesxd,same (g,0))) nil
-                                yesxi u:unit =
-                                    fail c
-                                noxj u:unit =
-                                    contwg nil
-                                (bool.elim (noxj,yesxi,differ (c,0))) nil
-                            yesxk u:unit =
-                                fail q
-                            noxl u:unit =
-                                contwf nil
-                            (bool.elim (noxl,yesxk,q < 0)) nil
-                        yesxm u:unit =
-                            fail -21
-                        noxn u:unit =
-                            contwe nil
-                        (bool.elim (noxn,yesxm,differ (wsp.numeric.rankof p,0))) nil
-                    yesxo u:unit =
-                        fail p
-                    noxp u:unit =
-                        contwd nil
-                    (bool.elim (noxp,yesxo,p < 0)) nil
-                yesxq u:unit =
-                    c
-                noxr u:unit =
-                    contwc nil
-                (bool.elim (noxr,yesxq,differ (c,0))) nil
-            yesxs u:unit =
-                fail -18
-            noxt u:unit =
-                contwb nil
-            (bool.elim (noxt,yesxs,same (dt,2))) nil
-        yesxu u:unit =
-            fail -18
-        noxv u:unit =
-            contwa nil
-        (bool.elim (noxv,yesxu,same (dt,1))) nil
-    yesxw u:unit =
-        fail -1
-    noxx u:unit =
-        contvz nil
-    (bool.elim (noxx,yesxw,same (childok e,0))) nil
+                                        after u:unit =
+                                            after g
+                                        (bool.elim ((u:unit = after nil),(u:unit = fail g),g < 0)) nil
+                                    reject u:unit =
+                                        after g
+                                    (bool.elim (reject,accept,same g 0)) nil
+                                (bool.elim ((u:unit = after nil),(u:unit = fail c),differ c 0)) nil
+                            (bool.elim ((u:unit = after nil),(u:unit = fail q),q < 0)) nil
+                        (bool.elim ((u:unit = after nil),(u:unit = fail -21),differ (wsp.numeric.rankof p) 0)) nil
+                    (bool.elim ((u:unit = after nil),(u:unit = fail p),p < 0)) nil
+                (bool.elim ((u:unit = after nil),(u:unit = c),differ c 0)) nil
+            (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 2)) nil
+        (bool.elim ((u:unit = after nil),(u:unit = fail -18),same dt 1)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = fail -1),same (childok e) 0)) nil
 
 m = items nil
 m.input = input

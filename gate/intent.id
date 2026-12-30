@@ -10,30 +10,32 @@
 # claims no new capability: it exercises the discipline the
 # chapter states over faces that already exist.
 state = entries ("fails",0)
-expect (ok:bool,label:str) :: i64 =
-    yesa u:unit =
-        print ("ok: " .. label)
-    nob u:unit =
-        print ("FAIL: " .. label)
-        state.fails = state.fails + 1
-        state
-    (bool.elim (nob,yesa,ok)) nil
+expect ok:bool label:str :: i64 =
+    decide u:unit =
+        accept u:unit =
+            print ("ok: " .. label)
+        reject u:unit =
+            print ("FAIL: " .. label)
+            state.fails = state.fails + 1
+            state
+        (bool.elim (reject,accept,ok)) nil
+    decide nil
     0
 
 fixture:i64 =
-    fc = wsp.agent.file (5,3,4,4,2,6,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,2,6,6)
-    fu = wsp.agent.file (0,0,0,0,0,1,6,3,2,"caution")
-    h = wsp.agent.seatfile (2,fu,"",3,2)
-    wsp.agent.setvals (h,0,0,0,0,0,1,6)
-    fs = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-    h = wsp.agent.seatfile (3,fs,"",2,0)
-    wsp.agent.setvals (h,7,7,0,0,0,0,2)
+    fc = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fc "" 3 2
+    wsp.agent.setvals h 5 3 4 4 2 6 6
+    fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
+    h = wsp.agent.seatfile 2 fu "" 3 2
+    wsp.agent.setvals h 0 0 0 0 0 1 6
+    fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seatfile 3 fs "" 2 0
+    wsp.agent.setvals h 7 7 0 0 0 0 2
     1
 
-main:i64 =
-    expect (same (wsp.agent.init nil,1),"intent: the agent initialises")
+run:i64 =
+    expect (same (wsp.agent.init nil) 1) "intent: the agent initialises"
     fixture nil
     # A — commit before selection. The learned seating is
     # published by the learning rule citing the outcomes it
@@ -41,43 +43,43 @@ main:i64 =
     # those outcomes stand it stands, and when the seating
     # they stand on is withdrawn it falls — nothing attached
     # later is consulted.
-    s1 = wsp.agent.step 1
-    o1 = wsp.agent.result 1
-    s2 = wsp.agent.step 2
-    o2 = wsp.agent.result 2
-    s3 = wsp.agent.step 3
-    o3 = wsp.agent.result 3
+    one = wsp.agent.step 1
+    o = wsp.agent.result 1
+    two = wsp.agent.step 2
+    first = wsp.agent.result 2
+    three = wsp.agent.step 3
+    second = wsp.agent.result 3
     ln = wsp.agent.learn nil
-    expect (same (wsp.agent.stands ln,1),"A: the learned seating stands on its committed support")
+    expect (same (wsp.agent.stands ln) 1) "A: the learned seating stands on its committed support"
     d = wsp.agent.seatid (wsp.agent.current 1)
-    expect (same (wsp.agent.withdraw d,1),"A: the learned-from seating withdraws")
-    expect (same (wsp.agent.stands ln,0),"A: the learned seating falls with the support fixed at its creation")
-    s9 = wsp.agent.step 1
-    expect (same (wsp.agent.stands s9,0),"A: a step committed after the withdrawal cannot stand on withdrawn support")
+    expect (same (wsp.agent.withdraw d) 1) "A: the learned-from seating withdraws"
+    expect (same (wsp.agent.stands ln) 0) "A: the learned seating falls with the support fixed at its creation"
+    nine = wsp.agent.step 1
+    expect (same (wsp.agent.stands nine) 0) "A: a step committed after the withdrawal cannot stand on withdrawn support"
     # B — evaluation is a recorded run, not a mutation.
     # A derivation appends its record; a standing read
     # appends nothing and changes no answer by being read.
     fixture nil
-    n0 = wsp.agent.nrecords nil
-    t1 = wsp.agent.step 1
-    expect (wsp.agent.nrecords nil > n0,"B: a derivation run is recorded")
-    n1 = wsp.agent.nrecords nil
-    a1 = wsp.agent.stands t1
-    a2 = wsp.agent.stands t1
-    expect (same (wsp.agent.nrecords nil,n1),"B: a standing read records nothing and rewrites nothing")
-    expect (and (same (a1,1)) (same (a2,1)),"B: repeated reads of one record agree")
+    zero = wsp.agent.nrecords nil
+    t = wsp.agent.step 1
+    expect (wsp.agent.nrecords nil > zero) "B: a derivation run is recorded"
+    n = wsp.agent.nrecords nil
+    a = wsp.agent.stands t
+    third = wsp.agent.stands t
+    expect (same (wsp.agent.nrecords nil) n) "B: a standing read records nothing and rewrites nothing"
+    expect (and (same a 1) (same third 1)) "B: repeated reads of one record agree"
     # C — standing is recomputed, never cached. The same
     # record answers standing, then fallen after a
     # withdrawal that edits no record, then still fallen
     # after a store and load round trip: the answer is
     # recomputed from citations and receipts every time.
-    expect (same (wsp.agent.stands t1,1),"C: the record stands before the withdrawal")
+    expect (same (wsp.agent.stands t) 1) "C: the record stands before the withdrawal"
     d = wsp.agent.seatid (wsp.agent.seating 1)
-    expect (same (wsp.agent.withdraw d,1),"C: the cited seating withdraws")
-    expect (same (wsp.agent.stands t1,0),"C: the same record now falls, with no edit to the record")
+    expect (same (wsp.agent.withdraw d) 1) "C: the cited seating withdraws"
+    expect (same (wsp.agent.stands t) 0) "C: the same record now falls, with no edit to the record"
     bundle = wsp.agent.store nil
-    expect (same (wsp.agent.load bundle,1),"C: the bundle reloads")
-    expect (same (wsp.agent.stands t1,0),"C: the reloaded answer is recomputed from the carried receipts")
+    expect (same (wsp.agent.load bundle) 1) "C: the bundle reloads"
+    expect (same (wsp.agent.stands t) 0) "C: the reloaded answer is recomputed from the carried receipts"
     # D — withdrawal is permanent and identity-scoped, and
     # is not replacement. A replacement that leaves a row
     # unchanged leaves its reader standing; an explicit
@@ -86,25 +88,25 @@ main:i64 =
     # resurrect them; the replacement's own readers stand
     # until that distinct identity is itself withdrawn.
     fixture nil
-    u1 = wsp.agent.step 1
-    v1 = wsp.agent.result 1
+    u = wsp.agent.step 1
+    v = wsp.agent.result 1
     dorig = wsp.agent.seatid (wsp.agent.seating 1)
-    fc2 = wsp.agent.file (5,3,4,4,9,9,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc2,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,9,9,6)
-    expect (same (wsp.agent.stands u1,1),"D: a replacement leaving the read row unchanged leaves its reader standing")
-    expect (same (wsp.agent.withdraw dorig,1),"D: the cited seating withdraws explicitly")
-    expect (same (wsp.agent.stands u1,0),"D: explicit withdrawal falls the direct reader")
-    expect (same (wsp.agent.stands v1,0),"D: explicit withdrawal falls the transitive reader")
-    fc3 = wsp.agent.file (5,3,4,4,9,8,6,3,2,"choice")
-    h = wsp.agent.seatfile (1,fc3,"",3,2)
-    wsp.agent.setvals (h,5,3,4,4,9,8,6)
-    u2 = wsp.agent.step 1
-    expect (same (wsp.agent.stands u2,1),"D: a reader of the replacement seating stands")
-    expect (same (wsp.agent.stands u1,0),"D: the withdrawn seating's reader stays fallen after the replacement")
-    d2 = wsp.agent.seatid (wsp.agent.current 1)
-    expect (same (wsp.agent.withdraw d2,1),"D: the replacement identity withdraws on its own")
-    expect (same (wsp.agent.stands u2,0),"D: withdrawal is scoped to the identity withdrawn")
+    fc = wsp.agent.file 5 3 4 4 9 9 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fc "" 3 2
+    wsp.agent.setvals h 5 3 4 4 9 9 6
+    expect (same (wsp.agent.stands u) 1) "D: a replacement leaving the read row unchanged leaves its reader standing"
+    expect (same (wsp.agent.withdraw dorig) 1) "D: the cited seating withdraws explicitly"
+    expect (same (wsp.agent.stands u) 0) "D: explicit withdrawal falls the direct reader"
+    expect (same (wsp.agent.stands v) 0) "D: explicit withdrawal falls the transitive reader"
+    fourth = wsp.agent.file 5 3 4 4 9 8 6 3 2 "choice"
+    h = wsp.agent.seatfile 1 fourth "" 3 2
+    wsp.agent.setvals h 5 3 4 4 9 8 6
+    fifth = wsp.agent.step 1
+    expect (same (wsp.agent.stands fifth) 1) "D: a reader of the replacement seating stands"
+    expect (same (wsp.agent.stands u) 0) "D: the withdrawn seating's reader stays fallen after the replacement"
+    sixth = wsp.agent.seatid (wsp.agent.current 1)
+    expect (same (wsp.agent.withdraw sixth) 1) "D: the replacement identity withdraws on its own"
+    expect (same (wsp.agent.stands fifth) 0) "D: withdrawal is scoped to the identity withdrawn"
     # E — records cite what they stand on, backwards only.
     # A result record carries citations to records and
     # seatings that already exist; its standing is the
@@ -113,25 +115,25 @@ main:i64 =
     # is untouched by records created after it, which it
     # cannot cite.
     fixture nil
-    w1 = wsp.agent.step 1
-    x1 = wsp.agent.result 1
-    expect (ge (wsp.agent.ncites x1) 1,"E: the result record carries citations")
-    k = wsp.agent.citekind (x1,1)
-    expect (and (ge k 1) (le k 4),"E: the first citation is of a lawful kind")
-    expect (((wsp.agent.citeof (x1,1)):len) > 0,"E: the first citation names an existing identity")
-    before = wsp.agent.stands w1
-    w2 = wsp.agent.step 2
-    x2 = wsp.agent.result 2
-    ln2 = wsp.agent.learn nil
-    expect (same (wsp.agent.stands w1,before),"E: later records do not change an earlier record's standing")
-    contc u:unit =
+    w = wsp.agent.step 1
+    x = wsp.agent.result 1
+    expect (ge (wsp.agent.ncites x) 1) "E: the result record carries citations"
+    k = wsp.agent.citekind x 1
+    expect (and (ge k 1) (le k 4)) "E: the first citation is of a lawful kind"
+    expect (((wsp.agent.citeof x 1):len) > 0) "E: the first citation names an existing identity"
+    before = wsp.agent.stands w
+    seventh = wsp.agent.step 2
+    eighth = wsp.agent.result 2
+    ninth = wsp.agent.learn nil
+    expect (same (wsp.agent.stands w) before) "E: later records do not change an earlier record's standing"
+    after u:unit =
         print "intent: OK"
         0
-    yesd u:unit =
+    accept u:unit =
         print "intent: FAIL"
         1
-    noe u:unit =
-        contc nil
-    (bool.elim (noe,yesd,state.fails > 0)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,state.fails > 0)) nil
 
-os.exit (main nil)
+os.exit (run nil)

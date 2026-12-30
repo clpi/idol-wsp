@@ -28,142 +28,116 @@
 # numeric), wsp.agent (file, seatfile, setvals, seatid, same,
 # content, numeric).
 state = entries ("fails",0)
-expect (cond:bool,label:str) :: i64 =
-    conta u:unit =
+expect cond:bool label:str :: i64 =
+    after u:unit =
         state.fails = state.fails + 1
         print ("FAIL " .. label)
         1
-    yesb u:unit =
-        1
-    noc u:unit =
-        conta nil
-    (bool.elim (noc,yesb,cond)) nil
+    (bool.elim ((u:unit = after nil),(u:unit = 1),cond)) nil
 
 digits v:i64 :: str =
-    contd u:unit =
+    after u:unit =
         s = ""
         n = v
-        itere (d,s,n) =
-            stepf u:unit =
-                d = n % 10
-                s = (d:char) .. s
-                n = n / 10
-                itere (d,s,n)
-            doneg u:unit =
-                (d,s,n)
-            (bool.elim (doneg,stepf,n > 0)) nil
-        d,s,n = itere (d,s,n)
+        keep state =
+            s,n = state
+            n > 0
+        step state =
+            s,n = state
+            d = n % 10
+            s = (d:char) .. s
+            n = n / 10
+            (s,n)
+        s,n = (s,n) :: iterate keep step
         s
         # ── A one-tensor binary32 model file (builder) ────────────────
-    yesh u:unit =
-        "0"
-    noi u:unit =
-        contd nil
-    (bool.elim (noi,yesh,same (v,0))) nil
+    (bool.elim ((u:unit = after nil),(u:unit = "0"),same v 0)) nil
 
 fb = entries ("bytes",items nil)
 fput v:i64 :: i64 =
     fb.bytes ((fb.bytes:len) + 1) = v & 255
     1
 
-fw16 v:i64 :: i64 =
+fw.hex v:i64 :: i64 =
     fput v
     fput (v >> 8)
     1
 
-fw32 v:i64 :: i64 =
-    fw16 v
-    fw16 (v >> 16)
+fw.half v:i64 :: i64 =
+    fw.hex v
+    fw.hex (v >> 16)
     1
 
-fw64 v:i64 :: i64 =
-    fw32 v
-    fw32 ((v >> 32) & 4294967295)
+fw.wide v:i64 :: i64 =
+    fw.half v
+    fw.half ((v >> 32) & 4294967295)
     1
 
 fwtext s:str :: i64 =
-    fw64 s:len
+    fw.wide s:len
     i = 1
-    iterj i =
-        stepk u:unit =
-            fput (s:byte i)
-            i = i + 1
-            iterj i
-        donel u:unit =
-            i
-        (bool.elim (donel,stepk,le i s:len)) nil
-    i = iterj i
+    step i =
+        fput (s:byte i)
+        i = i + 1
+        i
+    i = i :: iterate (i = le i s:len) step
     1
 
 fpack:str =
     out = items nil
-    seqp = fb.bytes
-    iterm idxq =
-        stepn u:unit =
-            b = seqp idxq
-            out ((out:len) + 1) = b:char
-            idxq = idxq + 1
-            iterm idxq
-        doneo u:unit =
-            nil
-        (bool.elim (doneo,stepn,le idxq seqp:len)) nil
-    iterm 1
+    step b =
+        out ((out:len) + 1) = b:char
+        out
+    fb.bytes :: each step
     s = out:concat
     fb.bytes = items nil
     s
 
 fpad:i64 =
-    iterr u:unit =
-        steps u:unit =
-            fput 0
-            iterr nil
-        donet u:unit =
-            nil
-        (bool.elim (donet,steps,differ ((fb.bytes:len) % 32,0))) nil
-    iterr nil
+    nil :: iterate (u:unit = differ ((fb.bytes:len) % 32) 0) (u:unit = fput 0)
     1
 
 fmeta:i64 =
     fwtext "general.architecture"
-    fw32 8
+    fw.half 8
     fwtext "retract"
     fwtext "tokenizer.ggml.tokens"
-    fw32 9
-    fw32 8
-    fw64 0
+    fw.half 9
+    fw.half 8
+    fw.wide 0
     1
 
-file1 word:i64 :: str =
-    fw32 1179993927
-    fw32 3
-    fw64 1
-    fw64 2
+file.one word:i64 :: str =
+    fw.half 1179993927
+    fw.half 3
+    fw.wide 1
+    fw.wide 2
     fmeta nil
     fwtext "w"
-    fw32 1
-    fw64 1
-    fw32 0
-    fw64 0
+    fw.half 1
+    fw.wide 1
+    fw.half 0
+    fw.wide 0
     fpad nil
-    fw32 word
+    fw.half word
     fpack nil
 
-main:i64 =
+run:i64 =
     wsp.agent.init nil
     # ── R18/R20, space arm: occurrence is identity ───────────
     # Seating the same bytes twice produces two identities
     # with equal content. The predicates separate them.
-    fseven = file1 1088421888
-    o0 = ml.space.seatings nil
-    expect (same (ml.space.seat fseven,1),"r18 seat first copy")
-    expect (same (ml.space.seat fseven,1),"r18 seat second copy")
-    o1 = o0 + 1
-    o2 = o0 + 2
-    expect (same (ml.space.seatings nil,o2),"r18 seatings are counted")
-    expect (same (ml.space.same (o1,1,o1,1),1),"r18 an occurrence is itself")
-    expect (same (ml.space.same (o1,1,o2,1),0),"r18 two seatings of one file are not the same")
-    expect (same (ml.space.content (o1,1,o2,1),1),"r18 two seatings of one file share content")
-    expect (same (ml.space.numeric (o1,1,o2,1),1),"r18 two seatings of one file are numeric-equal")
+    fseven = file.one 1088421888
+    zero = ml.space.seatings nil
+    expect (same (ml.space.seat fseven) 1) "r18 seat first copy"
+    expect (same (ml.space.seat fseven) 1) "r18 seat second copy"
+    one = zero + 1
+    two = zero + 2
+    expect (same (ml.space.seatings nil) two) "r18 seatings are counted"
+    expect (same (ml.space.same one 1 one 1) 1) "r18 an occurrence is itself"
+    expect (same (ml.space.same one 1 two 1) 0) "r18 two seatings of one file are not the same"
+    expect (same (ml.space.content one 1 two 1) 1) "r18 two seatings of one file share content"
+    expect (same (ml.space.numeric one 1 two 1) 1) "r18 two seatings of one file are numeric-equal"
     # ── The zeros: one canonical zero ────────────────────────
     # The two zero encodings (the plain word and the sign-bit
     # word): under core profile 1 the finite profiles have a
@@ -174,39 +148,39 @@ main:i64 =
     # digest cannot serve as identity (sections 2.1 and 7).
     # Re-pinned 2026-11-08: the candidate law this case
     # asserted (the zeros differ in content) is superseded.
-    fpos = file1 0
-    fneg = file1 2147483648
-    z0 = ml.space.seatings nil
-    expect (same (ml.space.seat fpos,1),"r20 seat positive zero")
-    expect (same (ml.space.seat fneg,1),"r20 seat negative zero")
-    z1 = z0 + 1
-    z2 = z0 + 2
-    expect (same (ml.space.numeric (z1,1,z2,1),1),"r20 the zeros are numeric-equal")
-    expect (same (ml.space.content (z1,1,z2,1),1),"r20 the zeros share one canonical content")
-    expect (same (ml.space.same (z1,1,z2,1),0),"r20 the zeros are not the same")
-    expect (same (ml.space.odigest (z1,1),ml.space.odigest (z2,1)),"r20 the index is over the one zero value")
+    fpos = file.one 0
+    fneg = file.one 2147483648
+    z = ml.space.seatings nil
+    expect (same (ml.space.seat fpos) 1) "r20 seat positive zero"
+    expect (same (ml.space.seat fneg) 1) "r20 seat negative zero"
+    first = z + 1
+    second = z + 2
+    expect (same (ml.space.numeric first 1 second 1) 1) "r20 the zeros are numeric-equal"
+    expect (same (ml.space.content first 1 second 1) 1) "r20 the zeros share one canonical content"
+    expect (same (ml.space.same first 1 second 1) 0) "r20 the zeros are not the same"
+    expect (same (ml.space.odigest first 1) (ml.space.odigest second 1)) "r20 the index is over the one zero value"
     # ── R18, slice arm: seating identity in the slice ────────
-    fsa = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-    h1 = wsp.agent.seatfile (3,fsa,"",2,0)
-    expect (h1 > 0,"r18 first slice seating admitted")
-    wsp.agent.setvals (h1,7,7,0,0,0,0,2)
-    fsa2 = wsp.agent.file (7,7,0,0,0,0,2,2,0,"spare")
-    h2 = wsp.agent.seatfile (3,fsa2,"",2,0)
-    expect (h2 > 0,"r18 second slice seating admitted")
-    wsp.agent.setvals (h2,7,7,0,0,0,0,2)
-    expect (same (wsp.agent.same (h1,h1),1),"r18 a slice seating is itself")
-    expect (same (wsp.agent.same (h1,h2),0),"r18 two slice seatings are not the same")
-    expect (same (wsp.agent.content (h1,h2),1),"r18 two slice seatings share content")
-    expect (same (wsp.agent.numeric (h1,h2),1),"r18 two slice seatings are numeric-equal")
-    expect (differ (wsp.agent.seatid h1,wsp.agent.seatid h2),"r18 slice seating identities differ")
-    contu u:unit =
+    fsa = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seatfile 3 fsa "" 2 0
+    expect (h > 0) "r18 first slice seating admitted"
+    wsp.agent.setvals h 7 7 0 0 0 0 2
+    third = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    fourth = wsp.agent.seatfile 3 third "" 2 0
+    expect (fourth > 0) "r18 second slice seating admitted"
+    wsp.agent.setvals fourth 7 7 0 0 0 0 2
+    expect (same (wsp.agent.same h h) 1) "r18 a slice seating is itself"
+    expect (same (wsp.agent.same h fourth) 0) "r18 two slice seatings are not the same"
+    expect (same (wsp.agent.content h fourth) 1) "r18 two slice seatings share content"
+    expect (same (wsp.agent.numeric h fourth) 1) "r18 two slice seatings are numeric-equal"
+    expect (differ (wsp.agent.seatid h) (wsp.agent.seatid fourth)) "r18 slice seating identities differ"
+    after u:unit =
         print "retract predicates battery: PASS"
         0
-    yesv u:unit =
+    accept u:unit =
         print ("retract predicates battery: FAIL " .. digits state.fails)
         1
-    now u:unit =
-        contu nil
-    (bool.elim (now,yesv,state.fails > 0)) nil
+    reject u:unit =
+        after nil
+    (bool.elim (reject,accept,state.fails > 0)) nil
 
-os.exit (main nil)
+os.exit (run nil)
