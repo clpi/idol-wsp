@@ -28,2002 +28,2012 @@
 # revision faces resolve premise state through the agent
 # home at call time, so the agent home's withdraw — the
 # one retraction path — changes their answers directly.
-
-st = {}
-
+st = items nil
 # factored rational books: value is rnum * 2^rshift / rden,
 # canonical (rden odd and positive, gcd 1, rnum odd or the
 # whole triple exactly 0, 1, 0)
-rnum = {}
-
-rden = {}
-
-rshift = {}
-
+rat.num = items nil
+rat.den = items nil
+rat.shift = items nil
 # shape book: dims holds extents; a shape row is an offset
 # and a rank
-dims = {}
-
-shoff = {}
-
-shlen = {}
-
+dims = items nil
+shape.off = items nil
+shape.len = items nil
 # weight rows; pay holds payload rational handles in
 # canonical coordinate order
-wdt = {}
-
-wwd = {}
-
-wsh = {}
-
-wpoff = {}
-
-wplen = {}
-
-wsupo = {}
-
-wsupl = {}
-
-pay = {}
-
+weight.data = items nil
+weight.width = items nil
+weight.shape = items nil
+weight.off = items nil
+weight.len = items nil
+weight.sup.off = items nil
+weight.sup.len = items nil
+pay = items nil
 # the support byte book: one 64-byte identity text after
 # another; a support set is an offset and a count
-sup = {}
-
+sup = items nil
 # the premise-over book: rows of premise identities whose
 # admission carried a tracked computation's support
-pob = {}
-
-pooff = {}
-
-polen = {}
-
-posupo = {}
-
-posupl = {}
-
+over.book = items nil
+over.off = items nil
+over.len = items nil
+over.sup.off = items nil
+over.sup.len = items nil
 # event rows
-evanc = {}
-
-evdel = {}
-
-evsupo = {}
-
-evsupl = {}
-
+event.anchor = items nil
+event.delta = items nil
+event.sup.off = items nil
+event.sup.len = items nil
 # revision rows; evlist holds candidate event handles
-rvanc = {}
-
-rvevo = {}
-
-rvevl = {}
-
-evlist = {}
-
-rvselo = {}
-
-rvsell = {}
-
-rvsupo = {}
-
-rvsupl = {}
-
+rev.anchor = items nil
+rev.event.off = items nil
+rev.event.len = items nil
+event.list = items nil
+rev.sel.off = items nil
+rev.sel.len = items nil
+rev.sup.off = items nil
+rev.sup.len = items nil
 # parse scratch: tokens of the text being read, and parsed
 # integer arguments beside them
-tok = {}
-
-pd = {}
-
-de = {}
-
-er = {}
-
-dr = {}
-
-dc = {}
-
+tok = items nil
+pd = items nil
+de = items nil
+er = items nil
+dr = items nil
+dc = items nil
 # closure and union scratch for support sets
-su = {}
-
+su = items nil
 # grid field scratch for the finite profiles
-gf = {}
-
+gf = items nil
 # ---- refusal state: every face sets st.why on entry; a
 # refusal leaves its code there and in the return value
 # where the return type carries it
+why:i64 =
+    if (core.same st.why nil) 0 st.why
 
-why: i64 = ()
-    if st.why == nil
-        return 0
-    st.why
+refusal:str =
+    c = why nil
+    if (core.same c -1) "shape" (if (core.same c -2) "dtype" (if (core.same c -3) "range" (if (core.same c -4) "integral" (if (core.same c -5) "zero" (if (core.same c -6) "count" (if (core.same c -7) "extent" (if (core.same c -8) "coordinate" (if (core.same c -9) "axis" (if (core.same c -10) "broadcast" (if (core.same c -11) "contract" (if (core.same c -12) "unknown" (if (core.same c -13) "anchor" (if (core.same c -14) "resource" (if (core.same c -15) "text" (if (core.same c -16) "premises" (if (core.same c -17) "withdrawn" (if (core.same c -18) "singular" "")))))))))))))))))
 
-refusal: str = ()
-    c = why()
-    if c == -1
-        return "shape"
-    if c == -2
-        return "dtype"
-    if c == -3
-        return "range"
-    if c == -4
-        return "integral"
-    if c == -5
-        return "zero"
-    if c == -6
-        return "count"
-    if c == -7
-        return "extent"
-    if c == -8
-        return "coordinate"
-    if c == -9
-        return "axis"
-    if c == -10
-        return "broadcast"
-    if c == -11
-        return "contract"
-    if c == -12
-        return "unknown"
-    if c == -13
-        return "anchor"
-    if c == -14
-        return "resource"
-    if c == -15
-        return "text"
-    if c == -16
-        return "premises"
-    if c == -17
-        return "withdrawn"
-    if c == -18
-        return "singular"
-    ""
-
-fail: i64 = (code: i64)
+fail code:i64 :: i64 =
     st.why = code
     code
+    # ---- byte book helpers (the agent home's idiom: one
+    # selector pair of faces for the two text books here)
 
-# ---- byte book helpers (the agent home's idiom: one
-# selector pair of faces for the two text books here)
+putb book:i64 b:i64 :: i64 =
+    branch u:unit =
+        sup ((sup:len) + 1) = b
+        sup:len
+    then u:unit =
+        over.book ((over.book:len) + 1) = b
+        over.book:len
+    if (core.same book 1) (branch nil) (then nil)
 
-putb: i64 = (book: i64, b: i64)
-    if book == 1
-        sup[sup:len() + 1] = b
-        return sup:len()
-    pob[pob:len() + 1] = b
-    pob:len()
+getb book:i64 at:i64 :: i64 =
+    if (core.same book 1) (sup at) (over.book at)
 
-getb: i64 = (book: i64, at: i64)
-    if book == 1
-        return sup[at]
-    pob[at]
+byte.len book:i64 :: i64 =
+    if (core.same book 1) sup:len over.book:len
 
-blen: i64 = (book: i64)
-    if book == 1
-        return sup:len()
-    pob:len()
+word.text book:i64 s:str :: i64 =
+    range 1 s:len :: each (j = putb book (s:byte j))
+    s:len
 
-wtext: i64 = (book: i64, s: str)
-    j = 1
-    while j <= s:len()
-        putb(book, s:byte(j))
-        j = j + 1
-    s:len()
-
-piece: str = (book: i64, off: i64, len: i64)
+piece book:i64 off:i64 len:i64 :: str =
     out = ""
-    j = 0
-    while j < len
-        b = getb(book, off + j + 1)
-        out = out .. b:char()
-        j = j + 1
+    step out j =
+        b = getb book ((off + j) + 1)
+        out = out .. (b:char)
+        out
+    out = range 0 (len - 1) :: fold out step
     out
+    # append one string to another through a parameter-only
+    # face (the D-FORM-safe form for concatenation)
 
-# append one string to another through a parameter-only
-# face (the D-FORM-safe form for concatenation)
-appv: str = (a: str, v: str)
-    a .. v
+appv a:str v:str :: str = a .. v
 
-streq: i64 = (a: str, b: str)
-    if a:len() != b:len()
-        return 0
-    i = 1
-    while i <= a:len()
-        if a:byte(i) != b:byte(i)
-            return 0
-        i = i + 1
-    1
+str.eq a:str b:str :: i64 =
+    branch u:unit =
+        range 1 a:len :: find (i = differ (a:byte i) (b:byte i)) :: map (i = 0) :: unwrap 1
+    if (differ a:len b:len) 0 (branch nil)
 
-digits: str = (v: i64)
-    if v == 0
-        return "0"
+digits v:i64 :: str =
+    branch u:unit =
+        out = ""
+        n = v
+        keep state =
+            out,n = state
+            n > 0
+        step state =
+            out,n = state
+            d = 48 + (n % 10)
+            out = appv d:char out
+            n = n // 10
+            (out,n)
+        out,n = (out,n) :: iterate keep step
+        out
+    if (core.same v 0) "0" (branch nil)
+
+int.text v:i64 :: str =
+    if (v < 0) (appv "-" (digits (0 - v))) (digits v)
+
+sub.str s:str a:i64 b:i64 :: str =
     out = ""
-    n = v
-    while n > 0
-        d = 48 + n % 10
-        out = appv(d:char(), out)
-        n = n // 10
+    step out i =
+        c = s:byte i
+        out = appv out c:char
+        out
+    out = range a b :: fold out step
     out
+    # ---- text reading: split a comma text into the token
+    # table (the agent home's split idiom, one output table)
 
-itext: str = (v: i64)
-    if v < 0
-        return appv("-", digits(0 - v))
-    digits(v)
-
-# a substring built byte by byte: this home's own sub
-# face (weight subtraction) shadows the string edge of
-# the same name inside the home, so no string is ever
-# cut with that edge here
-substr: str = (s: str, a: i64, b: i64)
-    out = ""
-    i = a
-    while i <= b
-        c = s:byte(i)
-        out = appv(out, c:char())
-        i = i + 1
-    out
-
-# ---- text reading: split a comma text into the token
-# table (the agent home's split idiom, one output table)
-
-split2: i64 = (s: str, sep: i64)
+split.two s:str sep:i64 :: i64 =
     n = 0
     mark = 1
     i = 1
     empty = ""
-    while i <= s:len()
-        if s:byte(i) == sep
+    step state i =
+        n,mark = state
+        branch u:unit =
             n = n + 1
-            if i == mark
-                tok[n] = empty
-            else
-                tok[n] = substr(s, mark, i - 1)
+            then u:unit =
+                tok n = empty
+                tok
+            other u:unit =
+                tok n = sub.str s mark (i - 1)
+                tok
+            if (core.same i mark) (then nil) (other nil)
             mark = i + 1
-        i = i + 1
-    if s:len() >= mark
+            (n,mark)
+        n,mark = if (core.same (s:byte i) sep) (branch nil) (n,mark)
+        (n,mark)
+    n,mark = range i s:len :: fold (n,mark) step
+    branch u:unit =
         n = n + 1
-        tok[n] = substr(s, mark, s:len())
-    st.ntok = n
+        tok n = sub.str s mark s:len
+        n
+    n = if (ge s:len mark) (branch nil) n
+    st.node.tok = n
     n
 
-tokof: str = (j: i64)
-    if j < 1
-        return ""
-    if j > st.ntok
-        return ""
-    tok[j]
+tok.of j:i64 :: str =
+    if (j < 1) "" (if (j > st.node.tok) "" (tok j))
 
-isint: i64 = (s: str)
-    if s:len() == 0
-        return 0
-    i = 1
-    if s:byte(1) == 45
-        if s:len() == 1
-            return 0
-        i = 2
-    while i <= s:len()
-        b = s:byte(i)
-        if b < 48
-            return 0
-        if b > 57
-            return 0
-        i = i + 1
-    1
+is.int s:str :: i64 =
+    branch u:unit =
+        i = 1
+        after i =
+            scan i =
+                step u:unit =
+                    b = s:byte i
+                    then u:unit =
+                        i = i + 1
+                        scan i
+                    if (b < 48) 0 (if (b > 57) 0 (then nil))
+                if (le i s:len) (step nil) 1
+            scan i
+        then u:unit =
+            other u:unit =
+                i = 2
+                after i
+            if (core.same s:len 1) 0 (other nil)
+        if (core.same (s:byte 1) 45) (then nil) (after i)
+    if (core.same s:len 0) 0 (branch nil)
 
-atoi2: i64 = (s: str)
+atoi.two s:str :: i64 =
     v = 0
     i = 1
     neg = 0
-    if s:byte(1) == 45
+    branch u:unit =
         neg = 1
         i = 2
-    while i <= s:len()
-        v = v * 10 + (s:byte(i) - 48)
-        i = i + 1
-    if neg == 1
-        return 0 - v
-    v
+        (neg,i)
+    neg,i = if (core.same (s:byte 1) 45) (branch nil) (neg,i)
+    v = range i s:len :: fold v (v i = (v * 10) + ((s:byte i) - 48))
+    if (core.same neg 1) (0 - v) v
 
-# ---- integer helpers. MAXI is the largest i64; MAXP is
-# the representation bound of the spec (2^62 - 1): no
-# canonical rational part exceeds it.
+absi v:i64 :: i64 =
+    if (v < 0) (0 - v) v
 
-absi: i64 = (v: i64)
-    if v < 0
-        return 0 - v
-    v
-
-gcd: i64 = (a: i64, b: i64)
+gcd a:i64 b:i64 :: i64 =
     x = a
     y = b
-    while y != 0
+    keep state =
+        x,y = state
+        differ y 0
+    step state =
+        x,y = state
         t = x % y
         x = y
         y = t
+        (x,y)
+    x,y = (x,y) :: iterate keep step
     x
 
-bitlen: i64 = (v: i64)
+bit.len v:i64 :: i64 =
     n = 0
     p = 1
-    while p <= v
-        n = n + 1
-        if p > 4611686018427387903
-            return 63
-        p = p * 2
-    n
+    scan n p =
+        step u:unit =
+            n = n + 1
+            branch u:unit =
+                p = p * 2
+                scan n p
+            if (p > 4611686018427387903) 63 (branch nil)
+        if (le p v) (step nil) n
+    scan n p
 
-pow2i: i64 = (k: i64)
+pow.two.i k:i64 :: i64 =
     r = 1
-    i = 0
-    while i < k
-        r = r * 2
-        i = i + 1
+    r = range 0 (k - 1) :: fold r (r i = r * 2)
     r
+    # guarded product: returns the product, or sets the
+    # resource refusal and returns a value the caller must
+    # not use (callers check why() after each guarded call)
 
-# guarded product: returns the product, or sets the
-# resource refusal and returns a value the caller must
-# not use (callers check why() after each guarded call)
-mulchk: i64 = (a: i64, b: i64)
-    if a == 0
-        return 0
-    if b == 0
-        return 0
-    if absi(a) > 9223372036854775807 // absi(b)
+mulchk a:i64 b:i64 :: i64 =
+    branch u:unit =
         st.why = -14
-        return 0
-    a * b
+        0
+    if (core.same a 0) 0 (if (core.same b 0) 0 (if (absi a > (9223372036854775807 // absi b)) (branch nil) (a * b)))
 
-addchk: i64 = (a: i64, b: i64)
-    if b > 0
-        if a > 9223372036854775807 - b
+addchk a:i64 b:i64 :: i64 =
+    after u:unit =
+        branch u:unit =
+            then u:unit =
+                st.why = -14
+                0
+            if (a < (((0 - 9223372036854775807) - 1) - b)) (then nil) (a + b)
+        if (b < 0) (branch nil) (a + b)
+    branch u:unit =
+        then u:unit =
             st.why = -14
-            return 0
-    if b < 0
-        if a < 0 - 9223372036854775807 - 1 - b
-            st.why = -14
-            return 0
-    a + b
+            0
+        if (a > (9223372036854775807 - b)) (then nil) (after nil)
+    if (b > 0) (branch nil) (after nil)
 
-# ---- factored rationals. rat3 is the one constructor:
-# every rational in the home is born here, in canonical
-# form (spec section 1.1).
-
-rat3: i64 = (n: i64, d: i64, s: i64)
+rat.three n:i64 d:i64 s:i64 :: i64 =
     st.why = 0
-    if n == 0
-        rnum[rnum:len() + 1] = 0
-        rden[rden:len() + 1] = 1
-        rshift[rshift:len() + 1] = 0
-        return rnum:len()
-    nn = n
-    dd = d
-    ss = s
-    if dd < 0
-        nn = 0 - nn
-        dd = 0 - dd
-    while dd % 2 == 0
-        dd = dd // 2
-        ss = ss - 1
-    while nn % 2 == 0
-        nn = nn // 2
-        ss = ss + 1
-    g = gcd(absi(nn), dd)
-    nn = nn // g
-    dd = dd // g
-    if absi(nn) > 4611686018427387903
-        return fail(-14)
-    if dd > 4611686018427387903
-        return fail(-14)
-    rnum[rnum:len() + 1] = nn
-    rden[rden:len() + 1] = dd
-    rshift[rshift:len() + 1] = ss
-    rnum:len()
+    branch u:unit =
+        rat.num ((rat.num:len) + 1) = 0
+        rat.den ((rat.den:len) + 1) = 1
+        rat.shift ((rat.shift:len) + 1) = 0
+        rat.num:len
+    then u:unit =
+        nn = n
+        dd = d
+        ss = s
+        other u:unit =
+            nn = 0 - nn
+            dd = 0 - dd
+            (nn,dd)
+        nn,dd = if (dd < 0) (other nil) (nn,dd)
+        keep state =
+            dd,ss = state
+            core.same (dd % 2) 0
+        step state =
+            dd,ss = state
+            dd = dd // 2
+            ss = ss - 1
+            (dd,ss)
+        dd,ss = (dd,ss) :: iterate keep step
+        more tuple =
+            nn,ss = tuple
+            core.same (nn % 2) 0
+        advance tuple =
+            nn,ss = tuple
+            nn = nn // 2
+            ss = ss + 1
+            (nn,ss)
+        nn,ss = (nn,ss) :: iterate more advance
+        g = gcd (absi nn) dd
+        nn = nn // g
+        dd = dd // g
+        rest u:unit =
+            rat.num ((rat.num:len) + 1) = nn
+            rat.den ((rat.den:len) + 1) = dd
+            rat.shift ((rat.shift:len) + 1) = ss
+            rat.num:len
+        if (absi nn > 4611686018427387903) (fail -14) (if (dd > 4611686018427387903) (fail -14) (rest nil))
+    if (core.same n 0) (branch nil) (then nil)
 
-rat: i64 = (n: i64, d: i64)
+rat n:i64 d:i64 :: i64 =
     st.why = 0
-    if d == 0
-        return fail(-5)
-    rat3(n, d, 0)
+    if (core.same d 0) (fail -5) (rat.three n d 0)
 
-rnumof: i64 = (r: i64)
-    rnum[r]
+rat.num.of r:i64 :: i64 = rat.num r
 
-rdenof: i64 = (r: i64)
-    rden[r]
+rat.den.of r:i64 :: i64 = rat.den r
 
-rshiftof: i64 = (r: i64)
-    rshift[r]
+rat.shift.of r:i64 :: i64 = rat.shift r
 
-req: i64 = (a: i64, b: i64)
-    if rnum[a] != rnum[b]
-        return 0
-    if rden[a] != rden[b]
-        return 0
-    if rshift[a] != rshift[b]
-        return 0
-    1
+req a:i64 b:i64 :: i64 =
+    if (differ (rat.num a) (rat.num b)) 0 (if (differ (rat.den a) (rat.den b)) 0 (if (differ (rat.shift a) (rat.shift b)) 0 1))
 
-rtext: str = (r: i64)
-    t = itext(rnum[r])
-    if rshift[r] == 0
-        if rden[r] == 1
-            return t
-        t = appv(t, "/")
-        return appv(t, itext(rden[r]))
-    t = appv(t, "e")
-    t = appv(t, itext(rshift[r]))
-    t = appv(t, "/")
-    appv(t, itext(rden[r]))
+rat.text r:i64 :: str =
+    t = int.text (rat.num r)
+    branch u:unit =
+        then u:unit =
+            t = appv t "/"
+            appv t (int.text (rat.den r))
+        if (core.same (rat.den r) 1) t (then nil)
+    then u:unit =
+        t = appv t "e"
+        t = appv t (int.text (rat.shift r))
+        t = appv t "/"
+        appv t (int.text (rat.den r))
+    if (core.same (rat.shift r) 0) (branch nil) (then nil)
 
-rnegh: i64 = (a: i64)
-    rat3(0 - rnum[a], rden[a], rshift[a])
+rnegh a:i64 :: i64 =
+    rat.three (0 - rat.num a) (rat.den a) (rat.shift a)
+    # alignment for add, sub and compare: fills the al record
+    # (kept in the su scratch fields aln1, aln2, ald, als) so
+    # that value(a) - value(b) has the sign of aln1 - aln2
+    # over the common denominator ald at shift als. Returns 0
+    # or the resource refusal.
 
-# alignment for add, sub and compare: fills the al record
-# (kept in the su scratch fields aln1, aln2, ald, als) so
-# that value(a) - value(b) has the sign of aln1 - aln2
-# over the common denominator ald at shift als. Returns 0
-# or the resource refusal.
-al = {}
-
-align2: i64 = (a: i64, b: i64)
+al = items nil
+align.two a:i64 b:i64 :: i64 =
     st.why = 0
-    d1 = rden[a]
-    d2 = rden[b]
-    g = gcd(d1, d2)
-    l = mulchk(d1 // g, d2)
-    if why() != 0
-        return st.why
-    s1 = rshift[a]
-    s2 = rshift[b]
-    ss = s1
-    if s2 < ss
-        ss = s2
-    n1 = mulchk(rnum[a], l // d1)
-    if why() != 0
-        return st.why
-    n2 = mulchk(rnum[b], l // d2)
-    if why() != 0
-        return st.why
-    if s1 > ss
-        ds = s1 - ss
-        if ds > 62
-            return fail(-14)
-        n1 = mulchk(n1, pow2i(ds))
-        if why() != 0
-            return st.why
-    if s2 > ss
-        ds = s2 - ss
-        if ds > 62
-            return fail(-14)
-        n2 = mulchk(n2, pow2i(ds))
-        if why() != 0
-            return st.why
-    al.n1 = n1
-    al.n2 = n2
-    al.d = l
-    al.s = ss
-    0
+    one = rat.den a
+    two = rat.den b
+    g = gcd one two
+    l = mulchk (one // g) two
+    branch u:unit =
+        s = rat.shift a
+        first = rat.shift b
+        ss = s
+        ss = if (first < ss) first ss
+        n = mulchk (rat.num a) (l // one)
+        then u:unit =
+            second = mulchk (rat.num b) (l // two)
+            after ds n =
+                rest second =
+                    al.n.one = n
+                    al.n.two = second
+                    al.d = l
+                    al.s = ss
+                    0
+                other u:unit =
+                    ds = first - ss
+                    follow u:unit =
+                        second = mulchk second (pow.two.i ds)
+                        if (differ (why nil) 0) st.why (rest second)
+                    if (ds > 62) (fail -14) (follow nil)
+                if (first > ss) (other nil) (rest second)
+            other u:unit =
+                ds = s - ss
+                rest u:unit =
+                    n = mulchk n (pow.two.i ds)
+                    if (differ (why nil) 0) st.why (after ds n)
+                if (ds > 62) (fail -14) (rest nil)
+            if (differ (why nil) 0) st.why (if (s > ss) (other nil) (after ds n))
+        if (differ (why nil) 0) st.why (then nil)
+    if (differ (why nil) 0) st.why (branch nil)
 
-radd: i64 = (a: i64, b: i64)
-    c = align2(a, b)
-    if c != 0
-        return c
-    n = addchk(al.n1, al.n2)
-    if why() != 0
-        return st.why
-    rat3(n, al.d, al.s)
+rat.add a:i64 b:i64 :: i64 =
+    c = align.two a b
+    branch u:unit =
+        n = addchk al.n.one al.n.two
+        if (differ (why nil) 0) st.why (rat.three n al.d al.s)
+    if (differ c 0) c (branch nil)
 
-rsub: i64 = (a: i64, b: i64)
-    nb = rnegh(b)
-    if nb < 0
-        return nb
-    radd(a, nb)
+rat.sub a:i64 b:i64 :: i64 =
+    nb = rnegh b
+    if (nb < 0) nb (rat.add a nb)
 
-rmul: i64 = (a: i64, b: i64)
+rat.mul a:i64 b:i64 :: i64 =
     st.why = 0
-    n = mulchk(rnum[a], rnum[b])
-    if why() != 0
-        return st.why
-    d = mulchk(rden[a], rden[b])
-    if why() != 0
-        return st.why
-    rat3(n, d, rshift[a] + rshift[b])
+    n = mulchk (rat.num a) (rat.num b)
+    branch u:unit =
+        d = mulchk (rat.den a) (rat.den b)
+        if (differ (why nil) 0) st.why (rat.three n d (rat.shift a + rat.shift b))
+    if (differ (why nil) 0) st.why (branch nil)
 
-rdiv: i64 = (a: i64, b: i64)
+rat.div a:i64 b:i64 :: i64 =
     st.why = 0
-    if rnum[b] == 0
-        return fail(-5)
-    n = mulchk(rnum[a], rden[b])
-    if why() != 0
-        return st.why
-    d = mulchk(rden[a], rnum[b])
-    if why() != 0
-        return st.why
-    rat3(n, d, rshift[a] - rshift[b])
+    branch u:unit =
+        n = mulchk (rat.num a) (rat.den b)
+        then u:unit =
+            d = mulchk (rat.den a) (rat.num b)
+            if (differ (why nil) 0) st.why (rat.three n d (rat.shift a - rat.shift b))
+        if (differ (why nil) 0) st.why (then nil)
+    if (core.same (rat.num b) 0) (fail -5) (branch nil)
 
-# ---- decimal: the exact literal meaning (chapter section
-# 3.3). A token is an optional minus, digits, and either a
-# point with more digits, or a slash and unsigned nonzero
-# denominator digits. Anything else refuses -15.
-
-decimal: i64 = (s: str)
+decimal s:str :: i64 =
     st.why = 0
-    if s:len() == 0
-        return fail(-15)
-    i = 1
-    neg = 0
-    if s:byte(1) == 45
-        neg = 1
-        i = 2
-        if s:len() == 1
-            return fail(-15)
-    n = 0
-    ndig = 0
-    while i <= s:len()
-        b = s:byte(i)
-        if b < 48
-            break
-        if b > 57
-            break
-        if n > 461168601842738790
-            return fail(-14)
-        n = n * 10 + (b - 48)
-        ndig = ndig + 1
-        i = i + 1
-    if ndig == 0
-        return fail(-15)
-    if i > s:len()
-        if neg == 1
-            n = 0 - n
-        return rat3(n, 1, 0)
-    if s:byte(i) == 46
-        i = i + 1
-        fdig = 0
-        d5 = 1
-        while i <= s:len()
-            b = s:byte(i)
-            if b < 48
-                return fail(-15)
-            if b > 57
-                return fail(-15)
-            if n > 461168601842738790
-                return fail(-14)
-            n = n * 10 + (b - 48)
-            fdig = fdig + 1
-            if fdig > 26
-                return fail(-14)
-            d5 = mulchk(d5, 5)
-            if why() != 0
-                return st.why
-            i = i + 1
-        if fdig == 0
-            return fail(-15)
-        if neg == 1
-            n = 0 - n
-        return rat3(n, d5, 0 - fdig)
-    if s:byte(i) == 47
-        i = i + 1
-        dn = 0
-        ddig = 0
-        while i <= s:len()
-            b = s:byte(i)
-            if b < 48
-                return fail(-15)
-            if b > 57
-                return fail(-15)
-            if dn > 461168601842738790
-                return fail(-14)
-            dn = dn * 10 + (b - 48)
-            ddig = ddig + 1
-            i = i + 1
-        if ddig == 0
-            return fail(-15)
-        if dn == 0
-            return fail(-15)
-        if neg == 1
-            n = 0 - n
-        return rat3(n, dn, 0)
-    fail(-15)
+    branch u:unit =
+        i = 1
+        neg = 0
+        after neg i =
+            n = 0
+            dig = 0
+            scan b n dig i =
+                then u:unit =
+                    other u:unit =
+                        n = if (core.same neg 1) (0 - n) n
+                        rat.three n 1 0
+                    rest u:unit =
+                        i = i + 1
+                        field = 0
+                        five = 1
+                        walk n field five i =
+                            follow u:unit =
+                                tail n =
+                                    rat.three n five (0 - field)
+                                handle u:unit =
+                                    n = 0 - n
+                                    tail n
+                                if (core.same field 0) (fail -15) (if (core.same neg 1) (handle nil) (tail n))
+                            step u:unit =
+                                b = s:byte i
+                                tail u:unit =
+                                    n = (n * 10) + (b - 48)
+                                    field = field + 1
+                                    handle u:unit =
+                                        five = mulchk five 5
+                                        resolve u:unit =
+                                            i = i + 1
+                                            walk n field five i
+                                        if (differ (why nil) 0) st.why (resolve nil)
+                                    if (field > 26) (fail -14) (handle nil)
+                                if (b < 48) (fail -15) (if (b > 57) (fail -15) (if (n > 461168601842738790) (fail -14) (tail nil)))
+                            if (le i s:len) (step nil) (follow nil)
+                        walk n field five i
+                    follow u:unit =
+                        i = i + 1
+                        dn = 0
+                        first = 0
+                        walk dn first i =
+                            tail u:unit =
+                                resume n =
+                                    rat.three n dn 0
+                                handle u:unit =
+                                    n = 0 - n
+                                    resume n
+                                if (core.same first 0) (fail -15) (if (core.same dn 0) (fail -15) (if (core.same neg 1) (handle nil) (resume n)))
+                            step u:unit =
+                                b = s:byte i
+                                handle u:unit =
+                                    dn = (dn * 10) + (b - 48)
+                                    first = first + 1
+                                    i = i + 1
+                                    walk dn first i
+                                if (b < 48) (fail -15) (if (b > 57) (fail -15) (if (dn > 461168601842738790) (fail -14) (handle nil)))
+                            if (le i s:len) (step nil) (tail nil)
+                        walk dn first i
+                    if (core.same dig 0) (fail -15) (if (i > (s:len)) (other nil) (if (core.same (s:byte i) 46) (rest nil) (if (core.same (s:byte i) 47) (follow nil) (fail -15))))
+                done u:unit = (then nil)
+                step u:unit =
+                    b = s:byte i
+                    other u:unit =
+                        done nil
+                    rest u:unit =
+                        done nil
+                    follow u:unit =
+                        n = (n * 10) + (b - 48)
+                        dig = dig + 1
+                        i = i + 1
+                        scan b n dig i
+                    if (b < 48) (other nil) (if (b > 57) (rest nil) (if (n > 461168601842738790) (fail -14) (follow nil)))
+                if (le i s:len) (step nil) (done nil)
+            scan b n dig i
+        then u:unit =
+            neg = 1
+            i = 2
+            if (core.same s:len 1) (fail -15) (after neg i)
+        if (core.same (s:byte 1) 45) (then nil) (after neg i)
+    if (core.same s:len 0) (fail -15) (branch nil)
 
-# ---- the finite grid: exact rounding of a factored
-# rational onto an F32 or F64 grid (spec section 3).
-
-# the integer nearest to A * 2^sh / B (A, B positive), ties
-# to the even neighbour; refuses -14 if the quotient would
-# exceed the bound
-rounddiv: i64 = (a: i64, b: i64, sh: i64)
+round.div a:i64 b:i64 sh:i64 :: i64 =
     st.why = 0
-    if a == 0
-        return 0
-    if sh >= 0
+    branch u:unit =
         acc = a // b
         rem = a % b
         i = 0
-        while i < sh
-            if acc > 4611686018427387903
-                return fail(-14)
-            acc = acc * 2
-            rem = rem * 2
-            if rem >= b
-                rem = rem - b
+        scan acc rem i =
+            then u:unit =
+                after acc =
+                    acc
+                other u:unit =
+                    acc = acc + 1
+                    acc
+                rest u:unit =
+                    acc = if (core.same (acc % 2) 1) (acc + 1) acc
+                    after acc
+                if (rem > (b - rem)) (other nil) (if (core.same rem (b - rem)) (rest nil) (after acc))
+            step u:unit =
+                other u:unit =
+                    acc = acc * 2
+                    rem = rem * 2
+                    rest u:unit =
+                        rem = rem - b
+                        acc = acc + 1
+                        (rem,acc)
+                    rem,acc = if (ge rem b) (rest nil) (rem,acc)
+                    i = i + 1
+                    scan acc rem i
+                if (acc > 4611686018427387903) (fail -14) (other nil)
+            if (i < sh) (step nil) (then nil)
+        scan acc rem i
+    then u:unit =
+        j = 0 - sh
+        other u:unit =
+            den = b * pow.two.i j
+            acc = a // den
+            rem = a % den
+            after acc =
+                acc
+            rest u:unit =
                 acc = acc + 1
-            i = i + 1
-        if rem > b - rem
-            acc = acc + 1
-            return acc
-        if rem == b - rem
-            if acc % 2 == 1
-                acc = acc + 1
-        return acc
-    j = 0 - sh
-    if bitlen(b) + j > 63
-        return 0
-    den = b * pow2i(j)
-    acc = a // den
-    rem = a % den
-    if rem > den - rem
-        acc = acc + 1
-        return acc
-    if rem == den - rem
-        if acc % 2 == 1
-            acc = acc + 1
-    acc
+                acc
+            follow u:unit =
+                acc = if (core.same (acc % 2) 1) (acc + 1) acc
+                after acc
+            if (rem > (den - rem)) (rest nil) (if (core.same rem (den - rem)) (follow nil) (after acc))
+        if ((bit.len b + j) > 63) 0 (other nil)
+    if (core.same a 0) 0 (if (ge sh 0) (branch nil) (then nil))
 
-# the e with 2^e <= n * 2^s / d < 2^(e+1), for positive
-# n and d, by bit lengths and one exact comparison
-floorlog2: i64 = (n: i64, d: i64, s: i64)
-    key = s + bitlen(n) - bitlen(d)
-    dk = bitlen(d) - bitlen(n)
+floor.log.two n:i64 d:i64 s:i64 :: i64 =
+    key = (s + bit.len n) - bit.len d
+    dk = bit.len d - bit.len n
     ge = 0
-    if dk >= 0
-        if n * pow2i(dk) >= d
-            ge = 1
-    else
-        if n >= d * pow2i(0 - dk)
-            ge = 1
-    if ge == 1
-        return key
-    key - 1
+    branch u:unit =
+        ge = if (ge (n * pow.two.i dk) d) 1 ge
+        ge
+    then u:unit =
+        ge = if (ge n (d * pow.two.i (0 - dk))) 1 ge
+        ge
+    ge = if (ge dk 0) (branch nil) (then nil)
+    if (core.same ge 1) key (key - 1)
 
-# fills gf for the rounding of rational r on the grid with
-# parameters p, emin: gf.sign, gf.efield, gf.frac, gf.m,
-# gf.exp2 (the value is sign * m * 2^exp2). r is assumed in
-# range; convert checks the range before calling.
-gridfields: i64 = (r: i64, p: i64, emin: i64, bias: i64)
+grid.fields r:i64 p:i64 min:i64 bias:i64 :: i64 =
     st.why = 0
     gf.sign = 0
-    gf.efield = 0
+    gf.expr.field = 0
     gf.frac = 0
     gf.m = 0
-    gf.exp2 = 0
-    if rnum[r] == 0
-        return 0
-    if rnum[r] < 0
+    gf.exp.two = 0
+    after u:unit =
+        a = absi (rat.num r)
+        d = rat.den r
+        s = rat.shift r
+        e = floor.log.two a d s
+        branch u:unit =
+            m = round.div a d (s - ((e - p) + 1))
+            rest m e =
+                gf.m = m
+                gf.exp.two = (e - p) + 1
+                gf.expr.field = e + bias
+                gf.frac = m - pow.two.i (p - 1)
+                0
+            then u:unit =
+                m = pow.two.i (p - 1)
+                e = e + 1
+                rest m e
+            if (m < 0) m (if (core.same m (pow.two.i p)) (then nil) (rest m e))
+        then u:unit =
+            m = round.div a d (s - ((min - p) + 1))
+            other u:unit =
+                gf.m = m
+                gf.exp.two = (min - p) + 1
+                rest u:unit =
+                    gf.expr.field = 1
+                    gf.frac = 0
+                    0
+                follow u:unit =
+                    gf.expr.field = 0
+                    gf.frac = m
+                    0
+                if (core.same m (pow.two.i (p - 1))) (rest nil) (follow nil)
+            if (m < 0) m (other nil)
+        if (ge e min) (branch nil) (then nil)
+    branch u:unit =
         gf.sign = 1
-    a = absi(rnum[r])
-    d = rden[r]
-    s = rshift[r]
-    e = floorlog2(a, d, s)
-    if e >= emin
-        m = rounddiv(a, d, s - (e - p + 1))
-        if m < 0
-            return m
-        if m == pow2i(p)
-            m = pow2i(p - 1)
-            e = e + 1
-        gf.m = m
-        gf.exp2 = e - p + 1
-        gf.efield = e + bias
-        gf.frac = m - pow2i(p - 1)
-        return 0
-    m = rounddiv(a, d, s - (emin - p + 1))
-    if m < 0
-        return m
-    gf.m = m
-    gf.exp2 = emin - p + 1
-    if m == pow2i(p - 1)
-        gf.efield = 1
-        gf.frac = 0
-        return 0
-    gf.efield = 0
-    gf.frac = m
-    0
+        after nil
+    if (core.same (rat.num r) 0) 0 (if (rat.num r < 0) (branch nil) (after nil))
 
-# the chapter's convert(D, q): the one conversion every
-# face uses
-convert: i64 = (dt: i64, wd: i64, r: i64)
+convert dt:i64 wd:i64 r:i64 :: i64 =
     st.why = 0
-    if dt == 0
-        return r
-    if dt == 1 or dt == 2
-        if rden[r] != 1
-            return fail(-4)
-        if rshift[r] < 0
-            return fail(-4)
-        if rshift[r] > 62
-            return fail(-3)
-        if bitlen(absi(rnum[r])) + rshift[r] > 62
-            if rnum[r] != 0
-                return fail(-3)
-        v = rnum[r] * pow2i(rshift[r])
-        if dt == 1
-            if v < 0 - pow2i(wd - 1)
-                return fail(-3)
-            if v > pow2i(wd - 1) - 1
-                return fail(-3)
-            return rat3(v, 1, 0)
-        if v < 0
-            return fail(-3)
-        if v > pow2i(wd) - 1
-            return fail(-3)
-        return rat3(v, 1, 0)
-    p = 24
-    emin = -126
-    emax = 127
-    bias = 127
-    if dt == 4
-        p = 53
-        emin = -1022
-        emax = 1023
-        bias = 1023
-    if rnum[r] != 0
-        e = floorlog2(absi(rnum[r]), rden[r], rshift[r])
-        if e > emax
-            return fail(-3)
-        if e == emax
-            mh = rat3(pow2i(p) - 1, 1, emax - p + 1)
-            if mh < 0
-                return mh
-            ah = r
-            if rnum[r] < 0
-                ah = rnegh(r)
-            df = rsub(ah, mh)
-            if df < 0
-                return df
-            if rnum[df] > 0
-                return fail(-3)
-    c = gridfields(r, p, emin, bias)
-    if c != 0
-        return c
-    if gf.sign == 1
-        return rat3(0 - gf.m, 1, gf.exp2)
-    rat3(gf.m, 1, gf.exp2)
+    branch u:unit =
+        after u:unit =
+            v = rat.num r * pow.two.i (rat.shift r)
+            then u:unit =
+                if (v < (0 - pow.two.i (wd - 1))) (fail -3) (if (v > (pow.two.i (wd - 1) - 1)) (fail -3) (rat.three v 1 0))
+            if (core.same dt 1) (then nil) (if (v < 0) (fail -3) (if (v > (pow.two.i wd - 1)) (fail -3) (rat.three v 1 0)))
+        then u:unit =
+            if (differ (rat.num r) 0) (fail -3) (after nil)
+        if (differ (rat.den r) 1) (fail -4) (if (rat.shift r < 0) (fail -4) (if (rat.shift r > 62) (fail -3) (if ((bit.len (absi (rat.num r)) + rat.shift r) > 62) (then nil) (after nil))))
+    then u:unit =
+        p = 24
+        min = -126
+        max = 127
+        bias = 127
+        other u:unit =
+            p = 53
+            min = -1022
+            max = 1023
+            bias = 1023
+            (p,min,max,bias)
+        p,min,max,bias = if (core.same dt 4) (other nil) (p,min,max,bias)
+        after u:unit =
+            c = grid.fields r p min bias
+            if (differ c 0) c (if (core.same gf.sign 1) (rat.three (0 - gf.m) 1 gf.exp.two) (rat.three gf.m 1 gf.exp.two))
+        rest u:unit =
+            e = floor.log.two (absi (rat.num r)) (rat.den r) (rat.shift r)
+            follow u:unit =
+                mh = rat.three (pow.two.i p - 1) 1 ((max - p) + 1)
+                tail u:unit =
+                    ah = r
+                    ah = if (rat.num r < 0) (rnegh r) ah
+                    df = rat.sub ah mh
+                    if (df < 0) df (if (rat.num df > 0) (fail -3) (after nil))
+                if (mh < 0) mh (tail nil)
+            if (e > max) (fail -3) (if (core.same e max) (follow nil) (after nil))
+        if (differ (rat.num r) 0) (rest nil) (after nil)
+    if (core.same dt 0) r (if (or (core.same dt 1) (core.same dt 2)) (branch nil) (then nil))
 
-wordof: i64 = (w: i64, i: i64)
+word.of w:i64 i:i64 :: i64 =
     st.why = 0
-    if wdt[w] != 3
-        if wdt[w] != 4
-            return fail(-2)
-    if i < 0
-        return fail(-8)
-    if i >= wplen[w]
-        return fail(-8)
-    r = pay[wpoff[w] + i + 1]
-    p = 24
-    emin = -126
-    bias = 127
-    if wdt[w] == 4
-        p = 53
-        emin = -1022
-        bias = 1023
-    c = gridfields(r, p, emin, bias)
-    if c != 0
-        return c
-    if wdt[w] == 3
-        return gf.sign * 2147483648 + gf.efield * 8388608 + gf.frac
-    v = gf.efield * 4503599627370496 + gf.frac
-    if gf.sign == 1
-        return v - 9223372036854775807 - 1
-    v
+    after u:unit =
+        branch u:unit =
+            r = pay ((weight.off w + i) + 1)
+            p = 24
+            min = -126
+            bias = 127
+            then u:unit =
+                p = 53
+                min = -1022
+                bias = 1023
+                (p,min,bias)
+            p,min,bias = if (core.same (weight.data w) 4) (then nil) (p,min,bias)
+            c = grid.fields r p min bias
+            other u:unit =
+                v = (gf.expr.field * 4503599627370496) + gf.frac
+                if (core.same gf.sign 1) ((v - 9223372036854775807) - 1) v
+            if (differ c 0) c (if (core.same (weight.data w) 3) (((gf.sign * 2147483648) + (gf.expr.field * 8388608)) + gf.frac) (other nil))
+        if (i < 0) (fail -8) (if (ge i (weight.len w)) (fail -8) (branch nil))
+    branch u:unit =
+        if (differ (weight.data w) 4) (fail -2) (after nil)
+    if (differ (weight.data w) 3) (branch nil) (after nil)
 
-# ---- shapes and weights
-
-mkshape: i64 = (n: i64)
-    h = shoff:len() + 1
-    shoff[h] = dims:len()
-    shlen[h] = n
-    j = 1
-    while j <= n
-        dims[dims:len() + 1] = pd[j]
-        j = j + 1
+mkshape n:i64 :: i64 =
+    h = (shape.off:len) + 1
+    shape.off h = dims:len
+    shape.len h = n
+    step j =
+        dims ((dims:len) + 1) = pd j
+        dims
+    range 1 n :: each step
     h
 
-shapeof: i64 = (h: i64, axis: i64)
-    dims[shoff[h] + axis + 1]
+shape.of h:i64 axis:i64 :: i64 = dims ((shape.off h + axis) + 1)
 
-cardofshape: i64 = (h: i64)
+card.of.shape h:i64 :: i64 =
     st.why = 0
     c = 1
-    j = 0
-    while j < shlen[h]
-        c = mulchk(c, shapeof(h, j))
-        if why() != 0
-            return st.why
-        j = j + 1
-    c
+    found j =
+        c = mulchk c (shape.of h j)
+        differ (why nil) 0
+    range 0 (shape.len h - 1) :: find found :: map (j = st.why) :: unwrap c
 
-# parses a dims text into pd and st.npd; returns 0 or a
-# refusal code
-parsedims: i64 = (s: str)
+parse.dims s:str :: i64 =
     st.why = 0
-    n = split2(s, 44)
+    n = split.two s 44
     j = 1
-    while j <= n
-        t = tokof(j)
-        if isint(t) == 0
-            return fail(-15)
-        v = atoi2(t)
-        if v < 0
-            return fail(-7)
-        pd[j] = v
-        j = j + 1
-    st.npd = n
-    0
+    scan j =
+        branch u:unit =
+            st.npd = n
+            0
+        step u:unit =
+            t = tok.of j
+            then u:unit =
+                v = atoi.two t
+                other u:unit =
+                    pd j = v
+                    j = j + 1
+                    scan j
+                if (v < 0) (fail -7) (other nil)
+            if (core.same (is.int t) 0) (fail -15) (then nil)
+        if (le j n) (step nil) (branch nil)
+    scan j
 
-mkweight: i64 = (dt: i64, wd: i64, sh: i64, poff: i64, plen: i64, supo: i64, supl: i64)
-    h = wdt:len() + 1
-    wdt[h] = dt
-    wwd[h] = wd
-    wsh[h] = sh
-    wpoff[h] = poff
-    wplen[h] = plen
-    wsupo[h] = supo
-    wsupl[h] = supl
+mkweight dt:i64 wd:i64 sh:i64 off:i64 len:i64 supo:i64 supl:i64 :: i64 =
+    h = (weight.data:len) + 1
+    weight.data h = dt
+    weight.width h = wd
+    weight.shape h = sh
+    weight.off h = off
+    weight.len h = len
+    weight.sup.off h = supo
+    weight.sup.len h = supl
     h
+    # validates a dtype argument pair; returns 0 or a code
 
-# validates a dtype argument pair; returns 0 or a code
-dtcheck: i64 = (dt: i64, wd: i64)
+dtcheck dt:i64 wd:i64 :: i64 =
     st.why = 0
-    if dt < 0
-        return fail(-2)
-    if dt > 4
-        return fail(-2)
-    if dt == 1 or dt == 2
-        if wd < 1
-            return fail(-7)
-        if wd > 62
-            return fail(-7)
-        return 0
-    if wd != 0
-        return fail(-7)
-    0
+    branch u:unit =
+        if (wd < 1) (fail -7) (if (wd > 62) (fail -7) 0)
+    if (dt < 0) (fail -2) (if (dt > 4) (fail -2) (if (or (core.same dt 1) (core.same dt 2)) (branch nil) (if (differ wd 0) (fail -7) 0)))
 
-lit: i64 = (dt: i64, wd: i64, dimtext: str, valtext: str)
+lit dt:i64 wd:i64 text:str val:str :: i64 =
     st.why = 0
-    c = dtcheck(dt, wd)
-    if c != 0
-        return c
-    c = parsedims(dimtext)
-    if c != 0
-        return c
-    sh = mkshape(st.npd)
-    card = cardofshape(sh)
-    if card < 0
-        return card
-    n = split2(valtext, 44)
-    if n != card
-        return fail(-6)
-    poff = pay:len()
+    c = dtcheck dt wd
+    branch u:unit =
+        c = parse.dims text
+        then u:unit =
+            sh = mkshape st.npd
+            first = card.of.shape sh
+            other u:unit =
+                n = split.two val 44
+                rest u:unit =
+                    off = pay:len
+                    j = 1
+                    scan j =
+                        step u:unit =
+                            r = decimal (tok.of j)
+                            follow u:unit =
+                                cv = convert dt wd r
+                                tail u:unit =
+                                    pay ((pay:len) + 1) = cv
+                                    j = j + 1
+                                    scan j
+                                if (cv < 0) cv (tail nil)
+                            if (r < 0) r (follow nil)
+                        if (le j n) (step nil) (mkweight dt wd sh off n (byte.len 1) 0)
+                    scan j
+                if (differ n first) (fail -6) (rest nil)
+            if (first < 0) first (other nil)
+        if (differ c 0) c (then nil)
+    if (differ c 0) c (branch nil)
+
+data.type.of w:i64 :: i64 = weight.data w
+
+width.of w:i64 :: i64 = weight.width w
+
+rank.of w:i64 :: i64 = shape.len (weight.shape w)
+
+dim.of w:i64 axis:i64 :: i64 =
+    st.why = 0
+    if (axis < 0) (fail -9) (if (ge axis (shape.len (weight.shape w))) (fail -9) (shape.of (weight.shape w) axis))
+
+card.of w:i64 :: i64 = weight.len w
+
+at w:i64 i:i64 :: i64 =
+    st.why = 0
+    if (i < 0) (fail -8) (if (ge i (weight.len w)) (fail -8) (pay ((weight.off w + i) + 1)))
+
+shape.case a:i64 b:i64 :: i64 =
+    branch u:unit =
+        range 0 (shape.len (weight.shape a) - 1) :: find (j = differ (shape.of (weight.shape a) j) (shape.of (weight.shape b) j)) :: map (j = 0) :: unwrap 1
+    if (differ (shape.len (weight.shape a)) (shape.len (weight.shape b))) 0 (branch nil)
+
+flat.of w:i64 :: i64 =
+    st.why = 0
+    branch u:unit =
+        first = 0
+        j = 0
+        scan first j =
+            step u:unit =
+                co = pd (j + 1)
+                then u:unit =
+                    first = (first * shape.of (weight.shape w) j) + co
+                    j = j + 1
+                    scan first j
+                if (co < 0) (fail -8) (if (ge co (shape.of (weight.shape w) j)) (fail -8) (then nil))
+            if (j < st.npd) (step nil) first
+        scan first j
+    if (differ st.npd (shape.len (weight.shape w))) (fail -1) (branch nil)
+
+parsecoords s:str :: i64 =
+    st.why = 0
+    n = split.two s 44
     j = 1
-    while j <= n
-        r = decimal(tokof(j))
-        if r < 0
-            return r
-        cv = convert(dt, wd, r)
-        if cv < 0
-            return cv
-        pay[pay:len() + 1] = cv
-        j = j + 1
-    mkweight(dt, wd, sh, poff, n, blen(1), 0)
+    scan j =
+        branch u:unit =
+            st.npd = n
+            0
+        step u:unit =
+            t = tok.of j
+            then u:unit =
+                pd j = atoi.two t
+                j = j + 1
+                scan j
+            if (core.same (is.int t) 0) (fail -15) (then nil)
+        if (le j n) (step nil) (branch nil)
+    scan j
 
-dtypeof: i64 = (w: i64)
-    wdt[w]
-
-widthof: i64 = (w: i64)
-    wwd[w]
-
-rankof: i64 = (w: i64)
-    shlen[wsh[w]]
-
-dimof: i64 = (w: i64, axis: i64)
+read a:i64 coords:str :: i64 =
     st.why = 0
-    if axis < 0
-        return fail(-9)
-    if axis >= shlen[wsh[w]]
-        return fail(-9)
-    shapeof(wsh[w], axis)
+    c = parsecoords coords
+    branch u:unit =
+        f = flat.of a
+        then u:unit =
+            pd 1 = 0
+            st.npd = 0
+            sh = mkshape 0
+            off = pay:len
+            pay ((pay:len) + 1) = pay ((weight.off a + f) + 1)
+            mkweight (weight.data a) (weight.width a) sh off 1 (weight.sup.off a) (weight.sup.len a)
+        if (f < 0) f (then nil)
+    if (differ c 0) c (branch nil)
 
-cardof: i64 = (w: i64)
-    wplen[w]
-
-at: i64 = (w: i64, i: i64)
+replace a:i64 coords:str x:i64 :: i64 =
     st.why = 0
-    if i < 0
-        return fail(-8)
-    if i >= wplen[w]
-        return fail(-8)
-    pay[wpoff[w] + i + 1]
+    branch u:unit =
+        c = parsecoords coords
+        then u:unit =
+            f = flat.of a
+            other u:unit =
+                cv = convert (weight.data a) (weight.width a) (pay (weight.off x + 1))
+                rest u:unit =
+                    off = pay:len
+                    step j =
+                        follow u:unit =
+                            pay ((pay:len) + 1) = cv
+                            pay
+                        tail u:unit =
+                            pay ((pay:len) + 1) = pay ((weight.off a + j) + 1)
+                            pay
+                        if (core.same j f) (follow nil) (tail nil)
+                    range 0 (weight.len a - 1) :: each step
+                    so = sup.merge (weight.sup.off a) (weight.sup.len a) (weight.sup.off x) (weight.sup.len x)
+                    mkweight (weight.data a) (weight.width a) (weight.shape a) off (weight.len a) su.off su.len
+                if (cv < 0) cv (rest nil)
+            if (f < 0) f (other nil)
+        if (differ c 0) c (then nil)
+    if (differ (shape.len (weight.shape x)) 0) (fail -1) (branch nil)
 
-shapematch: i64 = (a: i64, b: i64)
-    if shlen[wsh[a]] != shlen[wsh[b]]
-        return 0
-    j = 0
-    while j < shlen[wsh[a]]
-        if shapeof(wsh[a], j) != shapeof(wsh[b], j)
-            return 0
-        j = j + 1
-    1
-
-# flat index of a coordinate held in pd (st.npd entries),
-# or a refusal code
-flatof: i64 = (w: i64)
+bin.op a:i64 b:i64 op:i64 :: i64 =
     st.why = 0
-    if st.npd != shlen[wsh[w]]
-        return fail(-1)
-    flat = 0
-    j = 0
-    while j < st.npd
-        co = pd[j + 1]
-        if co < 0
-            return fail(-8)
-        if co >= shapeof(wsh[w], j)
-            return fail(-8)
-        flat = flat * shapeof(wsh[w], j) + co
-        j = j + 1
-    flat
+    branch u:unit =
+        off = pay:len
+        j = 0
+        scan j =
+            then u:unit =
+                so = sup.merge (weight.sup.off a) (weight.sup.len a) (weight.sup.off b) (weight.sup.len b)
+                mkweight (weight.data a) (weight.width a) (weight.shape a) off (weight.len a) su.off su.len
+            step u:unit =
+                ra = pay ((weight.off a + j) + 1)
+                rb = pay ((weight.off b + j) + 1)
+                r = 0
+                r = if (core.same op 1) (rat.add ra rb) r
+                r = if (core.same op 2) (rat.sub ra rb) r
+                r = if (core.same op 3) (rat.mul ra rb) r
+                r = if (core.same op 4) (rat.div ra rb) r
+                other u:unit =
+                    cv = convert (weight.data a) (weight.width a) r
+                    rest u:unit =
+                        pay ((pay:len) + 1) = cv
+                        j = j + 1
+                        scan j
+                    if (cv < 0) cv (rest nil)
+                if (r < 0) r (other nil)
+            if (j < weight.len a) (step nil) (then nil)
+        scan j
+    if (differ (weight.data a) (weight.data b)) (fail -2) (if (differ (weight.width a) (weight.width b)) (fail -2) (if (core.same (shape.case a b) 0) (fail -1) (branch nil)))
 
-parsecoords: i64 = (s: str)
+add a:i64 b:i64 :: i64 = bin.op a b 1
+
+sub a:i64 b:i64 :: i64 = bin.op a b 2
+
+mul a:i64 b:i64 :: i64 = bin.op a b 3
+
+div a:i64 b:i64 :: i64 = bin.op a b 4
+
+cast dt:i64 wd:i64 a:i64 :: i64 =
     st.why = 0
-    n = split2(s, 44)
-    j = 1
-    while j <= n
-        t = tokof(j)
-        if isint(t) == 0
-            return fail(-15)
-        pd[j] = atoi2(t)
-        j = j + 1
-    st.npd = n
-    0
+    c = dtcheck dt wd
+    branch u:unit =
+        off = pay:len
+        j = 0
+        scan j =
+            step u:unit =
+                cv = convert dt wd (pay ((weight.off a + j) + 1))
+                then u:unit =
+                    pay ((pay:len) + 1) = cv
+                    j = j + 1
+                    scan j
+                if (cv < 0) cv (then nil)
+            if (j < weight.len a) (step nil) (mkweight dt wd (weight.shape a) off (weight.len a) (weight.sup.off a) (weight.sup.len a))
+        scan j
+    if (differ c 0) c (branch nil)
 
-read: i64 = (a: i64, coords: str)
-    st.why = 0
-    c = parsecoords(coords)
-    if c != 0
-        return c
-    f = flatof(a)
-    if f < 0
-        return f
-    pd[1] = 0
-    st.npd = 0
-    sh = mkshape(0)
-    poff = pay:len()
-    pay[pay:len() + 1] = pay[wpoff[a] + f + 1]
-    mkweight(wdt[a], wwd[a], sh, poff, 1, wsupo[a], wsupl[a])
-
-replace: i64 = (a: i64, coords: str, x: i64)
-    st.why = 0
-    if shlen[wsh[x]] != 0
-        return fail(-1)
-    c = parsecoords(coords)
-    if c != 0
-        return c
-    f = flatof(a)
-    if f < 0
-        return f
-    cv = convert(wdt[a], wwd[a], pay[wpoff[x] + 1])
-    if cv < 0
-        return cv
-    poff = pay:len()
-    j = 0
-    while j < wplen[a]
-        if j == f
-            pay[pay:len() + 1] = cv
-        else
-            pay[pay:len() + 1] = pay[wpoff[a] + j + 1]
-        j = j + 1
-    so = supmerge(wsupo[a], wsupl[a], wsupo[x], wsupl[x])
-    mkweight(wdt[a], wwd[a], wsh[a], poff, wplen[a], su.off, su.len)
-
-# ---- the binary operations: one body, the operation
-# selected by its code (1 add, 2 sub, 3 mul, 4 div)
-
-binop: i64 = (a: i64, b: i64, op: i64)
-    st.why = 0
-    if wdt[a] != wdt[b]
-        return fail(-2)
-    if wwd[a] != wwd[b]
-        return fail(-2)
-    if shapematch(a, b) == 0
-        return fail(-1)
-    poff = pay:len()
-    j = 0
-    while j < wplen[a]
-        ra = pay[wpoff[a] + j + 1]
-        rb = pay[wpoff[b] + j + 1]
-        r = 0
-        if op == 1
-            r = radd(ra, rb)
-        if op == 2
-            r = rsub(ra, rb)
-        if op == 3
-            r = rmul(ra, rb)
-        if op == 4
-            r = rdiv(ra, rb)
-        if r < 0
-            return r
-        cv = convert(wdt[a], wwd[a], r)
-        if cv < 0
-            return cv
-        pay[pay:len() + 1] = cv
-        j = j + 1
-    so = supmerge(wsupo[a], wsupl[a], wsupo[b], wsupl[b])
-    mkweight(wdt[a], wwd[a], wsh[a], poff, wplen[a], su.off, su.len)
-
-add: i64 = (a: i64, b: i64)
-    binop(a, b, 1)
-
-sub: i64 = (a: i64, b: i64)
-    binop(a, b, 2)
-
-mul: i64 = (a: i64, b: i64)
-    binop(a, b, 3)
-
-div: i64 = (a: i64, b: i64)
-    binop(a, b, 4)
-
-cast: i64 = (dt: i64, wd: i64, a: i64)
-    st.why = 0
-    c = dtcheck(dt, wd)
-    if c != 0
-        return c
-    poff = pay:len()
-    j = 0
-    while j < wplen[a]
-        cv = convert(dt, wd, pay[wpoff[a] + j + 1])
-        if cv < 0
-            return cv
-        pay[pay:len() + 1] = cv
-        j = j + 1
-    mkweight(dt, wd, wsh[a], poff, wplen[a], wsupo[a], wsupl[a])
-
--- Flat index to coordinates over the extents staged in de slots 1..rank,
--- axis order. The result lands in dc slots 1..rank, axis order. The three
--- passes run upward with counter keys throughout: the graph-observed
--- lowering seats a scratch table as a hash when a write key is an
--- arithmetic binding, and refuses the integer key against that seat, so
--- the reversal is spelled as two upward copies around an upward walk.
-decomp: i64 = (flat: i64, rank: i64)
+decomp first:i64 second:i64 :: i64 =
     p = 1
-    while p <= rank
-        er[p] = de[rank - p + 1]
+    step p =
+        er p = de ((second - p) + 1)
         p = p + 1
-    rem = flat
+        p
+    p = p :: iterate (p = le p second) step
+    rem = first
     p = 1
-    while p <= rank
-        ext = er[p]
+    keep state =
+        rem,p = state
+        le p second
+    advance state =
+        rem,p = state
+        ext = er p
         co = 0
-        if ext != 0
+        branch u:unit =
             co = rem % ext
             rem = rem // ext
-        dr[p] = co
+            (co,rem)
+        co,rem = if (differ ext 0) (branch nil) (co,rem)
+        dr p = co
         p = p + 1
-    p = 1
-    while p <= rank
-        dc[p] = dr[rank - p + 1]
-        p = p + 1
+        (rem,p)
+    rem,p = (rem,p) :: iterate keep advance
+    update p =
+        dc p = dr ((second - p) + 1)
+        dc
+    range 1 second :: each update
     0
 
-broadcast: i64 = (a: i64, dimtext: str, maptext: str)
+broadcast a:i64 text:str map:str :: i64 =
     st.why = 0
-    c = parsedims(dimtext)
-    if c != 0
-        return c
-    trank = st.npd
-    td = {}
-    j = 1
-    while j <= trank
-        td[j] = pd[j]
-        j = j + 1
-    n = split2(maptext, 44)
-    if n != shlen[wsh[a]]
-        return fail(-10)
-    mp = {}
-    j = 1
-    while j <= n
-        t = tokof(j)
-        if isint(t) == 0
-            return fail(-15)
-        v = atoi2(t)
-        if v < 0
-            return fail(-10)
-        if v >= trank
-            return fail(-10)
-        mp[j] = v
-        k = 1
-        while k < j
-            if mp[k] == v
-                return fail(-10)
-            k = k + 1
-        j = j + 1
-    j = 1
-    while j <= n
-        se = shapeof(wsh[a], j - 1)
-        mi = mp[j]
-        te = td[mi + 1]
-        if se != te
-            if se != 1
-                return fail(-10)
-        j = j + 1
-    j = 1
-    while j <= trank
-        pd[j] = td[j]
-        j = j + 1
-    st.npd = trank
-    sh = mkshape(trank)
-    card = cardofshape(sh)
-    if card < 0
-        return card
-    poff = pay:len()
-    flat = 0
-    while flat < card
+    c = parse.dims text
+    branch u:unit =
+        tab = st.npd
+        td = items nil
         j = 1
-        while j <= trank
-            de[j] = td[j]
+        step j =
+            td j = pd j
             j = j + 1
-        dcr = decomp(flat, trank)
-        sf = 0
-        j = 1
-        while j <= shlen[wsh[a]]
-            co = 0
-            if shapeof(wsh[a], j - 1) != 1
-                mi = mp[j]
-                co = dc[mi + 1]
-            sf = sf * shapeof(wsh[a], j - 1) + co
-            j = j + 1
-        pay[pay:len() + 1] = pay[wpoff[a] + sf + 1]
-        flat = flat + 1
-    mkweight(wdt[a], wwd[a], sh, poff, card, wsupo[a], wsupl[a])
-
-contract: i64 = (a: i64, b: i64, axtext: str, axtext2: str)
-    st.why = 0
-    if wdt[a] != wdt[b]
-        return fail(-2)
-    if wwd[a] != wwd[b]
-        return fail(-2)
-    na = split2(axtext, 44)
-    ka = {}
-    j = 1
-    while j <= na
-        t = tokof(j)
-        if isint(t) == 0
-            return fail(-15)
-        v = atoi2(t)
-        if v < 0
-            return fail(-11)
-        if v >= shlen[wsh[a]]
-            return fail(-11)
-        ka[j] = v
-        k = 1
-        while k < j
-            if ka[k] == v
-                return fail(-11)
-            k = k + 1
-        j = j + 1
-    nb = split2(axtext2, 44)
-    kb = {}
-    j = 1
-    while j <= nb
-        t = tokof(j)
-        if isint(t) == 0
-            return fail(-15)
-        v = atoi2(t)
-        if v < 0
-            return fail(-11)
-        if v >= shlen[wsh[b]]
-            return fail(-11)
-        kb[j] = v
-        k = 1
-        while k < j
-            if kb[k] == v
-                return fail(-11)
-            k = k + 1
-        j = j + 1
-    if na != nb
-        return fail(-11)
-    j = 1
-    while j <= na
-        if shapeof(wsh[a], ka[j]) != shapeof(wsh[b], kb[j])
-            return fail(-11)
-        j = j + 1
-    rd = {}
-    nr = 0
-    j = 0
-    while j < shlen[wsh[a]]
-        hit = 0
-        k = 1
-        while k <= na
-            if ka[k] == j
-                hit = 1
-            k = k + 1
-        if hit == 0
-            nr = nr + 1
-            rd[nr] = shapeof(wsh[a], j)
-        j = j + 1
-    la = nr
-    j = 0
-    while j < shlen[wsh[b]]
-        hit = 0
-        k = 1
-        while k <= nb
-            if kb[k] == j
-                hit = 1
-            k = k + 1
-        if hit == 0
-            nr = nr + 1
-            rd[nr] = shapeof(wsh[b], j)
-        j = j + 1
-    j = 1
-    while j <= nr
-        pd[j] = rd[j]
-        j = j + 1
-    st.npd = nr
-    sh = mkshape(nr)
-    card = cardofshape(sh)
-    if card < 0
-        return card
-    combos = 1
-    j = 1
-    while j <= na
-        combos = combos * shapeof(wsh[a], ka[j])
-        j = j + 1
-    zero = rat(0, 1)
-    poff = pay:len()
-    flat = 0
-    while flat < card
-        rc = {}
-        j = 1
-        while j <= nr
-            de[j] = rd[j]
-            j = j + 1
-        dcr = decomp(flat, nr)
-        j = 1
-        while j <= nr
-            rc[j] = dc[j]
-            j = j + 1
-        sum = zero
-        ci = 0
-        while ci < combos
+            j
+        j = j :: iterate (j = le j tab) step
+        n = split.two map 44
+        then u:unit =
+            mp = items nil
             j = 1
-            while j <= na
-                de[j] = shapeof(wsh[a], ka[j])
-                j = j + 1
-            dcr = decomp(ci, na)
-            af = 0
-            pos = 0
-            j = 0
-            while j < shlen[wsh[a]]
-                hit = 0
-                co = 0
-                k = 1
-                while k <= na
-                    if ka[k] == j
-                        hit = 1
-                        co = dc[k]
-                    k = k + 1
-                if hit == 0
-                    pos = pos + 1
-                    co = rc[pos]
-                af = af * shapeof(wsh[a], j) + co
-                j = j + 1
-            bf = 0
-            pos = la
-            j = 0
-            while j < shlen[wsh[b]]
-                hit = 0
-                co = 0
-                k = 1
-                while k <= nb
-                    if kb[k] == j
-                        hit = 1
-                        co = dc[k]
-                    k = k + 1
-                if hit == 0
-                    pos = pos + 1
-                    co = rc[pos]
-                bf = bf * shapeof(wsh[b], j) + co
-                j = j + 1
-            term = rmul(pay[wpoff[a] + af + 1], pay[wpoff[b] + bf + 1])
-            if term < 0
-                return term
-            sum = radd(sum, term)
-            if sum < 0
-                return sum
-            ci = ci + 1
-        cv = convert(wdt[a], wwd[a], sum)
-        if cv < 0
-            return cv
-        pay[pay:len() + 1] = cv
-        flat = flat + 1
-    so = supmerge(wsupo[a], wsupl[a], wsupo[b], wsupl[b])
-    mkweight(wdt[a], wwd[a], sh, poff, card, su.off, su.len)
+            scan j =
+                other u:unit =
+                    j = 1
+                    walk mi j =
+                        rest u:unit =
+                            j = 1
+                            advance j =
+                                pd j = td j
+                                j = j + 1
+                                j
+                            j = j :: iterate (j = le j tab) advance
+                            st.npd = tab
+                            sh = mkshape tab
+                            first = card.of.shape sh
+                            follow u:unit =
+                                off = pay:len
+                                update state second =
+                                    co,mi = state
+                                    j = 1
+                                    apply j =
+                                        de j = td j
+                                        j = j + 1
+                                        j
+                                    j = j :: iterate (j = le j tab) apply
+                                    dcr = decomp second tab
+                                    sf = 0
+                                    pass tuple j =
+                                        co,mi,sf = tuple
+                                        co = 0
+                                        tail u:unit =
+                                            mi = mp j
+                                            co = dc (mi + 1)
+                                            (mi,co)
+                                        mi,co = if (differ (shape.of (weight.shape a) (j - 1)) 1) (tail nil) (mi,co)
+                                        sf = (sf * shape.of (weight.shape a) (j - 1)) + co
+                                        (co,mi,sf)
+                                    co,mi,sf = range 1 (shape.len (weight.shape a)) :: fold (co,mi,sf) pass
+                                    pay ((pay:len) + 1) = pay ((weight.off a + sf) + 1)
+                                    (co,mi)
+                                co,mi = range 0 (first - 1) :: fold (co,mi) update
+                                mkweight (weight.data a) (weight.width a) sh off first (weight.sup.off a) (weight.sup.len a)
+                            if (first < 0) first (follow nil)
+                        step u:unit =
+                            se = shape.of (weight.shape a) (j - 1)
+                            mi = mp j
+                            te = td (mi + 1)
+                            after u:unit =
+                                j = j + 1
+                                walk mi j
+                            follow u:unit =
+                                if (differ se 1) (fail -10) (after nil)
+                            if (differ se te) (follow nil) (after nil)
+                        if (le j n) (step nil) (rest nil)
+                    walk mi j
+                step u:unit =
+                    t = tok.of j
+                    rest u:unit =
+                        v = atoi.two t
+                        follow u:unit =
+                            mp j = v
+                            k = 1
+                            walk k =
+                                tail u:unit =
+                                    j = j + 1
+                                    scan j
+                                step u:unit =
+                                    handle u:unit =
+                                        k = k + 1
+                                        walk k
+                                    if (core.same (mp k) v) (fail -10) (handle nil)
+                                if (k < j) (step nil) (tail nil)
+                            walk k
+                        if (v < 0) (fail -10) (if (ge v tab) (fail -10) (follow nil))
+                    if (core.same (is.int t) 0) (fail -15) (rest nil)
+                if (le j n) (step nil) (other nil)
+            scan j
+        if (differ n (shape.len (weight.shape a))) (fail -10) (then nil)
+    if (differ c 0) c (branch nil)
 
-numeric: i64 = (a: i64, b: i64)
+contract a:i64 b:i64 text:str ax:str :: i64 =
     st.why = 0
-    if wdt[a] != wdt[b]
-        return 0
-    if wwd[a] != wwd[b]
-        return 0
-    if shapematch(a, b) == 0
-        return 0
-    j = 0
-    while j < wplen[a]
-        if req(pay[wpoff[a] + j + 1], pay[wpoff[b] + j + 1]) == 0
-            return 0
-        j = j + 1
-    1
+    branch u:unit =
+        na = split.two text 44
+        ka = items nil
+        j = 1
+        scan t v k j =
+            then u:unit =
+                nb = split.two ax 44
+                kb = items nil
+                j = 1
+                walk k j =
+                    other u:unit =
+                        rest u:unit =
+                            j = 1
+                            traverse j =
+                                follow u:unit =
+                                    rd = items nil
+                                    nr = 0
+                                    j = 0
+                                    keep state =
+                                        hit,k,nr,j = state
+                                        j < shape.len (weight.shape a)
+                                    step state =
+                                        hit,k,nr,j = state
+                                        hit = 0
+                                        k = 1
+                                        more tuple =
+                                            hit,k = tuple
+                                            le k na
+                                        advance tuple =
+                                            hit,k = tuple
+                                            hit = if (core.same (ka k) j) 1 hit
+                                            k = k + 1
+                                            (hit,k)
+                                        hit,k = (hit,k) :: iterate more advance
+                                        tail u:unit =
+                                            nr = nr + 1
+                                            rd nr = shape.of (weight.shape a) j
+                                            nr
+                                        nr = if (core.same hit 0) (tail nil) nr
+                                        j = j + 1
+                                        (hit,k,nr,j)
+                                    hit,k,nr,j = (hit,k,nr,j) :: iterate keep step
+                                    la = nr
+                                    j = 0
+                                    more tuple =
+                                        hit,k,nr,j = tuple
+                                        j < shape.len (weight.shape b)
+                                    advance tuple =
+                                        hit,k,nr,j = tuple
+                                        hit = 0
+                                        k = 1
+                                        open pack =
+                                            hit,k = pack
+                                            le k nb
+                                        update pack =
+                                            hit,k = pack
+                                            hit = if (core.same (kb k) j) 1 hit
+                                            k = k + 1
+                                            (hit,k)
+                                        hit,k = (hit,k) :: iterate open update
+                                        tail u:unit =
+                                            nr = nr + 1
+                                            rd nr = shape.of (weight.shape b) j
+                                            nr
+                                        nr = if (core.same hit 0) (tail nil) nr
+                                        j = j + 1
+                                        (hit,k,nr,j)
+                                    hit,k,nr,j = (hit,k,nr,j) :: iterate more advance
+                                    j = 1
+                                    update j =
+                                        pd j = rd j
+                                        j = j + 1
+                                        j
+                                    j = j :: iterate (j = le j nr) update
+                                    st.npd = nr
+                                    sh = mkshape nr
+                                    first = card.of.shape sh
+                                    tail u:unit =
+                                        combos = 1
+                                        j = 1
+                                        open pack =
+                                            combos,j = pack
+                                            le j na
+                                        apply pack =
+                                            combos,j = pack
+                                            combos = combos * shape.of (weight.shape a) (ka j)
+                                            j = j + 1
+                                            (combos,j)
+                                        combos,j = (combos,j) :: iterate open apply
+                                        zero = rat 0 1
+                                        off = pay:len
+                                        second = 0
+                                        visit af pos hit co k bf term second =
+                                            handle u:unit =
+                                                so = sup.merge (weight.sup.off a) (weight.sup.len a) (weight.sup.off b) (weight.sup.len b)
+                                                mkweight (weight.data a) (weight.width a) sh off first su.off su.len
+                                            step u:unit =
+                                                rc = items nil
+                                                j = 1
+                                                pass j =
+                                                    de j = rd j
+                                                    j = j + 1
+                                                    j
+                                                j = j :: iterate (j = le j nr) pass
+                                                dcr = decomp second nr
+                                                j = 1
+                                                tick j =
+                                                    rc j = dc j
+                                                    j = j + 1
+                                                    j
+                                                j = j :: iterate (j = le j nr) tick
+                                                sum = zero
+                                                ci = 0
+                                                search af pos hit co k bf term sum ci =
+                                                    resolve u:unit =
+                                                        cv = convert (weight.data a) (weight.width a) sum
+                                                        decide u:unit =
+                                                            pay ((pay:len) + 1) = cv
+                                                            second = second + 1
+                                                            visit af pos hit co k bf term second
+                                                        if (cv < 0) cv (decide nil)
+                                                    step u:unit =
+                                                        j = 1
+                                                        shift j =
+                                                            de j = shape.of (weight.shape a) (ka j)
+                                                            j = j + 1
+                                                            j
+                                                        j = j :: iterate (j = le j na) shift
+                                                        dcr = decomp ci na
+                                                        af = 0
+                                                        pos = 0
+                                                        j = 0
+                                                        active carry =
+                                                            hit,co,k,pos,af,j = carry
+                                                            j < shape.len (weight.shape a)
+                                                        move carry =
+                                                            hit,co,k,pos,af,j = carry
+                                                            hit = 0
+                                                            co = 0
+                                                            k = 1
+                                                            valid third =
+                                                                hit,co,k = third
+                                                                le k na
+                                                            cycle third =
+                                                                hit,co,k = third
+                                                                decide u:unit =
+                                                                    hit = 1
+                                                                    co = dc k
+                                                                    (hit,co)
+                                                                hit,co = if (core.same (ka k) j) (decide nil) (hit,co)
+                                                                k = k + 1
+                                                                (hit,co,k)
+                                                            hit,co,k = (hit,co,k) :: iterate valid cycle
+                                                            decide u:unit =
+                                                                pos = pos + 1
+                                                                co = rc pos
+                                                                (pos,co)
+                                                            pos,co = if (core.same hit 0) (decide nil) (pos,co)
+                                                            af = (af * shape.of (weight.shape a) j) + co
+                                                            j = j + 1
+                                                            (hit,co,k,pos,af,j)
+                                                        hit,co,k,pos,af,j = (hit,co,k,pos,af,j) :: iterate active move
+                                                        bf = 0
+                                                        pos = la
+                                                        cycle third j =
+                                                            hit,co,k,pos,bf = third
+                                                            hit = 0
+                                                            co = 0
+                                                            k = 1
+                                                            valid fourth =
+                                                                hit,co,k = fourth
+                                                                le k nb
+                                                            sweep fourth =
+                                                                hit,co,k = fourth
+                                                                decide u:unit =
+                                                                    hit = 1
+                                                                    co = dc k
+                                                                    (hit,co)
+                                                                hit,co = if (core.same (kb k) j) (decide nil) (hit,co)
+                                                                k = k + 1
+                                                                (hit,co,k)
+                                                            hit,co,k = (hit,co,k) :: iterate valid sweep
+                                                            decide u:unit =
+                                                                pos = pos + 1
+                                                                co = rc pos
+                                                                (pos,co)
+                                                            pos,co = if (core.same hit 0) (decide nil) (pos,co)
+                                                            bf = (bf * shape.of (weight.shape b) j) + co
+                                                            (hit,co,k,pos,bf)
+                                                        hit,co,k,pos,bf = range 0 (shape.len (weight.shape b) - 1) :: fold (hit,co,k,pos,bf) cycle
+                                                        term = rat.mul (pay ((weight.off a + af) + 1)) (pay ((weight.off b + bf) + 1))
+                                                        decide u:unit =
+                                                            sum = rat.add sum term
+                                                            pick u:unit =
+                                                                ci = ci + 1
+                                                                search af pos hit co k bf term sum ci
+                                                            if (sum < 0) sum (pick nil)
+                                                        if (term < 0) term (decide nil)
+                                                    if (ci < combos) (step nil) (resolve nil)
+                                                search af pos hit co k bf term sum ci
+                                            if (second < first) (step nil) (handle nil)
+                                        visit af pos hit co k bf term second
+                                    if (first < 0) first (tail nil)
+                                step u:unit =
+                                    tail u:unit =
+                                        j = j + 1
+                                        traverse j
+                                    if (differ (shape.of (weight.shape a) (ka j)) (shape.of (weight.shape b) (kb j))) (fail -11) (tail nil)
+                                if (le j na) (step nil) (follow nil)
+                            traverse j
+                        if (differ na nb) (fail -11) (rest nil)
+                    step u:unit =
+                        t = tok.of j
+                        rest u:unit =
+                            v = atoi.two t
+                            follow u:unit =
+                                kb j = v
+                                k = 1
+                                traverse k =
+                                    tail u:unit =
+                                        j = j + 1
+                                        walk k j
+                                    step u:unit =
+                                        handle u:unit =
+                                            k = k + 1
+                                            traverse k
+                                        if (core.same (kb k) v) (fail -11) (handle nil)
+                                    if (k < j) (step nil) (tail nil)
+                                traverse k
+                            if (v < 0) (fail -11) (if (ge v (shape.len (weight.shape b))) (fail -11) (follow nil))
+                        if (core.same (is.int t) 0) (fail -15) (rest nil)
+                    if (le j nb) (step nil) (other nil)
+                walk k j
+            step u:unit =
+                t = tok.of j
+                other u:unit =
+                    v = atoi.two t
+                    rest u:unit =
+                        ka j = v
+                        k = 1
+                        walk k =
+                            follow u:unit =
+                                j = j + 1
+                                scan t v k j
+                            step u:unit =
+                                tail u:unit =
+                                    k = k + 1
+                                    walk k
+                                if (core.same (ka k) v) (fail -11) (tail nil)
+                            if (k < j) (step nil) (follow nil)
+                        walk k
+                    if (v < 0) (fail -11) (if (ge v (shape.len (weight.shape a))) (fail -11) (rest nil))
+                if (core.same (is.int t) 0) (fail -15) (other nil)
+            if (le j na) (step nil) (then nil)
+        scan t v k j
+    if (differ (weight.data a) (weight.data b)) (fail -2) (if (differ (weight.width a) (weight.width b)) (fail -2) (branch nil))
 
-same: i64 = (a: i64, b: i64)
-    if a == b
-        return 1
-    0
+numeric a:i64 b:i64 :: i64 =
+    st.why = 0
+    branch u:unit =
+        range 0 (weight.len a - 1) :: find (j = core.same (req (pay ((weight.off a + j) + 1)) (pay ((weight.off b + j) + 1))) 0) :: map (j = 0) :: unwrap 1
+    if (differ (weight.data a) (weight.data b)) 0 (if (differ (weight.width a) (weight.width b)) 0 (if (core.same (shape.case a b) 0) 0 (branch nil)))
 
-digestof: str = (w: i64)
+same a:i64 b:i64 :: i64 =
+    if (core.same a b) 1 0
+
+digest.of w:i64 :: str =
     form = "w"
-    form = appv(form, itext(wdt[w]))
-    form = appv(form, ",")
-    form = appv(form, itext(wwd[w]))
-    form = appv(form, ",")
+    form = appv form (int.text (weight.data w))
+    form = appv form ","
+    form = appv form (int.text (weight.width w))
+    form = appv form ","
     j = 0
-    while j < shlen[wsh[w]]
-        form = appv(form, itext(shapeof(wsh[w], j)))
-        form = appv(form, ",")
+    keep state =
+        form,j = state
+        j < shape.len (weight.shape w)
+    step state =
+        form,j = state
+        form = appv form (int.text (shape.of (weight.shape w) j))
+        form = appv form ","
         j = j + 1
-    j = 0
-    while j < wplen[w]
-        r = pay[wpoff[w] + j + 1]
-        form = appv(form, itext(rnum[r]))
-        form = appv(form, "/")
-        form = appv(form, itext(rden[r]))
-        form = appv(form, "/")
-        form = appv(form, itext(rshift[r]))
-        form = appv(form, ",")
-        j = j + 1
-    compiler.digest.sha256(form)
+        (form,j)
+    form,j = (form,j) :: iterate keep step
+    advance form j =
+        r = pay ((weight.off w + j) + 1)
+        form = appv form (int.text (rat.num r))
+        form = appv form "/"
+        form = appv form (int.text (rat.den r))
+        form = appv form "/"
+        form = appv form (int.text (rat.shift r))
+        form = appv form ","
+        form
+    form = range 0 (weight.len w - 1) :: fold form advance
+    compiler.digest.sha.full form
+    # ---- support sets. A set is a window of the sup book:
+    # offset and count, each member one 64-byte identity text.
+    # Windows are immutable once built; union and closure
+    # build fresh windows at the book's tail and report them
+    # through the su record.
 
-# ---- support sets. A set is a window of the sup book:
-# offset and count, each member one 64-byte identity text.
-# Windows are immutable once built; union and closure
-# build fresh windows at the book's tail and report them
-# through the su record.
+sup.member off:i64 len:i64 p:str :: i64 =
+    found k =
+        m = piece 1 (off + (k * 64)) 64
+        core.same (str.eq m p) 1
+    range 0 (len - 1) :: find found :: map (k = 1) :: unwrap 0
 
-supmember: i64 = (off: i64, len: i64, p: str)
-    k = 0
-    while k < len
-        m = piece(1, off + k * 64, 64)
-        if streq(m, p) == 1
-            return 1
-        k = k + 1
-    0
+sup.push off:i64 len:i64 p:str :: i64 =
+    branch u:unit =
+        word.text 1 p
+        len + 1
+    if (core.same (sup.member off len p) 1) len (branch nil)
 
-# appends one member to the tail window (off, len) — the
-# caller guarantees the window is the book's tail
-suppush: i64 = (off: i64, len: i64, p: str)
-    if supmember(off, len, p) == 1
-        return len
-    wtext(1, p)
-    len + 1
-
-supmerge: i64 = (o1: i64, l1: i64, o2: i64, l2: i64)
-    off = blen(1)
+sup.merge one:i64 l:i64 two:i64 first:i64 :: i64 =
+    off = byte.len 1
     len = 0
     k = 0
-    while k < l1
-        m = piece(1, o1 + k * 64, 64)
-        len = suppush(off, len, m)
+    keep state =
+        m,len,k = state
+        k < l
+    step state =
+        m,len,k = state
+        m = piece 1 (one + (k * 64)) 64
+        len = sup.push off len m
         k = k + 1
-    k = 0
-    while k < l2
-        m = piece(1, o2 + k * 64, 64)
-        len = suppush(off, len, m)
-        k = k + 1
+        (m,len,k)
+    m,len,k = (m,len,k) :: iterate keep step
+    advance len k =
+        m = piece 1 (two + (k * 64)) 64
+        len = sup.push off len m
+        len
+    len = range 0 (first - 1) :: fold len advance
     su.off = off
     su.len = len
     0
+    # resolves a face argument naming a premise to its
+    # occurrence identity, or "" when it does not resolve
 
-# resolves a face argument naming a premise to its
-# occurrence identity, or "" when it does not resolve
-normprem: str = (x: str)
-    id = wsp.agent.premiseid(x)
-    if id != ""
-        return id
-    if wsp.agent.premstate(x) != -1
-        return x
-    ""
+normprem x:str :: str =
+    id = wsp.agent.premise.id x
+    if (differ id "") id (if (differ (wsp.agent.premstate x) -1) x "")
 
-supclose: i64 = (o1: i64, l1: i64)
-    off = blen(1)
+sup.close one:i64 l:i64 :: i64 =
+    off = byte.len 1
     len = 0
     k = 0
-    while k < l1
-        m = piece(1, o1 + k * 64, 64)
-        len = suppush(off, len, m)
+    keep state =
+        m,len,k = state
+        k < l
+    step state =
+        m,len,k = state
+        m = piece 1 (one + (k * 64)) 64
+        len = sup.push off len m
         k = k + 1
+        (m,len,k)
+    m,len,k = (m,len,k) :: iterate keep step
     changed = 1
-    while changed == 1
+    more tuple =
+        changed,m,row,pm,q,om,len = tuple
+        core.same changed 1
+    advance tuple =
+        changed,m,row,pm,q,om,len = tuple
         changed = 0
-        k = 0
-        while k < len
-            m = piece(1, off + k * 64, 64)
+        update pack k =
+            m,row,pm,q,om,len,changed = pack
+            m = piece 1 (off + (k * 64)) 64
             row = 1
-            while row <= pooff:len()
-                pm = piece(2, pooff[row], 64)
-                if streq(pm, m) == 1
+            open carry =
+                pm,q,om,len,changed,row = carry
+                le row over.off:len
+            apply carry =
+                pm,q,om,len,changed,row = carry
+                pm = piece 2 (over.off row) 64
+                branch u:unit =
                     q = 0
-                    while q < posupl[row]
-                        om = piece(1, posupo[row] + q * 64, 64)
-                        if supmember(off, len, om) == 0
-                            len = suppush(off, len, om)
+                    active first =
+                        om,len,changed,q = first
+                        q < over.sup.len row
+                    walk first =
+                        om,len,changed,q = first
+                        om = piece 1 (over.sup.off row + (q * 64)) 64
+                        then u:unit =
+                            len = sup.push off len om
                             changed = 1
+                            (len,changed)
+                        len,changed = if (core.same (sup.member off len om) 0) (then nil) (len,changed)
                         q = q + 1
+                        (om,len,changed,q)
+                    om,len,changed,q = (om,len,changed,q) :: iterate active walk
+                    (q,om,len,changed)
+                q,om,len,changed = if (core.same (str.eq pm m) 1) (branch nil) (q,om,len,changed)
                 row = row + 1
-            k = k + 1
+                (pm,q,om,len,changed,row)
+            pm,q,om,len,changed,row = (pm,q,om,len,changed,row) :: iterate open apply
+            (m,row,pm,q,om,len,changed)
+        m,row,pm,q,om,len,changed = range 0 (len - 1) :: fold (m,row,pm,q,om,len,changed) update
+        (changed,m,row,pm,q,om,len)
+    changed,m,row,pm,q,om,len = (changed,m,row,pm,q,om,len) :: iterate more advance
     su.off = off
     su.len = len
     0
 
-supportcount: i64 = (w: i64)
-    wsupl[w]
+support.count w:i64 :: i64 = weight.sup.len w
 
-supporthas: i64 = (w: i64, p: str)
-    id = normprem(p)
-    if id == ""
-        return 0
-    supmember(wsupo[w], wsupl[w], id)
+support.has w:i64 p:str :: i64 =
+    id = normprem p
+    if (core.same id "") 0 (sup.member (weight.sup.off w) (weight.sup.len w) id)
 
-premiseover: str = (text: str, w: i64)
-    d = wsp.agent.premise(text, 1)
-    id = wsp.agent.premiseid(d)
-    if id == ""
-        return d
-    row = pooff:len() + 1
-    pooff[row] = blen(2)
-    wtext(2, id)
-    polen[row] = 64
-    posupo[row] = wsupo[w]
-    posupl[row] = wsupl[w]
-    d
+premise.over text:str w:i64 :: str =
+    d = wsp.agent.premise text 1
+    id = wsp.agent.premise.id d
+    branch u:unit =
+        row = (over.off:len) + 1
+        over.off row = byte.len 2
+        word.text 2 id
+        over.len row = 64
+        over.sup.off row = weight.sup.off w
+        over.sup.len row = weight.sup.len w
+        d
+    if (core.same id "") d (branch nil)
 
-usable: i64 = (w: i64)
-    k = 0
-    while k < wsupl[w]
-        m = piece(1, wsupo[w] + k * 64, 64)
-        ps = wsp.agent.premstate(m)
-        if ps != 1
-            return 0
-        k = k + 1
-    1
+usable w:i64 :: i64 =
+    found k =
+        m = piece 1 (weight.sup.off w + (k * 64)) 64
+        ps = wsp.agent.premstate m
+        differ ps 1
+    range 0 (weight.sup.len w - 1) :: find found :: map (k = 0) :: unwrap 1
 
-# ---- events and revisions (chapter section 5; the
-# faces total and observe recompute from the surviving
-# event set at every call — section 13.3's discipline)
-
-event: i64 = (anchor: i64, delta: i64, premtext: str)
+event anchor:i64 delta:i64 premtext:str :: i64 =
     st.why = 0
-    if wdt[delta] != 0
-        return fail(-2)
-    if shapematch(anchor, delta) == 0
-        return fail(-1)
-    n = split2(premtext, 44)
-    if n == 0
-        return fail(-16)
-    off = blen(1)
-    len = 0
-    j = 1
-    while j <= n
-        t = tokof(j)
-        ps = wsp.agent.premstate(t)
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            return fail(-17)
-        id = normprem(t)
-        len = suppush(off, len, id)
-        j = j + 1
-    c = supclose(off, len)
-    so = supmerge(su.off, su.len, wsupo[anchor], wsupl[anchor])
-    so = supmerge(su.off, su.len, wsupo[delta], wsupl[delta])
-    # chapter section 5.2: the learn validates every
-    # member of the whole support (the declared set, its
-    # closure, the anchor support and the delta support)
-    # against the committing configuration, not the
-    # declared set alone (spec-revision-faces.md
-    # section 2)
-    soff = su.off
-    slen = su.len
-    k = 0
-    while k < slen
-        mm = piece(1, soff + k * 64, 64)
-        ps = wsp.agent.premstate(mm)
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            return fail(-17)
-        k = k + 1
-    h = evanc:len() + 1
-    evanc[h] = anchor
-    evdel[h] = delta
-    evsupo[h] = su.off
-    evsupl[h] = su.len
-    h
+    branch u:unit =
+        n = split.two premtext 44
+        then u:unit =
+            off = byte.len 1
+            len = 0
+            j = 1
+            scan ps len j =
+                other u:unit =
+                    c = sup.close off len
+                    so = sup.merge su.off su.len (weight.sup.off anchor) (weight.sup.len anchor)
+                    so = sup.merge su.off su.len (weight.sup.off delta) (weight.sup.len delta)
+                    state = su.off
+                    first = su.len
+                    k = 0
+                    walk k =
+                        rest u:unit =
+                            h = (event.anchor:len) + 1
+                            event.anchor h = anchor
+                            event.delta h = delta
+                            event.sup.off h = su.off
+                            event.sup.len h = su.len
+                            h
+                        step u:unit =
+                            mm = piece 1 (state + (k * 64)) 64
+                            ps = wsp.agent.premstate mm
+                            follow u:unit =
+                                k = k + 1
+                                walk k
+                            if (core.same ps -1) (fail -12) (if (core.same ps 0) (fail -17) (follow nil))
+                        if (k < first) (step nil) (rest nil)
+                    walk k
+                step u:unit =
+                    t = tok.of j
+                    ps = wsp.agent.premstate t
+                    rest u:unit =
+                        id = normprem t
+                        len = sup.push off len id
+                        j = j + 1
+                        scan ps len j
+                    if (core.same ps -1) (fail -12) (if (core.same ps 0) (fail -17) (rest nil))
+                if (le j n) (step nil) (other nil)
+            scan ps len j
+        if (core.same n 0) (fail -16) (then nil)
+    if (differ (weight.data delta) 0) (fail -2) (if (core.same (shape.case anchor delta) 0) (fail -1) (branch nil))
 
-revision: i64 = (anchor: i64, evtext: str, seltext: str)
+revision anchor:i64 evtext:str text:str :: i64 =
     st.why = 0
-    n = split2(evtext, 44)
-    evs = {}
+    n = split.two evtext 44
+    evs = items nil
     ne = 0
     j = 1
-    while j <= n
-        t = tokof(j)
-        if isint(t) == 0
-            return fail(-15)
-        v = atoi2(t)
-        if v < 1
-            return fail(-13)
-        if v > evanc:len()
-            return fail(-13)
-        if evanc[v] != anchor
-            return fail(-13)
-        found = 0
-        k = 1
-        while k <= ne
-            if evs[k] == v
-                found = 1
-            k = k + 1
-        if found == 0
-            ne = ne + 1
-            evs[ne] = v
-        j = j + 1
-    m = split2(seltext, 44)
-    off = blen(1)
-    len = 0
-    j = 1
-    while j <= m
-        t = tokof(j)
-        ps = wsp.agent.premstate(t)
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            return fail(-17)
-        id = normprem(t)
-        len = suppush(off, len, id)
-        j = j + 1
-    selo = off
-    sell = len
-    if m > 0
-        c = supclose(off, len)
-        selo = su.off
-        sell = su.len
-    k = 0
-    while k < sell
-        mm = piece(1, selo + k * 64, 64)
-        ps = wsp.agent.premstate(mm)
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            return fail(-17)
-        k = k + 1
-    so = supmerge(selo, sell, wsupo[anchor], wsupl[anchor])
-    h = rvanc:len() + 1
-    rvanc[h] = anchor
-    rvevo[h] = evlist:len()
-    rvevl[h] = ne
-    j = 1
-    while j <= ne
-        evlist[evlist:len() + 1] = evs[j]
-        j = j + 1
-    rvselo[h] = selo
-    rvsell[h] = sell
-    rvsupo[h] = su.off
-    rvsupl[h] = su.len
-    h
+    scan t k ne j =
+        branch u:unit =
+            m = split.two text 44
+            off = byte.len 1
+            len = 0
+            j = 1
+            walk ps len j =
+                then u:unit =
+                    selo = off
+                    sell = len
+                    other u:unit =
+                        c = sup.close off len
+                        selo = su.off
+                        sell = su.len
+                        (selo,sell)
+                    selo,sell = if (m > 0) (other nil) (selo,sell)
+                    k = 0
+                    traverse k =
+                        rest u:unit =
+                            so = sup.merge selo sell (weight.sup.off anchor) (weight.sup.len anchor)
+                            h = (rev.anchor:len) + 1
+                            rev.anchor h = anchor
+                            rev.event.off h = event.list:len
+                            rev.event.len h = ne
+                            step j =
+                                event.list ((event.list:len) + 1) = evs j
+                                event.list
+                            range 1 ne :: each step
+                            rev.sel.off h = selo
+                            rev.sel.len h = sell
+                            rev.sup.off h = su.off
+                            rev.sup.len h = su.len
+                            h
+                            # the live-set walk shared by livecount, total and
+                            # observe: returns the live count, or a refusal code;
+                            # the live event handles are left in the pd table with
+                            # their count in st.npd
+                        step u:unit =
+                            mm = piece 1 (selo + (k * 64)) 64
+                            ps = wsp.agent.premstate mm
+                            follow u:unit =
+                                k = k + 1
+                                traverse k
+                            if (core.same ps -1) (fail -12) (if (core.same ps 0) (fail -17) (follow nil))
+                        if (k < sell) (step nil) (rest nil)
+                    traverse k
+                step u:unit =
+                    t = tok.of j
+                    ps = wsp.agent.premstate t
+                    other u:unit =
+                        id = normprem t
+                        len = sup.push off len id
+                        j = j + 1
+                        walk ps len j
+                    if (core.same ps -1) (fail -12) (if (core.same ps 0) (fail -17) (other nil))
+                if (le j m) (step nil) (then nil)
+            walk ps len j
+        step u:unit =
+            t = tok.of j
+            then u:unit =
+                v = atoi.two t
+                other u:unit =
+                    found = 0
+                    k = 1
+                    keep state =
+                        found,k = state
+                        le k ne
+                    step state =
+                        found,k = state
+                        found = if (core.same (evs k) v) 1 found
+                        k = k + 1
+                        (found,k)
+                    found,k = (found,k) :: iterate keep step
+                    rest u:unit =
+                        ne = ne + 1
+                        evs ne = v
+                        ne
+                    ne = if (core.same found 0) (rest nil) ne
+                    j = j + 1
+                    scan t k ne j
+                if (v < 1) (fail -13) (if (v > (event.anchor:len)) (fail -13) (if (differ (event.anchor v) anchor) (fail -13) (other nil)))
+            if (core.same (is.int t) 0) (fail -15) (then nil)
+        if (le j n) (step nil) (branch nil)
+    scan t k ne j
 
-# the live-set walk shared by livecount, total and
-# observe: returns the live count, or a refusal code;
-# the live event handles are left in the pd table with
-# their count in st.npd
-livewalk: i64 = (rev: i64)
+live.walk first:i64 :: i64 =
     st.why = 0
-    a = rvanc[rev]
+    a = rev.anchor first
     k = 0
-    while k < wsupl[a]
-        mm = piece(1, wsupo[a] + k * 64, 64)
-        ps = wsp.agent.premstate(mm)
-        if ps == 0
-            return fail(-13)
-        if ps == -1
-            return fail(-12)
-        k = k + 1
-    k = 0
-    while k < rvsell[rev]
-        mm = piece(1, rvselo[rev] + k * 64, 64)
-        ps = wsp.agent.premstate(mm)
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            return fail(-17)
-        k = k + 1
-    cnt = 0
-    j = 1
-    while j <= rvevl[rev]
-        ev = evlist[rvevo[rev] + j]
-        live = 1
-        k = 0
-        while k < evsupl[ev]
-            mm = piece(1, evsupo[ev] + k * 64, 64)
-            ps = wsp.agent.premstate(mm)
-            if ps == -1
-                return fail(-12)
-            if ps == 0
-                live = 0
-            k = k + 1
-        if live == 1
-            cnt = cnt + 1
-            pd[cnt] = ev
-        j = j + 1
-    st.npd = cnt
-    cnt
+    scan mm ps k =
+        branch u:unit =
+            k = 0
+            walk mm ps k =
+                then u:unit =
+                    cnt = 0
+                    step state j =
+                        mm,ps,cnt = state
+                        ev = event.list (rev.event.off first + j)
+                        second = 1
+                        k = 0
+                        traverse mm ps second k =
+                            other u:unit =
+                                rest u:unit =
+                                    cnt = cnt + 1
+                                    pd cnt = ev
+                                    cnt
+                                cnt = if (core.same second 1) (rest nil) cnt
+                                (mm,ps,cnt)
+                            step u:unit =
+                                mm = piece 1 (event.sup.off ev + (k * 64)) 64
+                                ps = wsp.agent.premstate mm
+                                after second =
+                                    k = k + 1
+                                    traverse mm ps second k
+                                rest u:unit =
+                                    second = 0
+                                    after second
+                                if (core.same ps -1) (fail -12) (if (core.same ps 0) (rest nil) (after second))
+                            if (k < event.sup.len ev) (step nil) (other nil)
+                        traverse mm ps second k
+                    mm,ps,cnt = range 1 (rev.event.len first) :: fold (mm,ps,cnt) step
+                    st.npd = cnt
+                    cnt
+                step u:unit =
+                    mm = piece 1 (rev.sel.off first + (k * 64)) 64
+                    ps = wsp.agent.premstate mm
+                    other u:unit =
+                        k = k + 1
+                        walk mm ps k
+                    if (core.same ps -1) (fail -12) (if (core.same ps 0) (fail -17) (other nil))
+                if (k < rev.sel.len first) (step nil) (then nil)
+            walk mm ps k
+        step u:unit =
+            mm = piece 1 (weight.sup.off a + (k * 64)) 64
+            ps = wsp.agent.premstate mm
+            then u:unit =
+                k = k + 1
+                scan mm ps k
+            if (core.same ps 0) (fail -13) (if (core.same ps -1) (fail -12) (then nil))
+        if (k < weight.sup.len a) (step nil) (branch nil)
+    scan mm ps k
 
-livecount: i64 = (rev: i64)
-    livewalk(rev)
+live.count first:i64 :: i64 = live.walk first
 
-total: i64 = (rev: i64)
-    c = livewalk(rev)
-    if c < 0
-        return c
-    a = rvanc[rev]
-    poff = pay:len()
-    j = 0
-    while j < wplen[a]
-        pay[pay:len() + 1] = pay[wpoff[a] + j + 1]
-        j = j + 1
-    so = supmerge(rvsupo[rev], rvsupl[rev], wsupo[a], wsupl[a])
-    soff = su.off
-    slen = su.len
-    q = 1
-    while q <= st.npd
-        ev = pd[q]
-        d = evdel[ev]
+total first:i64 :: i64 =
+    c = live.walk first
+    branch u:unit =
+        a = rev.anchor first
+        off = pay:len
         j = 0
-        while j < wplen[a]
-            r = radd(pay[poff + j + 1], pay[wpoff[d] + j + 1])
-            if r < 0
-                return r
-            pay[poff + j + 1] = r
+        step j =
+            pay ((pay:len) + 1) = pay ((weight.off a + j) + 1)
             j = j + 1
-        so = supmerge(soff, slen, evsupo[ev], evsupl[ev])
-        soff = su.off
-        slen = su.len
-        q = q + 1
-    mkweight(0, 0, wsh[a], poff, wplen[a], soff, slen)
+            j
+        j = j :: iterate (j = j < weight.len a) step
+        so = sup.merge (rev.sup.off first) (rev.sup.len first) (weight.sup.off a) (weight.sup.len a)
+        state = su.off
+        len = su.len
+        advance tuple q =
+            r,state,len = tuple
+            ev = pd q
+            d = event.delta ev
+            j = 0
+            scan r j =
+                then u:unit =
+                    so = sup.merge state len (event.sup.off ev) (event.sup.len ev)
+                    state = su.off
+                    len = su.len
+                    (r,state,len)
+                step u:unit =
+                    r = rat.add (pay ((off + j) + 1)) (pay ((weight.off d + j) + 1))
+                    other u:unit =
+                        pay ((off + j) + 1) = r
+                        j = j + 1
+                        scan r j
+                    if (r < 0) r (other nil)
+                if (j < weight.len a) (step nil) (then nil)
+            scan r j
+        r,state,len = range 1 st.npd :: fold (r,state,len) advance
+        mkweight 0 0 (weight.shape a) off (weight.len a) state len
+    if (c < 0) c (branch nil)
 
-observe: i64 = (rev: i64)
-    t = total(rev)
-    if t < 0
-        return t
-    a = rvanc[rev]
-    cast(wdt[a], wwd[a], t)
+observe first:i64 :: i64 =
+    t = total first
+    branch u:unit =
+        a = rev.anchor first
+        cast (weight.data a) (weight.width a) t
+    if (t < 0) t (branch nil)
 
-# ---- the revision query faces and the revision
-# comparison (chapter sections 5.3 and 7;
-# spec-revision-faces.md, work order WS-CONF-4)
+members first:i64 :: i64 = rev.event.len first
 
-members: i64 = (rev: i64)
-    rvevl[rev]
-
-excluded: i64 = (rev: i64, ev: i64)
+excluded first:i64 ev:i64 :: i64 =
     st.why = 0
     found = 0
-    j = 1
-    while j <= rvevl[rev]
-        e = evlist[rvevo[rev] + j]
-        if e == ev
-            found = 1
-        j = j + 1
-    if found == 0
-        return fail(-11)
-    c = livewalk(rev)
-    if c < 0
-        return c
-    barred = 0
-    k = 0
-    while k < evsupl[ev]
-        mm = piece(1, evsupo[ev] + k * 64, 64)
-        ps = wsp.agent.premstate(mm)
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            barred = 1
-        k = k + 1
-    barred
+    step found j =
+        e = event.list (rev.event.off first + j)
+        found = if (core.same e ev) 1 found
+        found
+    found = range 1 (rev.event.len first) :: fold found step
+    branch u:unit =
+        c = live.walk first
+        then u:unit =
+            barred = 0
+            k = 0
+            scan barred k =
+                step u:unit =
+                    mm = piece 1 (event.sup.off ev + (k * 64)) 64
+                    ps = wsp.agent.premstate mm
+                    after barred =
+                        k = k + 1
+                        scan barred k
+                    other u:unit =
+                        barred = 1
+                        after barred
+                    if (core.same ps -1) (fail -12) (if (core.same ps 0) (other nil) (after barred))
+                if (k < event.sup.len ev) (step nil) barred
+            scan barred k
+        if (c < 0) c (then nil)
+    if (core.same found 0) (fail -11) (branch nil)
 
-receipt: str = (rev: i64, ev: i64)
+receipt first:i64 ev:i64 :: str =
     st.why = 0
     found = 0
-    j = 1
-    while j <= rvevl[rev]
-        e = evlist[rvevo[rev] + j]
-        if e == ev
-            found = 1
-        j = j + 1
-    if found == 0
+    step found j =
+        e = event.list (rev.event.off first + j)
+        found = if (core.same e ev) 1 found
+        found
+    found = range 1 (rev.event.len first) :: fold found step
+    branch u:unit =
         st.why = -11
-        return ""
-    c = livewalk(rev)
-    if c < 0
-        return ""
-    first = ""
-    have = 0
-    k = 0
-    while k < evsupl[ev]
-        mm = piece(1, evsupo[ev] + k * 64, 64)
-        ps = wsp.agent.premstate(mm)
-        if ps == -1
-            st.why = -12
-            return ""
-        if ps == 0
-            if have == 0
-                first = mm
-                have = 1
-        k = k + 1
-    first
+        ""
+    then u:unit =
+        c = live.walk first
+        other u:unit =
+            second = ""
+            have = 0
+            k = 0
+            scan second have k =
+                step u:unit =
+                    mm = piece 1 (event.sup.off ev + (k * 64)) 64
+                    ps = wsp.agent.premstate mm
+                    after second have =
+                        k = k + 1
+                        scan second have k
+                    rest u:unit =
+                        st.why = -12
+                        ""
+                    follow u:unit =
+                        tail u:unit =
+                            second = mm
+                            have = 1
+                            (second,have)
+                        second,have = if (core.same have 0) (tail nil) (second,have)
+                        after second have
+                    if (core.same ps -1) (rest nil) (if (core.same ps 0) (follow nil) (after second have))
+                if (k < event.sup.len ev) (step nil) second
+            scan second have k
+        if (c < 0) "" (other nil)
+    if (core.same found 0) (branch nil) (then nil)
 
-inventory: str = (rev: i64)
+inventory first:i64 :: str =
     st.why = 0
-    if rev < 1 or rev > rvanc:len()
+    branch u:unit =
         st.why = -12
-        return ""
-    out = ""
-    j = 1
-    while j <= rvevl[rev]
-        if j > 1
-            out = appv(out, ",")
-        out = appv(out, itext(evlist[rvevo[rev] + j]))
-        j = j + 1
-    out
+        ""
+    then u:unit =
+        out = ""
+        step out j =
+            out = if (j > 1) (appv out ",") out
+            out = appv out (int.text (event.list (rev.event.off first + j)))
+            out
+        out = range 1 (rev.event.len first) :: fold out step
+        out
+    if (or.other (first < 1) (u:unit = first > (rev.anchor:len))) (branch nil) (then nil)
 
-selection: str = (rev: i64)
+selection first:i64 :: str =
     st.why = 0
-    if rev < 1 or rev > rvanc:len()
+    branch u:unit =
         st.why = -12
-        return ""
-    out = ""
-    j = 0
-    while j < rvsell[rev]
-        if j > 0
-            out = appv(out, ",")
-        out = appv(out, piece(1, rvselo[rev] + j * 64, 64))
-        j = j + 1
-    out
+        ""
+    then u:unit =
+        out = ""
+        step out j =
+            out = if (j > 0) (appv out ",") out
+            out = appv out (piece 1 (rev.sel.off first + (j * 64)) 64)
+            out
+        out = range 0 (rev.sel.len first - 1) :: fold out step
+        out
+    if (or.other (first < 1) (u:unit = first > (rev.anchor:len))) (branch nil) (then nil)
 
-joined: str = (a: str, b: str)
-    if a == ""
-        return b
-    if b == ""
-        return a
-    appv(appv(a, ","), b)
+joined a:str b:str :: str =
+    if (core.same a "") b (if (core.same b "") a (appv (appv a ",") b))
 
-extend: i64 = (rev: i64, addition: str, policy: str)
+extend first:i64 addition:str policy:str :: i64 =
     st.why = 0
-    if rev < 1 or rev > rvanc:len()
-        return fail(-12)
-    candidate = joined(inventory(rev), addition)
-    support = joined(selection(rev), policy)
-    revision(rvanc[rev], candidate, support)
+    branch u:unit =
+        candidate = joined (inventory first) addition
+        second = joined (selection first) policy
+        revision (rev.anchor first) candidate second
+    if (or.other (first < 1) (u:unit = first > (rev.anchor:len))) (fail -12) (branch nil)
 
-merge: i64 = (a: i64, b: i64)
+merge a:i64 b:i64 :: i64 =
     st.why = 0
-    if a < 1 or a > rvanc:len() or b < 1 or b > rvanc:len()
-        return fail(-12)
-    if rvanc[a] != rvanc[b]
-        return fail(-13)
-    candidate = joined(inventory(a), inventory(b))
-    support = joined(selection(a), selection(b))
-    revision(rvanc[a], candidate, support)
+    branch u:unit =
+        candidate = joined (inventory a) (inventory b)
+        first = joined (selection a) (selection b)
+        revision (rev.anchor a) candidate first
+    if (or.other (or (or.other (a < 1) (u:unit = a > (rev.anchor:len))) (b < 1)) (u:unit = b > (rev.anchor:len))) (fail -12) (if (differ (rev.anchor a) (rev.anchor b)) (fail -13) (branch nil))
 
-example: i64 = (anchor: i64, x: i64, y: i64, support: str)
+example anchor:i64 x:i64 y:i64 first:str :: i64 =
     st.why = 0
-    if anchor < 1 or anchor > wdt:len() or x < 1 or x > wdt:len() or y < 1 or y > wdt:len()
-        return fail(-12)
-    if rankof(anchor) != 1 or cardof(anchor) != 5 or rankof(x) != 0 or rankof(y) != 0
-        return fail(-1)
-    if dtypeof(anchor) != 0 or dtypeof(x) != 0 or dtypeof(y) != 0
-        return fail(-2)
-    square = mul(x, x)
-    if square < 0
-        return square
-    product = mul(x, y)
-    if product < 0
-        return product
-    delta = lit(0, 0, "5", "1,0,0,0,0")
-    delta = replace(delta, "1", x)
-    delta = replace(delta, "2", y)
-    delta = replace(delta, "3", square)
-    delta = replace(delta, "4", product)
-    event(anchor, delta, support)
+    branch u:unit =
+        square = mul x x
+        then u:unit =
+            product = mul x y
+            other u:unit =
+                delta = lit 0 0 "5" "1,0,0,0,0"
+                delta = replace delta "1" x
+                delta = replace delta "2" y
+                delta = replace delta "3" square
+                delta = replace delta "4" product
+                event anchor delta first
+            if (product < 0) product (other nil)
+        if (square < 0) square (then nil)
+    if (or.other (or (or.other (or (or.other (anchor < 1) (u:unit = anchor > (weight.data:len))) (x < 1)) (u:unit = x > (weight.data:len))) (y < 1)) (u:unit = y > (weight.data:len))) (fail -12) (if (or.other (or.other (or.other (differ (rank.of anchor) 1) (u:unit = differ (card.of anchor) 5)) (u:unit = differ (rank.of x) 0)) (u:unit = differ (rank.of y) 0)) (fail -1) (if (or.other (or.other (differ (data.type.of anchor) 0) (u:unit = differ (data.type.of x) 0)) (u:unit = differ (data.type.of y) 0)) (fail -2) (branch nil)))
 
-normal: i64 = (n: i64, x: i64, diagonal: i64)
-    determinant = mul(n, diagonal)
-    if determinant < 0
-        return determinant
-    xx = mul(x, x)
-    if xx < 0
-        return xx
-    determinant = sub(determinant, xx)
-    if determinant < 0
-        return determinant
-    if rnum[at(n, 0)] < 0 or rnum[at(determinant, 0)] < 0
-        return fail(-11)
-    determinant
+normal n:i64 x:i64 diagonal:i64 :: i64 =
+    determinant = mul n diagonal
+    branch u:unit =
+        xx = mul x x
+        then u:unit =
+            determinant = sub determinant xx
+            if (determinant < 0) determinant (if (or.other (rat.num (at n 0) < 0) (u:unit = rat.num (at determinant 0) < 0)) (fail -11) determinant)
+        if (xx < 0) xx (then nil)
+    if (determinant < 0) determinant (branch nil)
 
-ridge: i64 = (rev: i64, penalty: i64, query: i64)
+ridge first:i64 penalty:i64 query:i64 :: i64 =
     st.why = 0
-    if rev < 1 or rev > rvanc:len() or penalty < 1 or penalty > wdt:len()
-        return fail(-12)
-    if rankof(penalty) != 0
-        return fail(-1)
-    if dtypeof(penalty) != 0
-        return fail(-2)
-    if rnum[at(penalty, 0)] < 0
-        return fail(-3)
-    j = 0
-    while j < wsupl[penalty]
-        ps = wsp.agent.premstate(piece(1, wsupo[penalty] + j * 64, 64))
-        if ps == -1
-            return fail(-12)
-        if ps == 0
-            return fail(-17)
-        j = j + 1
-    statistic = total(rev)
-    if statistic < 0
-        return statistic
-    if rankof(statistic) != 1 or cardof(statistic) != 5
-        return fail(-1)
-    # Prior admission is independent of live examples and the slope penalty.
-    # A zero determinant is a valid prior; only the final system must invert.
-    anchor = rvanc[rev]
-    prior = normal(read(anchor, "0"), read(anchor, "1"), read(anchor, "3"))
-    if prior < 0
-        return prior
-    n = read(statistic, "0")
-    x = read(statistic, "1")
-    y = read(statistic, "2")
-    square = read(statistic, "3")
-    product = read(statistic, "4")
-    diagonal = add(square, penalty)
-    if diagonal < 0
-        return diagonal
-    determinant = normal(n, x, diagonal)
-    if determinant < 0
-        return determinant
-    if rnum[at(n, 0)] == 0 or rnum[at(determinant, 0)] == 0
-        return fail(-18)
-    if query == 2
-        magnitude = x
-        if rnum[at(x, 0)] < 0
-            magnitude = mul(x, lit(0, 0, "", "-1"))
-            if magnitude < 0
-                return magnitude
-        comparison = sub(n, diagonal)
-        if comparison < 0
-            return comparison
-        norm = diagonal
-        if rnum[at(comparison, 0)] >= 0
-            norm = n
-        norm = add(norm, magnitude)
-        if norm < 0
-            return norm
-        numerator = mul(norm, norm)
-        if numerator < 0
-            return numerator
-        return div(numerator, determinant)
-    numerator = mul(n, product)
-    if numerator < 0
-        return numerator
-    xy = mul(x, y)
-    if xy < 0
-        return xy
-    numerator = sub(numerator, xy)
-    if numerator < 0
-        return numerator
-    slope = div(numerator, determinant)
-    if slope < 0
-        return slope
-    projection = mul(slope, x)
-    if projection < 0
-        return projection
-    residual = sub(y, projection)
-    if residual < 0
-        return residual
-    intercept = div(residual, n)
-    if intercept < 0
-        return intercept
-    result = lit(0, 0, "2", "0,0")
-    result = replace(result, "0", intercept)
-    replace(result, "1", slope)
+    branch u:unit =
+        j = 0
+        scan j =
+            then u:unit =
+                statistic = total first
+                other u:unit =
+                    anchor = rev.anchor first
+                    prior = normal (read anchor "0") (read anchor "1") (read anchor "3")
+                    rest u:unit =
+                        n = read statistic "0"
+                        x = read statistic "1"
+                        y = read statistic "2"
+                        square = read statistic "3"
+                        product = read statistic "4"
+                        diagonal = add square penalty
+                        follow u:unit =
+                            determinant = normal n x diagonal
+                            tail u:unit =
+                                magnitude = x
+                                after magnitude =
+                                    comparison = sub n diagonal
+                                    handle u:unit =
+                                        norm = diagonal
+                                        norm = if (ge (rat.num (at comparison 0)) 0) n norm
+                                        norm = add norm magnitude
+                                        resolve u:unit =
+                                            numerator = mul norm norm
+                                            if (numerator < 0) numerator (div numerator determinant)
+                                        if (norm < 0) norm (resolve nil)
+                                    if (comparison < 0) comparison (handle nil)
+                                handle u:unit =
+                                    magnitude = mul x (lit 0 0 "" "-1")
+                                    if (magnitude < 0) magnitude (after magnitude)
+                                if (rat.num (at x 0) < 0) (handle nil) (after magnitude)
+                            handle u:unit =
+                                numerator = mul n product
+                                resolve u:unit =
+                                    xy = mul x y
+                                    decide u:unit =
+                                        numerator = sub numerator xy
+                                        pick u:unit =
+                                            slope = div numerator determinant
+                                            select u:unit =
+                                                projection = mul slope x
+                                                route u:unit =
+                                                    residual = sub y projection
+                                                    dispatch u:unit =
+                                                        intercept = div residual n
+                                                        answer u:unit =
+                                                            result = lit 0 0 "2" "0,0"
+                                                            result = replace result "0" intercept
+                                                            replace result "1" slope
+                                                        if (intercept < 0) intercept (answer nil)
+                                                    if (residual < 0) residual (dispatch nil)
+                                                if (projection < 0) projection (route nil)
+                                            if (slope < 0) slope (select nil)
+                                        if (numerator < 0) numerator (pick nil)
+                                    if (xy < 0) xy (decide nil)
+                                if (numerator < 0) numerator (resolve nil)
+                            if (determinant < 0) determinant (if (or.other (core.same (rat.num (at n 0)) 0) (u:unit = core.same (rat.num (at determinant 0)) 0)) (fail -18) (if (core.same query 2) (tail nil) (handle nil)))
+                        if (diagonal < 0) diagonal (follow nil)
+                    if (prior < 0) prior (rest nil)
+                if (statistic < 0) statistic (if (or.other (differ (rank.of statistic) 1) (u:unit = differ (card.of statistic) 5)) (fail -1) (other nil))
+            step u:unit =
+                ps = wsp.agent.premstate (piece 1 (weight.sup.off penalty + (j * 64)) 64)
+                other u:unit =
+                    j = j + 1
+                    scan j
+                if (core.same ps -1) (fail -12) (if (core.same ps 0) (fail -17) (other nil))
+            if (j < weight.sup.len penalty) (step nil) (then nil)
+        scan j
+    if (or.other (or (or.other (first < 1) (u:unit = first > (rev.anchor:len))) (penalty < 1)) (u:unit = penalty > (weight.data:len))) (fail -12) (if (differ (rank.of penalty) 0) (fail -1) (if (differ (data.type.of penalty) 0) (fail -2) (if (rat.num (at penalty 0) < 0) (fail -3) (branch nil))))
 
-fit: i64 = (rev: i64, penalty: i64)
-    ridge(rev, penalty, 1)
+fit first:i64 penalty:i64 :: i64 = ridge first penalty 1
 
-condition: i64 = (rev: i64, penalty: i64)
-    ridge(rev, penalty, 2)
+condition first:i64 penalty:i64 :: i64 = ridge first penalty 2
 
-equivalent: i64 = (ra: i64, rb: i64)
-    if rvanc[ra] != rvanc[rb]
-        return 0
-    if rvevl[ra] != rvevl[rb]
-        return 0
-    j = 1
-    while j <= rvevl[ra]
-        e = evlist[rvevo[ra] + j]
-        found = 0
-        k = 1
-        while k <= rvevl[rb]
-            e2 = evlist[rvevo[rb] + k]
-            if e2 == e
-                found = 1
-            k = k + 1
-        if found == 0
-            return 0
-        j = j + 1
-    1
+equivalent ra:i64 rb:i64 :: i64 =
+    branch u:unit =
+        j = 1
+        scan two j =
+            step u:unit =
+                e = event.list (rev.event.off ra + j)
+                found = 0
+                step found k =
+                    two = event.list (rev.event.off rb + k)
+                    found = if (core.same two e) 1 found
+                    found
+                found = range 1 (rev.event.len rb) :: fold found step
+                then u:unit =
+                    j = j + 1
+                    scan two j
+                if (core.same found 0) 0 (then nil)
+            if (le j (rev.event.len ra)) (step nil) 1
+        scan two j
+    if (differ (rev.anchor ra) (rev.anchor rb)) 0 (if (differ (rev.event.len ra) (rev.event.len rb)) 0 (branch nil))
 
-M = {}
-M.rat = rat
-M.decimal = decimal
-M.rnumof = rnumof
-M.rdenof = rdenof
-M.rshiftof = rshiftof
-M.req = req
-M.rtext = rtext
-M.lit = lit
-M.dtypeof = dtypeof
-M.widthof = widthof
-M.rankof = rankof
-M.dimof = dimof
-M.cardof = cardof
-M.at = at
-M.shapematch = shapematch
-M.supportcount = supportcount
-M.supporthas = supporthas
-M.add = add
-M.sub = sub
-M.mul = mul
-M.div = div
-M.cast = cast
-M.read = read
-M.replace = replace
-M.broadcast = broadcast
-M.contract = contract
-M.numeric = numeric
-M.same = same
-M.usable = usable
-M.digestof = digestof
-M.wordof = wordof
-M.premiseover = premiseover
-M.event = event
-M.revision = revision
-M.livecount = livecount
-M.total = total
-M.observe = observe
-M.members = members
-M.excluded = excluded
-M.receipt = receipt
-M.equivalent = equivalent
-M.inventory = inventory
-M.selection = selection
-M.extend = extend
-M.merge = merge
-M.example = example
-M.fit = fit
-M.condition = condition
-M.why = why
-M.refusal = refusal
-M
+m = items nil
+m.rat = rat
+m.decimal = decimal
+m.rat.num.of = rat.num.of
+m.rat.den.of = rat.den.of
+m.rat.shift.of = rat.shift.of
+m.req = req
+m.rat.text = rat.text
+m.lit = lit
+m.data.type.of = data.type.of
+m.width.of = width.of
+m.rank.of = rank.of
+m.dim.of = dim.of
+m.card.of = card.of
+m.at = at
+m.shape.match = shape.case
+m.support.count = support.count
+m.support.has = support.has
+m.add = add
+m.sub = sub
+m.mul = mul
+m.div = div
+m.cast = cast
+m.read = read
+m.replace = replace
+m.broadcast = broadcast
+m.contract = contract
+m.numeric = numeric
+m.same = same
+m.usable = usable
+m.digest.of = digest.of
+m.word.of = word.of
+m.premise.over = premise.over
+m.event = event
+m.revision = revision
+m.live.count = live.count
+m.total = total
+m.observe = observe
+m.members = members
+m.excluded = excluded
+m.receipt = receipt
+m.equivalent = equivalent
+m.inventory = inventory
+m.selection = selection
+m.extend = extend
+m.merge = merge
+m.example = example
+m.fit = fit
+m.condition = condition
+m.why = why
+m.refusal = refusal
+m

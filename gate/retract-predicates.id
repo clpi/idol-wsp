@@ -24,121 +24,114 @@
 # Re-pinned 2026-11-08: the candidate chapter's
 # same-as-default ruling and its positive/negative zero
 # content distinction are superseded and struck.
-
 # Faces: ml.space (seat, seatings, odigest, same, content,
 # numeric), wsp.agent (file, seatfile, setvals, seatid, same,
 # content, numeric).
+state = entries ("fails",0)
+expect cond:bool label:str :: i64 =
+    branch u:unit =
+        state.fails = state.fails + 1
+        print ("FAIL " .. label)
+        1
+    if cond 1 (branch nil)
 
-state = { fails = 0 }
+digits v:i64 :: str =
+    branch u:unit =
+        s = ""
+        n = v
+        keep state =
+            s,n = state
+            n > 0
+        step state =
+            s,n = state
+            d = n % 10
+            s = (d:char) .. s
+            n = n / 10
+            (s,n)
+        s,n = (s,n) :: iterate keep step
+        s
+    if (same v 0) "0" (branch nil)
 
-expect: i64 = (cond: bool, label: str)
-    if cond
-        return 1
-    state.fails = state.fails + 1
-    print("FAIL " .. label)
+fb = entries ("bytes",items nil)
+field.put v:i64 :: i64 =
+    fb.bytes ((fb.bytes:len) + 1) = v & 255
     1
 
-digits: str = (v: i64)
-    if v == 0
-        return "0"
-    s = ""
-    n = v
-    while n > 0
-        d = n % 10
-        s = d:char() .. s
-        n = n / 10
+fw.hex v:i64 :: i64 =
+    field.put v
+    field.put (v >> 8)
+    1
+
+fw.half v:i64 :: i64 =
+    fw.hex v
+    fw.hex (v >> 16)
+    1
+
+fw.wide v:i64 :: i64 =
+    fw.half v
+    fw.half ((v >> 32) & 4294967295)
+    1
+
+field.wt.ext s:str :: i64 =
+    fw.wide s:len
+    range 1 s:len :: each (i = field.put (s:byte i))
+    1
+
+field.pack:str =
+    out = items nil
+    step b =
+        out ((out:len) + 1) = b:char
+        out
+    fb.bytes :: each step
+    s = out:concat
+    fb.bytes = items nil
     s
 
-# ── A one-tensor binary32 model file (builder) ────────────────
-fb = { bytes = {} }
-
-fput: i64 = (v: i64)
-    fb.bytes[fb.bytes:len() + 1] = v & 255
+field.pad:i64 =
+    nil :: iterate (u:unit = differ ((fb.bytes:len) % 32) 0) (u:unit = field.put 0)
     1
 
-fw16: i64 = (v: i64)
-    fput(v)
-    fput(v >> 8)
+field.meta:i64 =
+    field.wt.ext "general.architecture"
+    fw.half 8
+    field.wt.ext "retract"
+    field.wt.ext "tokenizer.ggml.tokens"
+    fw.half 9
+    fw.half 8
+    fw.wide 0
     1
 
-fw32: i64 = (v: i64)
-    fw16(v)
-    fw16(v >> 16)
-    1
+file.one word:i64 :: str =
+    fw.half 1179993927
+    fw.half 3
+    fw.wide 1
+    fw.wide 2
+    field.meta nil
+    field.wt.ext "w"
+    fw.half 1
+    fw.wide 1
+    fw.half 0
+    fw.wide 0
+    field.pad nil
+    fw.half word
+    field.pack nil
 
-fw64: i64 = (v: i64)
-    fw32(v)
-    fw32((v >> 32) & 4294967295)
-    1
-
-fwtext: i64 = (s: str)
-    fw64(s:len())
-    i = 1
-    while i <= s:len()
-        fput(s:byte(i))
-        i = i + 1
-    1
-
-fpack: str = ()
-    out = {}
-    for b in fb.bytes
-        out[out:len() + 1] = b:char()
-    s = out:concat()
-    fb.bytes = {}
-    s
-
-fpad: i64 = ()
-    while fb.bytes:len() % 32 != 0
-        fput(0)
-    1
-
-fmeta: i64 = ()
-    fwtext("general.architecture")
-    fw32(8)
-    fwtext("retract")
-    fwtext("tokenizer.ggml.tokens")
-    fw32(9)
-    fw32(8)
-    fw64(0)
-    1
-
-file1: str = (word: i64)
-    fw32(1179993927)
-    fw32(3)
-    fw64(1)
-    fw64(2)
-    fmeta()
-    fwtext("w")
-    fw32(1)
-    fw64(1)
-    fw32(0)
-    fw64(0)
-    fpad()
-    fw32(word)
-    fpack()
-
-main: i64 = ()
-    wsp.agent.init()
-
+run:i64 =
+    wsp.agent.init nil
     # ── R18/R20, space arm: occurrence is identity ───────────
     # Seating the same bytes twice produces two identities
     # with equal content. The predicates separate them.
-    fseven = file1(1088421888)
-    o0 = ml.space.seatings()
-    expect(ml.space.seat(fseven) == 1, "r18 seat first copy")
-    expect(ml.space.seat(fseven) == 1, "r18 seat second copy")
-    o1 = o0 + 1
-    o2 = o0 + 2
-    expect(ml.space.seatings() == o2, "r18 seatings are counted")
-    expect(ml.space.same(o1, 1, o1, 1) == 1,
-        "r18 an occurrence is itself")
-    expect(ml.space.same(o1, 1, o2, 1) == 0,
-        "r18 two seatings of one file are not the same")
-    expect(ml.space.content(o1, 1, o2, 1) == 1,
-        "r18 two seatings of one file share content")
-    expect(ml.space.numeric(o1, 1, o2, 1) == 1,
-        "r18 two seatings of one file are numeric-equal")
-
+    seven = file.one 1088421888
+    zero = ml.space.seatings nil
+    expect (same (ml.space.seat seven) 1) "r18 seat first copy"
+    expect (same (ml.space.seat seven) 1) "r18 seat second copy"
+    one = zero + 1
+    two = zero + 2
+    expect (same (ml.space.seatings nil) two) "r18 seatings are counted"
+    expect (same (ml.space.same one 1 one 1) 1) "r18 an occurrence is itself"
+    expect (same (ml.space.same one 1 two 1) 0) "r18 two seatings of one file are not the same"
+    expect (same (ml.space.content one 1 two 1) 1) "r18 two seatings of one file share content"
+    expect (same (ml.space.numeric one 1 two 1) 1) "r18 two seatings of one file are numeric-equal"
     # ── The zeros: one canonical zero ────────────────────────
     # The two zero encodings (the plain word and the sign-bit
     # word): under core profile 1 the finite profiles have a
@@ -149,46 +142,37 @@ main: i64 = ()
     # digest cannot serve as identity (sections 2.1 and 7).
     # Re-pinned 2026-11-08: the candidate law this case
     # asserted (the zeros differ in content) is superseded.
-    fpos = file1(0)
-    fneg = file1(2147483648)
-    z0 = ml.space.seatings()
-    expect(ml.space.seat(fpos) == 1, "r20 seat positive zero")
-    expect(ml.space.seat(fneg) == 1, "r20 seat negative zero")
-    z1 = z0 + 1
-    z2 = z0 + 2
-    expect(ml.space.numeric(z1, 1, z2, 1) == 1,
-        "r20 the zeros are numeric-equal")
-    expect(ml.space.content(z1, 1, z2, 1) == 1,
-        "r20 the zeros share one canonical content")
-    expect(ml.space.same(z1, 1, z2, 1) == 0,
-        "r20 the zeros are not the same")
-    expect(ml.space.odigest(z1, 1) == ml.space.odigest(z2, 1),
-        "r20 the index is over the one zero value")
-
+    pos = file.one 0
+    neg = file.one 2147483648
+    z = ml.space.seatings nil
+    expect (same (ml.space.seat pos) 1) "r20 seat positive zero"
+    expect (same (ml.space.seat neg) 1) "r20 seat negative zero"
+    first = z + 1
+    second = z + 2
+    expect (same (ml.space.numeric first 1 second 1) 1) "r20 the zeros are numeric-equal"
+    expect (same (ml.space.content first 1 second 1) 1) "r20 the zeros share one canonical content"
+    expect (same (ml.space.same first 1 second 1) 0) "r20 the zeros are not the same"
+    expect (same (ml.space.odigest first 1) (ml.space.odigest second 1)) "r20 the index is over the one zero value"
     # ── R18, slice arm: seating identity in the slice ────────
-    fsa = wsp.agent.file(7, 7, 0, 0, 0, 0, 2, 2, 0, "spare")
-    h1 = wsp.agent.seatfile(3, fsa, "", 2, 0)
-    expect(h1 > 0, "r18 first slice seating admitted")
-    wsp.agent.setvals(h1, 7, 7, 0, 0, 0, 0, 2)
-    fsa2 = wsp.agent.file(7, 7, 0, 0, 0, 0, 2, 2, 0, "spare")
-    h2 = wsp.agent.seatfile(3, fsa2, "", 2, 0)
-    expect(h2 > 0, "r18 second slice seating admitted")
-    wsp.agent.setvals(h2, 7, 7, 0, 0, 0, 0, 2)
-    expect(wsp.agent.same(h1, h1) == 1,
-        "r18 a slice seating is itself")
-    expect(wsp.agent.same(h1, h2) == 0,
-        "r18 two slice seatings are not the same")
-    expect(wsp.agent.content(h1, h2) == 1,
-        "r18 two slice seatings share content")
-    expect(wsp.agent.numeric(h1, h2) == 1,
-        "r18 two slice seatings are numeric-equal")
-    expect(wsp.agent.seatid(h1) != wsp.agent.seatid(h2),
-        "r18 slice seating identities differ")
+    fsa = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    h = wsp.agent.seat.file 3 fsa "" 2 0
+    expect (h > 0) "r18 first slice seating admitted"
+    wsp.agent.set.vals h 7 7 0 0 0 0 2
+    third = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+    fourth = wsp.agent.seat.file 3 third "" 2 0
+    expect (fourth > 0) "r18 second slice seating admitted"
+    wsp.agent.set.vals fourth 7 7 0 0 0 0 2
+    expect (same (wsp.agent.same h h) 1) "r18 a slice seating is itself"
+    expect (same (wsp.agent.same h fourth) 0) "r18 two slice seatings are not the same"
+    expect (same (wsp.agent.content h fourth) 1) "r18 two slice seatings share content"
+    expect (same (wsp.agent.numeric h fourth) 1) "r18 two slice seatings are numeric-equal"
+    expect (differ (wsp.agent.sea.tid h) (wsp.agent.sea.tid fourth)) "r18 slice seating identities differ"
+    branch u:unit =
+        print ("retract predicates battery: FAIL " .. digits state.fails)
+        1
+    then u:unit =
+        print "retract predicates battery: PASS"
+        0
+    if (state.fails > 0) (branch nil) (then nil)
 
-    if state.fails > 0
-        print("retract predicates battery: FAIL " .. digits(state.fails))
-        return 1
-    print("retract predicates battery: PASS")
-    0
-
-os.exit(main())
+os.exit (run nil)

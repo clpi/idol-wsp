@@ -9,134 +9,170 @@
 # pattern). The program prints its operation count; the
 # driver times the process, five runs, median reported.
 # Method and numbers land in status.md at the build pin.
+phase:i64 = 1
 
-phase: i64 = ()
-    1
+xsize:i64 = 1
 
-xsize: i64 = ()
-    1
+digits v:i64 :: str =
+    branch u:unit =
+        out = ""
+        n:i64 = v
+        keep state =
+            out,n = state
+            n > 0
+        step state =
+            out,n = state
+            out = ("0123456789":sub ((n % 10) + 1) ((n % 10) + 1)) .. out
+            n = n // 10
+            (out,n)
+        out,n = (out,n) :: iterate keep step
+        out
+    if (same v 0) "0" (branch nil)
 
-digits: str = (v: i64)
-    if v == 0
-        return "0"
+base kind:i64 j:i64 caution:i64 :: i64 =
+    branch u:unit =
+        if (same kind 3) (j % 2) 0
+    then u:unit =
+        if (same (j % 2) 0) 5 3
+    if (same caution 1) (branch nil) (if (same kind 1) (then nil) (if (same kind 2) 4 (if (same (j % 2) 0) 2 6)))
+
+csvof caution:i64 :: str =
     out = ""
-    n: i64 = v
-    while n > 0
-        out = "0123456789":sub(n % 10 + 1, n % 10 + 1) .. out
-        n = n // 10
-    out
-
-base: i64 = (kind: i64, j: i64, caution: i64)
-    if caution == 1
-        if kind == 3
-            return j % 2
-        return 0
-    if kind == 1
-        if j % 2 == 0
-            return 5
-        return 3
-    if kind == 2
-        return 4
-    if j % 2 == 0
-        return 2
-    6
-
-csvof: str = (caution: i64)
-    out = ""
-    rep = 0
-    while rep < 10
-        kind = 1
-        while kind <= 3
+    step state rep =
+        j,out = state
+        advance tuple kind =
+            j,out = tuple
             j = 0
-            while j < 20
-                if out != ""
-                    out = out .. ","
-                out = out .. digits(base(kind, j, caution))
+            keep pack =
+                out,j = pack
+                j < 20
+            update pack =
+                out,j = pack
+                out = if (differ out "") (out .. ",") out
+                out = out .. digits (base kind j caution)
                 j = j + 1
-            kind = kind + 1
-        rep = rep + 1
+                (out,j)
+            out,j = (out,j) :: iterate keep update
+            (j,out)
+        j,out = range 1 3 :: fold (j,out) advance
+        (j,out)
+    j,out = range 0 (10 - 1) :: fold (j,out) step
     out
 
-main: i64 = ()
-    wsp.agent.init()
-    if xsize() == 1
-        fc = wsp.agent.file(5, 3, 4, 4, 2, 6, 6, 3, 2, "choice")
-        h = wsp.agent.seatfile(1, fc, "", 3, 2)
-        wsp.agent.setvals(h, 5, 3, 4, 4, 2, 6, 6)
-        fu = wsp.agent.file(0, 0, 0, 0, 0, 1, 6, 3, 2, "caution")
-        h = wsp.agent.seatfile(2, fu, "", 3, 2)
-        wsp.agent.setvals(h, 0, 0, 0, 0, 0, 1, 6)
-        fs = wsp.agent.file(7, 7, 0, 0, 0, 0, 2, 2, 0, "spare")
-        h = wsp.agent.seatfile(3, fs, "", 2, 0)
-        wsp.agent.setvals(h, 7, 7, 0, 0, 0, 0, 2)
-    else
-        cc = csvof(0)
-        fc = wsp.agent.filecsv(cc, 600, 30, 20, "choice")
-        h = wsp.agent.seatfile(1, fc, "", 30, 20)
-        wsp.agent.setcsv(h, cc, 600)
-        cu = csvof(1)
-        fu = wsp.agent.filecsv(cu, 600, 30, 20, "caution")
-        h = wsp.agent.seatfile(2, fu, "", 30, 20)
-        wsp.agent.setcsv(h, cu, 600)
-        fs = wsp.agent.file(7, 7, 0, 0, 0, 0, 2, 2, 0, "spare")
-        h = wsp.agent.seatfile(3, fs, "", 2, 0)
-        wsp.agent.setvals(h, 7, 7, 0, 0, 0, 0, 2)
+run:i64 =
+    wsp.agent.init nil
+    branch u:unit =
+        fc = wsp.agent.file 5 3 4 4 2 6 6 3 2 "choice"
+        h = wsp.agent.seat.file 1 fc "" 3 2
+        wsp.agent.set.vals h 5 3 4 4 2 6 6
+        fu = wsp.agent.file 0 0 0 0 0 1 6 3 2 "caution"
+        h = wsp.agent.seat.file 2 fu "" 3 2
+        wsp.agent.set.vals h 0 0 0 0 0 1 6
+        fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+        h = wsp.agent.seat.file 3 fs "" 2 0
+        wsp.agent.set.vals h 7 7 0 0 0 0 2
+        (h,cc)
+    then u:unit =
+        cc = csvof 0
+        fc = wsp.agent.filecsv cc 600 30 20 "choice"
+        h = wsp.agent.seat.file 1 fc "" 30 20
+        wsp.agent.setcsv h cc 600
+        cu = csvof 1
+        fu = wsp.agent.filecsv cu 600 30 20 "caution"
+        h = wsp.agent.seat.file 2 fu "" 30 20
+        wsp.agent.setcsv h cu 600
+        fs = wsp.agent.file 7 7 0 0 0 0 2 2 0 "spare"
+        h = wsp.agent.seat.file 3 fs "" 2 0
+        wsp.agent.set.vals h 7 7 0 0 0 0 2
+        (h,cc)
+    h,cc = if (same (xsize nil) 1) (branch nil) (then nil)
     ops = 0
-    if phase() == 1
+    other u:unit =
         n = 3000
-        if xsize() == 10
-            n = 300
+        n = if (same (xsize nil) 10) 300 n
         i = 0
-        while i < n
-            wsp.agent.step(1)
+        keep state =
+            i,ops = state
+            i < n
+        step state =
+            i,ops = state
+            wsp.agent.step 1
             i = i + 1
             ops = ops + 1
-    if phase() == 2
-        s1 = wsp.agent.step(1)
-        o1 = wsp.agent.result(1)
-        s2 = wsp.agent.step(2)
-        o2 = wsp.agent.result(2)
-        s3 = wsp.agent.step(3)
-        o3 = wsp.agent.result(3)
-        tk = wsp.agent.task()
+            (i,ops)
+        i,ops = (i,ops) :: iterate keep step
+        (n,i,ops)
+    n,i,ops = if (same (phase nil) 1) (other nil) (n,i,ops)
+    rest u:unit =
+        one = wsp.agent.step 1
+        o = wsp.agent.result 1
+        two = wsp.agent.step 2
+        first = wsp.agent.result 2
+        three = wsp.agent.step 3
+        second = wsp.agent.result 3
+        tk = wsp.agent.task nil
         n = 3000
-        if xsize() == 10
-            n = 300
+        n = if (same (xsize nil) 10) 300 n
         i = 0
-        while i < n
+        keep state =
+            i,ops = state
+            i < n
+        step state =
+            i,ops = state
             t = 0
-            t = t + wsp.agent.stands(s1)
-            t = t + wsp.agent.stands(o1)
-            t = t + wsp.agent.stands(s2)
-            t = t + wsp.agent.stands(o2)
-            t = t + wsp.agent.stands(s3)
-            t = t + wsp.agent.stands(o3)
-            t = t + wsp.agent.stands(tk)
+            t = t + wsp.agent.stands one
+            t = t + wsp.agent.stands o
+            t = t + wsp.agent.stands two
+            t = t + wsp.agent.stands first
+            t = t + wsp.agent.stands three
+            t = t + wsp.agent.stands second
+            t = t + wsp.agent.stands tk
             i = i + 1
             ops = ops + 1
-    if phase() == 3
-        if xsize() == 1
-            vf = wsp.agent.file(4, 3, 4, 4, 2, 6, 6, 3, 2, "choice")
+            (i,ops)
+        i,ops = (i,ops) :: iterate keep step
+        (n,i,ops)
+    n,i,ops = if (same (phase nil) 2) (rest nil) (n,i,ops)
+    follow u:unit =
+        tail u:unit =
+            vf = wsp.agent.file 4 3 4 4 2 6 6 3 2 "choice"
             n = 300
             i = 0
-            while i < n
-                h = wsp.agent.seatfile(1, vf, "", 3, 2)
-                wsp.agent.setvals(h, 4, 3, 4, 4, 2, 6, 6)
-                wsp.agent.step(1)
+            keep state =
+                i,ops = state
+                i < n
+            step state =
+                i,ops = state
+                h = wsp.agent.seat.file 1 vf "" 3 2
+                wsp.agent.set.vals h 4 3 4 4 2 6 6
+                wsp.agent.step 1
                 i = i + 1
                 ops = ops + 1
-        else
-            cc = csvof(0)
-            vf = wsp.agent.filecsv(cc, 600, 30, 20, "choice")
+                (i,ops)
+            i,ops = (i,ops) :: iterate keep step
+            ops
+        handle u:unit =
+            cc = csvof 0
+            vf = wsp.agent.filecsv cc 600 30 20 "choice"
             n = 30
             i = 0
-            while i < n
-                h = wsp.agent.seatfile(1, vf, "", 30, 20)
-                wsp.agent.setcsv(h, cc, 600)
-                wsp.agent.step(1)
+            keep state =
+                i,ops = state
+                i < n
+            step state =
+                i,ops = state
+                h = wsp.agent.seat.file 1 vf "" 30 20
+                wsp.agent.setcsv h cc 600
+                wsp.agent.step 1
                 i = i + 1
                 ops = ops + 1
-    print("ops: " .. digits(ops))
+                (i,ops)
+            i,ops = (i,ops) :: iterate keep step
+            ops
+        ops = if (same (xsize nil) 1) (tail nil) (handle nil)
+        ops
+    ops = if (same (phase nil) 3) (follow nil) ops
+    print ("ops: " .. digits ops)
     0
 
-os.exit(main())
+os.exit (run nil)
